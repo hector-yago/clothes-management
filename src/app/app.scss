@@ -1,0 +1,11 @@
+.app { display: grid; grid-template-columns: 220px 1fr; height: 100vh; }
+nav {
+  background: var(--surface); border-right: 1px solid var(--border); padding: 16px;
+  display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
+  h1 { font-size: 17px; margin: 0 0 12px; color: var(--accent); }
+  a { padding: 8px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; }
+  a:hover, a.on { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); }
+  .sp { flex: 1; }
+  small { color: var(--muted); font-size: 12px; }
+}
+main { padding: 24px; overflow-y: auto; }

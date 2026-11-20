@@ -22,3 +22,14 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Node / Angular / Electron
+/node_modules
+/dist
+/release
+/.angular
+/out-tsc
+npm-debug.log
+.vscode/*
+
+coverage/

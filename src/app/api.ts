@@ -1,0 +1,92 @@
+import { Injectable } from '@angular/core';
+
+export type CatalogKey =
+  | 'types'
+  | 'subtypes'
+  | 'colors'
+  | 'sizes'
+  | 'conditions'
+  | 'disposalReasons'
+  | 'seasons'
+  | 'formalities';
+
+export type CatalogValue = string | number | boolean | null;
+/** Fila de un catálogo: campos comunes + los propios de cada catálogo (ver electron/db.js). */
+export type CatalogRow = { id: number | null; active: boolean; inUse: number } & Record<string, CatalogValue>;
+
+export interface About { appVersion: string; schemaVersion: number; dataPath: string; lastBackupAt: string | null; }
+export interface BackupResult { path: string; photos: number; bytes: number; createdAt: string; }
+export interface RestoreResult { photos: number; createdAt: string; safetyCopy: string; }
+export interface Settings { theme: 'light' | 'dark' | 'system'; }
+
+export type Family = 'NEUTRAL' | 'WARM' | 'COOL' | 'EARTH' | null;
+export type Category = 'TOP' | 'BOTTOM' | 'FOOTWEAR' | 'UNDERWEAR' | 'OUTERWEAR' | 'ACCESSORY' | 'OTHER';
+
+export interface GarmentSummary {
+  id: number; typeId: number; subtypeId: number | null; primaryColorId: number; secondaryColorId: number | null;
+  sizeId: number | null; conditionId: number; formalityId: number | null; acquiredOn: string | null;
+  photoPath: string | null; notes: string | null; status: 'ACTIVE' | 'DISCARDED'; discardedOn: string | null;
+  disposalReasonId: number | null; createdAt: string; typeName: string; subtypeName: string | null;
+  primaryColorName: string; primaryColorHex: string; secondaryColorName: string | null; secondaryColorHex: string | null;
+  sizeName: string | null; conditionName: string; conditionUsable: boolean; conditionRank: number;
+  formalityName: string | null; formalityRank: number | null; disposalReasonName: string | null; lastReviewOn: string | null; seasonIds: number[];
+  typeCategory: Category; primaryColorFamily: Family; primaryColorIsPattern: boolean;
+  secondaryColorFamily: Family; secondaryColorIsPattern: boolean | null;
+}
+export interface Review { id: number; reviewedOn: string; conditionId: number; conditionName: string; notes: string | null; }
+export interface GarmentDetail extends GarmentSummary { reviews: Review[]; }
+export interface GarmentInput {
+  id: number | null; typeId: number | null; subtypeId: number | null; primaryColorId: number | null;
+  secondaryColorId: number | null; sizeId: number | null; conditionId: number | null; formalityId: number | null;
+  acquiredOn: string | null; notes: string | null; seasonIds: number[];
+}
+export interface ReviewInput { reviewedOn: string; conditionId: number | null; notes: string | null; }
+export interface DiscardInput { discardedOn: string; reasonId: number | null; }
+
+export interface TargetRow {
+  id: number; typeId: number; typeName: string; subtypeId: number | null; subtypeName: string | null;
+  desiredQty: number; have: number; unusable: number; missing: number;
+}
+export interface TargetInput { typeId: number | null; subtypeId: number | null; desiredQty: number | null; }
+
+interface Bridge {
+  about(): Promise<About>;
+  getSettings(): Promise<Settings>;
+  setSettings(p: Partial<Settings>): Promise<Settings>;
+  listCatalog(key: CatalogKey): Promise<CatalogRow[]>;
+  saveCatalogItem(key: CatalogKey, item: Partial<CatalogRow>): Promise<number>;
+  removeCatalogItem(key: CatalogKey, id: number): Promise<void>;
+  listGarments(): Promise<GarmentSummary[]>;
+  getGarment(id: number): Promise<GarmentDetail>;
+  saveGarment(item: GarmentInput): Promise<number>;
+  discardGarment(id: number, input: DiscardInput): Promise<void>;
+  reactivateGarment(id: number): Promise<void>;
+  addReview(garmentId: number, input: ReviewInput): Promise<void>;
+  removeReview(id: number): Promise<void>;
+  listTargets(): Promise<TargetRow[]>;
+  addTarget(item: TargetInput): Promise<number>;
+  setTargetQty(id: number, qty: number): Promise<void>;
+  removeTarget(id: number): Promise<void>;
+  exportShoppingCsv(): Promise<{ path: string; count: number } | null>;
+  createBackup(): Promise<BackupResult | null>;
+  restoreBackup(): Promise<RestoreResult | null>;
+  saveCsv(defaultName: string, header: string[], rows: (string | number)[][]): Promise<{ path: string; count: number } | null>;
+  pickPhoto(): Promise<string | null>;
+  previewPhoto(srcPath: string): Promise<string>;
+  getPhoto(file: string, thumb: boolean): Promise<string>;
+  setPhoto(garmentId: number, srcPath: string): Promise<string>;
+  removePhoto(garmentId: number): Promise<void>;
+  consumeDroppedFile(): string | null;
+}
+
+/** Puente con el proceso principal de Electron (preload). */
+@Injectable({ providedIn: 'root' })
+export class Api {
+  readonly bridge: Bridge = (window as unknown as { api: Bridge }).api;
+  readonly available = !!this.bridge;
+}
+
+export function errorMessage(e: unknown): string {
+  const m = e instanceof Error ? e.message : String(e);
+  return m.replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+}

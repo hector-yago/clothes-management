@@ -1,0 +1,68 @@
+{
+  "name": "clothes-management",
+  "version": "0.1.1",
+  "description": "Gestión de ropa y calzado personal",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build --base-href ./",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test --watch=false",
+    "test:data": "node --test \"test/*.test.js\"",
+    "test:all": "npm run test:data && npm run test:electron && npm test",
+    "electron": "electron .",
+    "app": "ng build --base-href ./ && electron .",
+    "test:electron": "electron test/electron/photos-check.js",
+    "dist": "ng build --base-href ./ && electron-builder --win portable",
+    "dist:setup": "ng build --base-href ./ && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.6",
+    "@angular/cli": "^22.2.6",
+    "@angular/common": "^22.2.0",
+    "@angular/compiler": "^22.2.0",
+    "@angular/compiler-cli": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "@vitest/coverage-v8": "^5.1.0",
+    "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
+    "jsdom": "^30.0.0",
+    "prettier": "^3.8.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "author": "clothes-management",
+  "build": {
+    "appId": "es.hector.clothesmanagement",
+    "productName": "Armario",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**",
+      "dist/clothes-management/browser/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "Armario-${version}-portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Armario-${version}-setup.exe"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+:root {
+  --bg: #f6f7f9; --surface: #fff; --text: #1d2330; --muted: #5d6678; --border: #dfe2e8;
+  --accent: #2f5bd8; --ok: #2d7a4b; --warn: #a86a00; --danger: #b3261e;
+  --series-1: #2a78d6; --axis: #c3c2b7; --faint: #898781;
+}
+:root[data-theme='dark'] {
+  --bg: #14171d; --surface: #1d222b; --text: #e8ebf1; --muted: #9aa3b5; --border: #2e3542;
+  --accent: #6d93ff; --ok: #58c085; --warn: #f0b43a; --danger: #ff8a80;
+  --series-1: #3987e5; --axis: #383835; --faint: #898781;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 15px/1.4 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+h2 { margin: 0 0 16px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.muted { color: var(--muted); }
+.btn { cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 14px; border-radius: 8px; font: inherit; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme='dark'] .btn.pri { color: #0b1020; }
+a { color: var(--accent); }
+a.btn { display: inline-block; text-decoration: none; }
+.btn.danger { color: var(--danger); }
+.btn.sm { padding: 3px 9px; font-size: 13px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+input, select, textarea { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+input[type='checkbox'] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.banner { background: color-mix(in srgb, var(--warn) 18%, transparent); border: 1px solid var(--warn); padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; }
+.banner.err { background: color-mix(in srgb, var(--danger) 15%, transparent); border-color: var(--danger); }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }

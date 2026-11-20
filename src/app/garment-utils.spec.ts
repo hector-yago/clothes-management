@@ -1,0 +1,42 @@
+import { addMonths, colorLabel, garmentTitle, needsReview, today } from './garment-utils';
+
+describe('garment-utils', () => {
+  it('addMonths ajusta fin de mes y cruza años', () => {
+    expect(addMonths('2026-08-31', -6)).toBe('2026-02-28');
+    expect(addMonths('2026-01-15', -6)).toBe('2025-07-15');
+    expect(addMonths('2026-11-10', 3)).toBe('2027-02-10');
+  });
+
+  it('today devuelve AAAA-MM-DD', () => {
+    expect(today()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  describe('needsReview', () => {
+    const g = (o: object) => ({ status: 'ACTIVE' as const, lastReviewOn: null, acquiredOn: null, createdAt: '2026-11-01 10:00:00', ...o });
+    const now = '2026-11-10';
+
+    it('usa la última revisión, si no la adquisición y si no el alta', () => {
+      expect(needsReview(g({ lastReviewOn: '2026-01-01', acquiredOn: '2026-10-01' }), now)).toBe(true);
+      expect(needsReview(g({ lastReviewOn: '2026-09-01', acquiredOn: '2020-01-01' }), now)).toBe(false);
+      expect(needsReview(g({ acquiredOn: '2025-01-01' }), now)).toBe(true);
+      expect(needsReview(g({}), now)).toBe(false);
+      expect(needsReview(g({ createdAt: '2025-01-01 00:00:00' }), now)).toBe(true);
+    });
+
+    it('el límite exacto de 6 meses aún no cuenta', () => {
+      expect(needsReview(g({ lastReviewOn: '2026-05-10' }), now)).toBe(false);
+      expect(needsReview(g({ lastReviewOn: '2026-05-09' }), now)).toBe(true);
+    });
+
+    it('las prendas de baja no se revisan', () => {
+      expect(needsReview(g({ status: 'DISCARDED', lastReviewOn: '2000-01-01' }), now)).toBe(false);
+    });
+  });
+
+  it('títulos y colores', () => {
+    expect(garmentTitle({ typeName: 'Camiseta', subtypeName: 'Polo' })).toBe('Camiseta · Polo');
+    expect(garmentTitle({ typeName: 'Camiseta', subtypeName: null })).toBe('Camiseta');
+    expect(colorLabel({ primaryColorName: 'Azul', secondaryColorName: 'Blanco' })).toBe('Azul / Blanco');
+    expect(colorLabel({ primaryColorName: 'Azul', secondaryColorName: null })).toBe('Azul');
+  });
+});

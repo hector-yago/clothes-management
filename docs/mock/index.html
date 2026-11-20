@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock · clothes-management</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mu:#6b7385;--ac:#3b6cf6;--bd:#e1e4ea;--ok:#2e9d5b;--wa:#d98a00;--er:#d6453d}
+:root[data-theme=dark]{--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mu:#98a0b2;--ac:#6d93ff;--bd:#2e3542;--ok:#4cc27f;--wa:#f0b43a;--er:#f2706a}
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+nav{width:200px;background:var(--card);border-right:1px solid var(--bd);padding:12px;display:flex;flex-direction:column;gap:4px}
+nav h1{font-size:16px;margin:4px 8px 12px}nav button{all:unset;cursor:pointer;padding:8px 10px;border-radius:6px}
+nav button.on,nav button:hover{background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac)}
+main{flex:1;display:flex;flex-direction:column}section{display:none;padding:20px;flex:1}section.on{display:block}
+footer{padding:8px 20px;color:var(--mu);border-top:1px solid var(--bd);display:flex;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.ph{height:110px;border-radius:8px;background:var(--bd);display:grid;place-items:center;color:var(--mu);margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+select,input,button.b{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx)}
+button.b{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.d{color:var(--er)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bd)}.ok{color:var(--ok)}.wa{color:var(--wa)}.er{color:var(--er)}
+.bar{height:10px;border-radius:5px;background:var(--ac);display:inline-block}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;color:var(--mu);font-size:12px;margin-top:8px}label+select,label+input{width:100%}
+.score{font-size:42px;font-weight:700}
+</style>
+</head>
+<body>
+<nav>
+  <h1>👕 Armario</h1>
+  <button class="on" data-p="wardrobe">Armario</button>
+  <button data-p="garment">Ficha de prenda</button>
+  <button data-p="stats">Estadísticas</button>
+  <button data-p="targets">Objetivos / Compras</button>
+  <button data-p="advisor">Asesor</button>
+  <button data-p="admin">Administración</button>
+  <button data-p="settings">Ajustes</button>
+</nav>
+<main>
+<section id="wardrobe" class="on">
+  <div class="row"><input placeholder="Buscar…"><select><option>Tipo: todos</option><option>Camiseta</option></select><select><option>Color: todos</option></select><select><option>Estado: todos</option></select><select><option>Activas</option><option>Baja</option></select><button class="b p">+ Nueva prenda</button></div>
+  <p class="wa">⚠ 3 prendas sin revisar desde hace más de 6 meses · 2 en mal estado</p>
+  <div class="grid">
+    <div class="card"><div class="ph">foto</div><b>Camiseta · cuello redondo</b><br><span class="tag">Azul</span> <span class="tag">M</span> <span class="ok">Bueno</span></div>
+    <div class="card"><div class="ph">foto</div><b>Vaquero · recto</b><br><span class="tag">Azul oscuro</span> <span class="tag">42</span> <span class="wa">Usado</span></div>
+    <div class="card"><div class="ph">foto</div><b>Calcetines · tobillero</b><br><span class="tag">A rayas</span> <span class="tag">41-43</span> <span class="er">Malo</span></div>
+  </div>
+</section>
+<section id="garment">
+  <div class="cols">
+    <div class="card"><div class="ph" style="height:200px">Arrastra una foto o pulsa para elegir</div>
+      <label>Tipo</label><select><option>Camiseta</option></select>
+      <label>Subtipo (depende del tipo)</label><select><option>Cuello redondo</option></select>
+      <label>Color principal</label><select><option>Azul</option></select>
+      <label>Color secundario (opcional)</label><select><option>—</option></select>
+      <label>Talla (depende del tipo)</label><select><option>M</option></select>
+      <label>Estado</label><select><option>Bueno</option></select>
+      <label>Fecha de adquisición</label><input type="date">
+      <div class="row" style="margin-top:12px"><button class="b p">Guardar</button><button class="b d">Dar de baja…</button></div>
+    </div>
+    <div class="card"><b>Revisiones</b> <button class="b" style="float:right">+ Revisión</button>
+      <table><tr><th>Fecha</th><th>Estado</th><th>Notas</th></tr>
+      <tr><td>2026-09-01</td><td>Bueno</td><td>—</td></tr><tr><td>2026-03-10</td><td>Nuevo</td><td>—</td></tr></table>
+      <p class="er" style="margin-top:16px">Baja: pide fecha y motivo (Desgaste, Talla, Regalo, Donación…). La prenda sale de listados y estadísticas activas; se puede reactivar.</p>
+    </div>
+  </div>
+</section>
+<section id="stats">
+  <div class="row"><select><option>Tipo</option></select><select><option>Subtipo</option></select><select><option>Color</option></select><select><option>Estado</option></select><select><option>Talla</option></select><select><option>Temporada</option></select><select><option>Año adquisición</option></select><button class="b">Exportar CSV</button></div>
+  <div class="cols">
+    <div class="card"><b>Por tipo</b><br><br>Camiseta <span class="bar" style="width:140px"></span> 14<br>Vaquero <span class="bar" style="width:60px"></span> 6<br>Calcetines <span class="bar" style="width:200px"></span> 20</div>
+    <div class="card"><b>Por estado</b><br><br>Bueno <span class="bar" style="width:180px"></span> 25<br>Usado <span class="bar" style="width:90px"></span> 12<br>Malo <span class="bar" style="width:20px;background:var(--er)"></span> 3</div>
+  </div>
+</section>
+<section id="targets">
+  <div class="card"><table><tr><th>Tipo</th><th>Objetivo</th><th>Tengo (utilizables)</th><th>Faltan</th><th></th></tr>
+  <tr><td>Camiseta</td><td><input value="10" size="3"></td><td>8</td><td class="wa">2</td><td>🟠</td></tr>
+  <tr><td>Calcetines</td><td><input value="14" size="3"></td><td>10</td><td class="er">4</td><td>🔴</td></tr>
+  <tr><td>Vaquero</td><td><input value="4" size="3"></td><td>5</td><td class="ok">0</td><td>🟢</td></tr></table>
+  <p><button class="b p">Generar lista de compra</button></p></div>
+</section>
+<section id="advisor">
+  <div class="cols">
+    <div class="card"><b>Conjunto</b>
+      <label>Parte superior</label><select><option>Camiseta azul</option></select>
+      <label>Parte inferior</label><select><option>Vaquero azul oscuro</option></select>
+      <label>Calzado</label><select><option>Zapatillas blancas</option></select>
+      <label>Complemento (opcional)</label><select><option>—</option></select>
+      <p><button class="b p">Evaluar</button> <button class="b">¿Qué le pega a esta prenda?</button></p></div>
+    <div class="card"><div class="score ok">86 <small>/100</small></div><b>Pega</b>
+      <ul><li class="ok">Neutros (vaquero, blanco) equilibran el azul.</li><li class="ok">Formalidad homogénea: casual.</li><li class="wa">Sin temporada común definida en la camiseta.</li></ul></div>
+  </div>
+</section>
+<section id="admin">
+  <div class="row"><button class="b p">Tipos</button><button class="b">Subtipos</button><button class="b">Colores</button><button class="b">Tallas</button><button class="b">Estados</button><button class="b">Motivos de baja</button><button class="b">Temporadas</button><button class="b">Formalidad</button></div>
+  <div class="card"><table><tr><th>Nombre</th><th>Categoría</th><th>Sistema de tallas</th><th>En uso</th><th>Activo</th></tr>
+  <tr><td>Camiseta</td><td>Parte superior</td><td>Letras</td><td>14</td><td>✔</td></tr>
+  <tr><td>Zapatos</td><td>Calzado</td><td>Calzado EU</td><td>3</td><td>✔</td></tr></table>
+  <p><button class="b">+ Añadir</button> <small class="tag">Si está en uso solo se puede desactivar, no borrar.</small></p></div>
+</section>
+<section id="settings">
+  <div class="card"><label>Tema</label><select id="theme"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Oscuro</option></select>
+  <p><button class="b">Copia de seguridad…</button> <button class="b">Restaurar…</button></p>
+  <p class="tag">Datos en %APPDATA%\clothes-management</p><p><b>clothes-management</b> v0.1.0</p></div>
+</section>
+<footer><span>clothes-management</span><span>v0.1.0</span></footer>
+</main>
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});
+document.getElementById('theme').onchange=e=>{
+  const v=e.target.value,d=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme:dark)').matches);
+  document.documentElement.dataset.theme=d?'dark':'light'};
+</script>
+</body>
+</html>
