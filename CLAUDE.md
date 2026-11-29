@@ -1,6 +1,8 @@
 # clothes-management
 
-Gestión de ropa y calzado personal (v1). Proyecto **nuevo**, contexto **personal**.
+- perfil: escritorio-electron · estándares: v0.2.0
+
+- Gestión de ropa y calzado personal (v1). Proyecto **nuevo**, contexto **personal**.
 
 ## Decisiones (origen: conversación inicial, 2026-11-10)
 - Solo Windows, app local, sin nube. Angular + Electron; SQLite en `%APPDATA%/clothes-management`. Misma estructura que `coin-album`.
