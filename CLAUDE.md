@@ -21,6 +21,6 @@
 - Empaquetado: portable por defecto (`npm run dist`, como coin-album); instalador NSIS con `npm run dist:setup`. Sin firma de código. Icono propio en `build/icon.png` (`win.icon`, desde 0.1.1).
 - «Sin revisar» = última revisión (o adquisición, o alta) anterior a 6 meses (`REVIEW_MONTHS` en `src/app/garment-utils.ts`).
 - Tema claro/oscuro/sistema; versión de la app visible (pie y Acerca de).
-- Código en inglés, UI y docs en castellano. Cobertura ≥ 70 %.
+- Cobertura ≥ 70 %.
 - Diseño: `docs/adr/0001-stack-y-modelo.md`, `docs/modelo-datos.md`, mock `docs/mock/index.html` (pendiente de aprobación antes de programar).
 - Plan: `C:\Users\Héctor\.claude\plans\quiero-realizar-una-aplicaci-n-cozy-dolphin.md`.
