@@ -16,8 +16,6 @@ type Internals = {
   toggleAll(open: boolean): void;
   step(e: Entry, d: number): Promise<void>;
   setQty(e: Entry, q: number): Promise<void>;
-  copy(): Promise<void>;
-  exportCsv(): Promise<void>;
 };
 
 describe('TargetsPage', () => {
@@ -122,15 +120,9 @@ describe('TargetsPage', () => {
     expect(bridge['listTargets']).toHaveBeenCalledTimes(calls + 1);
   });
 
-  it('copiar y exportar', async () => {
-    const { cmp } = await render(data);
-    const writeText = vi.fn(async () => undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    await cmp.copy();
-    expect(writeText).toHaveBeenCalledWith('- Camiseta: 2\n- Zapatos · Bota: 4');
-    await cmp.exportCsv();
-    expect(bridge['exportShoppingCsv']).toHaveBeenCalled();
-    bridge['exportShoppingCsv'].mockResolvedValueOnce(null); // cancelado
-    await cmp.exportCsv();
+  it('la lista de compra no ofrece copiar, compartir ni exportar', async () => {
+    const { el } = await render(data);
+    expect(el.textContent).toContain('Lista de compra');
+    expect(el.textContent).not.toMatch(/Copiar|Compartir|Exportar CSV/);
   });
 });

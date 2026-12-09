@@ -4,7 +4,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Api, Category, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
 import { SVG_ICON, typeIcon } from '../type-icons';
-import { LIGHT_LABEL, haveTone, light, shoppingText, targetName, toBuy } from '../targets-utils';
+import { LIGHT_LABEL, haveTone, light, targetName, toBuy } from '../targets-utils';
 
 /** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
 export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
@@ -119,11 +119,6 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
         <ul>
           @for (r of buy(); track r.id) { <li>{{ name(r) }}: <b>{{ r.missing }}</b> <span class="pill" [class]="'pill ' + light_(r)">{{ labels[light_(r)] }}</span></li> }
         </ul>
-        <div class="row">
-          <button class="btn" (click)="copy()">Copiar</button>
-          @if (canShare) { <button class="btn" (click)="share()">Compartir…</button> }
-          <button class="btn" (click)="exportCsv()">Exportar CSV…</button>
-        </div>
       } @else {
         <p class="muted">{{ rows().length ? 'No te falta nada: todos los objetivos están cubiertos.' : 'Define objetivos para ver qué comprar.' }}</p>
       }
@@ -141,7 +136,6 @@ export class TargetsPage {
   protected readonly buy = computed(() => toBuy(this.rows()));
   protected readonly totalMissing = computed(() => this.buy().reduce((n, r) => n + r.missing, 0));
   protected readonly labels = LIGHT_LABEL;
-  protected readonly canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   protected readonly name = targetName;
   protected readonly tone = haveTone;
   private readonly sanitizer = inject(DomSanitizer);
@@ -224,28 +218,6 @@ export class TargetsPage {
       } finally {
         await this.load(); // la casilla vuelve al valor guardado si falla
       }
-    });
-  }
-
-  protected async copy(): Promise<void> {
-    await this.run(async () => {
-      await navigator.clipboard.writeText(shoppingText(this.rows()));
-      this.store.notify('Lista copiada al portapapeles.');
-    });
-  }
-
-  protected async share(): Promise<void> {
-    try {
-      await navigator.share({ title: 'Lista de compra', text: shoppingText(this.rows()) });
-    } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'AbortError')) this.store.notify(errorMessage(e), true);
-    }
-  }
-
-  protected async exportCsv(): Promise<void> {
-    await this.run(async () => {
-      const r = await this.api.bridge.exportShoppingCsv();
-      if (r) this.store.notify(`Lista exportada (${r.count} conceptos).`);
     });
   }
 
