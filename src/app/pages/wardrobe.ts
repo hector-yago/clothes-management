@@ -123,6 +123,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
               <span [class.bad]="!g.conditionUsable">{{ g.conditionName }}</span>
               @if (g.status === 'DISCARDED') { · De baja }
               @else if (due(g)) { · <span class="warn">Revisar</span> }
+              · {{ reviewed(g) }}
             </div>
             </div>
           </a>
@@ -222,6 +223,7 @@ export class WardrobePage {
 
   protected title = garmentTitle;
   protected color = colorLabel;
+  protected reviewed = (g: GarmentSummary) => (g.lastReviewOn ? `Revisada ${g.lastReviewOn.split('-').reverse().join('/')}` : 'Sin revisiones');
   protected due = (g: GarmentSummary) => needsReview(g);
 
   private async load(): Promise<void> {
