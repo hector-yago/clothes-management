@@ -26,7 +26,7 @@ describe('App', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     const labels = Array.from(el.querySelectorAll('nav a .lbl')).map((n) => n.textContent);
-    expect(labels).toEqual(['Armario', 'Objetivos', 'Asesor', 'Estadísticas', 'Más']);
+    expect(labels).toEqual(['Armario', 'Objetivos', 'Estadísticas', 'Más']);
     expect(document.documentElement.dataset['theme']).toBe('dark');
   });
 

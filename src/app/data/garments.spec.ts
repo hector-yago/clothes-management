@@ -18,7 +18,7 @@ describe('prendas', () => {
     expect(listGarments(d)).toHaveLength(1);
   });
 
-  it('la lista incluye los datos del asesor: categoría, familia, patrón y formalidad', () => {
+  it('la lista incluye categoría, familia, patrón y formalidad', () => {
     const d = fresh();
     const gid = saveGarment(d, base(d, { primaryColorId: id(d, 'color', 'A rayas'), secondaryColorId: id(d, 'color', 'Azul'), formalityId: id(d, 'formality', 'Casual') }));
     const g = listGarments(d).find((x) => x.id === gid)!;

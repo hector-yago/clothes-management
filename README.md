@@ -3,7 +3,7 @@
 Gestión de ropa y calzado personal. PWA Angular para iPhone (IndexedDB, sin nube ni servidor). Versión actual: ver `package.json` / `CHANGELOG.md`.
 
 ## Qué hace
-Inventario de prendas con foto, revisiones y baja; objetivos de cantidad y lista de compra; estadísticas filtrables; asesor de combinaciones por reglas; administración de desplegables; copia de seguridad ZIP y CSV; tema claro/oscuro; funciona sin conexión.
+Inventario de prendas con foto, revisiones y baja; objetivos de cantidad y lista de compra; estadísticas filtrables; administración de desplegables; copia de seguridad ZIP y CSV; tema claro/oscuro; funciona sin conexión.
 
 ## Comandos
 | Comando | Qué hace |
@@ -20,7 +20,7 @@ Los datos viven en el dispositivo (IndexedDB). Instalación en iPhone: [docs/ins
 - [manual-usuario.md](docs/manual-usuario.md): uso de la aplicación.
 - [arquitectura.md](docs/arquitectura.md): módulos, datos, seguridad, pruebas y publicación.
 - [instalar-iphone.md](docs/instalar-iphone.md) · [seguridad-y-pruebas-moviles.md](docs/seguridad-y-pruebas-moviles.md).
-- [modelo-datos.md](docs/modelo-datos.md) · [asesor-reglas.md](docs/asesor-reglas.md) · [adr/](docs/adr/).
+- [modelo-datos.md](docs/modelo-datos.md) · [adr/](docs/adr/).
 - `mock/index.html`: maqueta de diseño inicial (orientativa; la aplicación manda).
 
 ## Cambiar la versión

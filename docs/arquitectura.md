@@ -11,7 +11,7 @@ Pantallas (src/app/pages) ──► Store ──► Api.bridge = DataService ─
 
 | Módulo | Responsabilidad |
 |---|---|
-| `src/app/app.*` | Shell móvil: barra de pestañas inferior (Armario, Objetivos, Asesor, Estadísticas, Más), safe-area, aviso de versión nueva |
+| `src/app/app.*` | Shell móvil: barra de pestañas inferior (Armario, Objetivos, Estadísticas, Más), safe-area, aviso de versión nueva |
 | `src/app/store.ts` | Estado compartido: ajustes, tema, desplegables, mensajes |
 | `src/app/api.ts` | Interfaz `Bridge` (contrato de datos de las pantallas) |
 | `src/app/data/data-service.ts` | Implementa `Bridge` sobre un documento JSON; cada operación se aplica a una copia y se guarda de forma atómica |
@@ -20,7 +20,6 @@ Pantallas (src/app/pages) ──► Store ──► Api.bridge = DataService ─
 | `src/app/data/garments.ts`, `targets.ts`, `catalogs.ts` | Reglas de prendas, revisiones, bajas, objetivos y desplegables |
 | `src/app/data/photos.ts` | Captura, validación (JPG/PNG ≤ 25 MB), reducción a 1600 px y miniatura |
 | `src/app/data/csv.ts`, `zip.ts`, `backup.ts`, `files.ts` | CSV seguro, ZIP propio y estricto, copia/restauración, Web Share o descarga |
-| `src/app/advisor/rules.ts` | Motor de reglas del asesor (puro, sin Angular) |
 | `src/app/*-utils.ts` | Lógica pura de revisiones, objetivos y estadísticas |
 | `src/app/update.ts` | Aviso «Hay una versión nueva» sobre `SwUpdate` |
 | `public/` y `ngsw-config.json` | Manifest, iconos (180/192/512) y caché versionada del service worker |

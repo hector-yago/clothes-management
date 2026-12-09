@@ -12,7 +12,7 @@
   </main>
   <nav aria-label="Secciones">
     @for (t of tabs; track t.path) {
-      <a [routerLink]="t.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: false }">
+      <a [routerLink]="t.path" routerLinkActive="on" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: false }">
         <span class="ico" aria-hidden="true">{{ t.icon }}</span>
         <span class="lbl">{{ t.label }}</span>
       </a>

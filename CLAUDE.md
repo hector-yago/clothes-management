@@ -11,7 +11,6 @@
 - Fotos JPG/PNG ≤ 25 MB, reducidas a 1600 px + miniatura, como Blob; `blob:` en `img-src`.
 - Objetivos por tipo (subtipo opcional); «tengo» = activas utilizables; semáforo `WARN_RATIO` (`src/app/targets-utils.ts`); lista de compra copiable/compartible y CSV.
 - Estadísticas: filtros en una fila/hoja que escopan KPIs, gráficas y tabla; un solo tono (`--series-1`); vista «Tablas» equivalente; «Por color» cuenta el principal.
-- Asesor por reglas explicables (`WEIGHTS` en `src/app/advisor/rules.ts`, `docs/asesor-reglas.md`); regla nueva = test y motivo en castellano; sin IA ni servicios externos; ropa interior fuera de conjuntos.
 - CSV `;` + BOM a prueba de fórmulas; ZIP propio con lista blanca de entradas; restaurar guarda copia previa (últimas 7) y vuelve atrás si falla; importación = dato no fiable.
 - CSP por `<meta>` sin `unsafe-eval` ni scripts en línea (`inlineCritical` desactivado); revisarla al añadir recursos.
 - Móvil: pestañas inferiores, safe-area, controles ≥ 44 px; tema claro/oscuro/sistema; versión visible; aviso si >14 días sin exportar.

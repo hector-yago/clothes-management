@@ -40,9 +40,6 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
       {{ detail() ? title() : 'Nueva prenda' }}
       @if (discarded()) { <span class="tag">De baja</span> }
     </h2>
-    @if (detail() && !discarded()) {
-      <p><a class="btn sm" routerLink="/asesor" [queryParams]="{ base: detail()!.id }">¿Qué le pega? →</a></p>
-    }
     <div class="cols">
       <div class="card">
         <div class="photo">
