@@ -19,6 +19,13 @@ export function haveTone(have: number, desired: number): 'bad' | 'ok' | '' {
 
 export const LIGHT_LABEL: Record<Light, string> = { ok: 'Al día', warn: 'Casi', bad: 'Faltan' };
 
+/** Nombre de un subtipo precedido por el de su tipo («Pijama» + «Largo grueso» → «Pijama largo grueso»); si ya lo lleva, no se repite. */
+export function subtypeLabel(typeName: string, subtypeName: string): string {
+  if (subtypeName.toLowerCase().startsWith(typeName.toLowerCase())) return subtypeName;
+  const rest = /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(subtypeName) ? subtypeName[0].toLowerCase() + subtypeName.slice(1) : subtypeName;
+  return `${typeName} ${rest}`;
+}
+
 export function targetName(r: Pick<TargetRow, 'typeName' | 'subtypeName'>): string {
   return r.subtypeName ? `${r.typeName} · ${r.subtypeName}` : r.typeName;
 }

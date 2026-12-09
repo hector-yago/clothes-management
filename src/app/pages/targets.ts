@@ -4,7 +4,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Api, Category, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
 import { SVG_ICON, typeIcon } from '../type-icons';
-import { LIGHT_LABEL, haveTone, light, targetName, toBuy } from '../targets-utils';
+import { LIGHT_LABEL, haveTone, light, subtypeLabel, targetName, toBuy } from '../targets-utils';
 
 /** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
 export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
@@ -157,7 +157,7 @@ export class TargetsPage {
       const name = String(t['name']);
       const category = (t['category'] as Category) ?? 'OTHER';
       const entries: TargetEntry[] = subs.map((s) => ({
-        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: String(s['name']), row: find(typeId, s.id as number),
+        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: subtypeLabel(name, String(s['name'])), row: find(typeId, s.id as number),
       }));
       const general = find(typeId, null);
       if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, row: general });
