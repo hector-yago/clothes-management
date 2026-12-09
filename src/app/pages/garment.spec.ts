@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Api, GarmentDetail } from '../api';
 import { LOOKUPS, detail, stubMatchMedia } from '../testing';
+import { Store } from '../store';
 import { GarmentPage } from './garment';
 
 type Internals = {
@@ -139,6 +140,22 @@ describe('GarmentPage', () => {
     expect(bridge['removePhoto']).not.toHaveBeenCalled();
     await cmp.save();
     expect(bridge['setPhoto']).not.toHaveBeenCalled();
+  });
+
+  it('«Todo el año» marca todas las temporadas y es coherente con las estaciones', async () => {
+    const { cmp } = await render();
+    const store = TestBed.inject(Store);
+    const mk = (id: number, name: string) => ({ ...LOOKUPS.seasons[0], id, name });
+    store.lookups.update((l) => ({ ...l, seasons: [mk(1, 'Primavera'), mk(2, 'Verano'), mk(3, 'Otoño'), mk(4, 'Invierno'), mk(5, 'Todo el año')] }));
+    const ids = () => [...(cmp.model['seasonIds'] as number[])].sort();
+    cmp.toggleSeason(5, true);
+    expect(ids()).toEqual([1, 2, 3, 4, 5]);
+    cmp.toggleSeason(1, false); // quitar una estación desmarca «Todo el año»
+    expect(ids()).toEqual([2, 3, 4]);
+    cmp.toggleSeason(1, true); // completar las cuatro lo marca
+    expect(ids()).toEqual([1, 2, 3, 4, 5]);
+    cmp.toggleSeason(5, false);
+    expect(ids()).toEqual([]);
   });
 
   it('«Dar de baja…» abre un modal y Cancelar lo cierra', async () => {

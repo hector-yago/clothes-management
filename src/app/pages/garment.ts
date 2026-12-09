@@ -239,9 +239,20 @@ export class GarmentPage {
     if (!sizes.some((s) => s.id === this.model.sizeId)) this.model.sizeId = sizes.length === 1 ? (sizes[0].id as number) : null;
   }
 
+  /** «Todo el año» y las estaciones son coherentes: marcarlo marca todas, desmarcarlo las quita; desmarcar una estación lo desmarca y completar las cuatro lo marca. */
   protected toggleSeason(id: number, on: boolean): void {
+    const all = this.store.lookups().seasons;
+    const yearId = all.find((s) => s['name'] === 'Todo el año')?.id ?? null;
     const ids = new Set(this.model.seasonIds);
-    if (on) ids.add(id); else ids.delete(id);
+    if (yearId !== null && id === yearId) {
+      for (const s of all) if (on) ids.add(s.id!); else ids.delete(s.id!);
+    } else {
+      if (on) ids.add(id); else ids.delete(id);
+      if (yearId !== null) {
+        const parts = all.filter((s) => s.id !== yearId);
+        if (parts.length > 0 && parts.every((s) => ids.has(s.id!))) ids.add(yearId); else ids.delete(yearId);
+      }
+    }
     this.model.seasonIds = [...ids];
   }
 
