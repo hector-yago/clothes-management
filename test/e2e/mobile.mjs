@@ -57,17 +57,6 @@ for (const scheme of ['light', 'dark']) {
   check(`[${scheme}] alta de prenda`, true);
   const backHref = await page.locator('a.back').getAttribute('href');
 
-  // Baja y reactivación
-  await page.getByRole('button', { name: /Dar de baja/ }).tap();
-  const reason = page.locator('.panel select');
-  await reason.selectOption({ index: 1 });
-  await page.getByRole('button', { name: 'Confirmar baja' }).tap();
-  await page.waitForSelector('.tag:has-text("De baja")');
-  check(`[${scheme}] baja de prenda (solo lectura)`, (await page.getByRole('button', { name: 'Guardar' }).count()) === 0);
-  await page.getByRole('button', { name: 'Reactivar' }).tap();
-  await page.waitForSelector('button:has-text("Dar de baja")');
-  check(`[${scheme}] reactivar`, true);
-
   // Pestañas: sin desbordes y con captura
   for (const [label, hash] of [['Armario', 'armario'], ['Objetivos', 'objetivos'], ['Estadísticas', 'estadisticas'], ['Ajustes', 'ajustes']]) {
     await page.locator('nav a', { hasText: label }).tap();
@@ -89,6 +78,13 @@ for (const scheme of ['light', 'dark']) {
       .map((e) => { const r = e.getBoundingClientRect(); return { t: e.outerHTML.slice(0, 120), w: r.width, h: r.height }; })
       .filter((x) => x.h < 43.5 || x.w < 43.5));
   check(`[${scheme}] controles ≥ 44 px en Armario`, small.length === 0, JSON.stringify(small));
+
+  // Eliminar definitivamente (abre la ficha desde el armario)
+  await page.locator('a.card').first().tap();
+  await page.getByRole('button', { name: /Eliminar definitivamente/ }).tap();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar', exact: true }).tap();
+  await page.waitForSelector('.banner:has-text("Prenda eliminada")');
+  check(`[${scheme}] eliminar prenda`, true);
 
   // Sin conexión tras la primera carga (service worker)
   await page.evaluate(() => navigator.serviceWorker.ready);
