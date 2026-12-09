@@ -40,8 +40,6 @@ import { CATEGORY_TILES } from './targets';
     .cat .sum { color: var(--muted); font-size: 13px; }
     .pending { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 8px 0 16px; text-decoration: none; }
     .back { display: inline-flex; align-items: center; min-height: 44px; margin-right: 8px; }
-    .chip { cursor: pointer; min-height: 44px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
-    .chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
   `,
   template: `
     <h2>Mi armario</h2>
@@ -76,6 +74,11 @@ import { CATEGORY_TILES } from './targets';
       </p>
       <div class="search">
         <input type="search" placeholder="Buscar…" aria-label="Buscar" enterkeyhint="search" [ngModel]="q()" (ngModelChange)="q.set($event)" />
+        <select aria-label="Ordenar por" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+          <option value="recent">Más recientes</option>
+          <option value="best">Mejor estado primero</option>
+          <option value="worst">Peor estado primero</option>
+        </select>
         <button class="btn" (click)="sheet.set(true)" aria-haspopup="dialog">Filtros{{ activeFilters() ? ' (' + activeFilters() + ')' : '' }}</button>
       </div>
       @if (sheet()) {
@@ -99,10 +102,6 @@ import { CATEGORY_TILES } from './targets';
           </div>
         </div>
       }
-      <div class="row">
-        <button class="chip bad" [class.on]="onlyBad()" (click)="onlyBad.set(!onlyBad())">Mal estado ({{ badCount() }})</button>
-        <button class="chip warn" [class.on]="onlyDue()" (click)="onlyDue.set(!onlyDue())">Sin revisar ({{ dueCount() }})</button>
-      </div>
       <div class="grid">
         @for (g of shown(); track g.id) {
           <a class="card" [routerLink]="['/armario', g.id]">
@@ -141,8 +140,7 @@ export class WardrobePage {
   protected readonly q = signal('');
   protected readonly colorId = signal<number | null>(null);
   protected readonly conditionId = signal<number | null>(null);
-  protected readonly onlyBad = signal(false);
-  protected readonly onlyDue = signal(false);
+  protected readonly sort = signal<'recent' | 'best' | 'worst'>('recent');
   protected readonly sheet = signal(false);
   protected readonly activeFilters = computed(
     () => [this.colorId(), this.conditionId()].filter((v) => v !== null).length,
@@ -189,22 +187,21 @@ export class WardrobePage {
   }
 
   protected readonly ofType = computed(() => this.all().filter((g) => g.typeId === this.type()));
-  private readonly isBad = (g: GarmentSummary) => g.status === 'ACTIVE' && !g.conditionUsable;
-  protected readonly badCount = computed(() => this.ofType().filter(this.isBad).length);
-  protected readonly dueCount = computed(() => this.ofType().filter((g) => needsReview(g)).length);
 
   protected readonly shown = computed(() => {
     const q = this.q().trim().toLowerCase();
     const [c, s] = [this.colorId(), this.conditionId()];
-    return this.ofType().filter(
+    const sort = this.sort();
+    const list = this.ofType().filter(
       (g) =>
         g.status === 'ACTIVE' &&
         (c === null || g.primaryColorId === c || g.secondaryColorId === c) &&
         (s === null || g.conditionId === s) &&
-        (!this.onlyBad() || this.isBad(g)) &&
-        (!this.onlyDue() || needsReview(g)) &&
         (!q || `${garmentTitle(g)} ${colorLabel(g)} ${g.notes ?? ''}`.toLowerCase().includes(q)),
     );
+    if (sort === 'recent') return list;
+    const sign = sort === 'best' ? 1 : -1; // rango 1 = mejor estado; el orden es estable y mantiene «más recientes» como desempate
+    return [...list].sort((a, b) => sign * (a.conditionRank - b.conditionRank));
   });
 
   constructor() {

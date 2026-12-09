@@ -10,9 +10,7 @@ Aplicación para llevar el control de tu ropa y calzado: qué tienes, en qué es
 Abajo hay cuatro pestañas: **Armario**, **Objetivos**, **Estadísticas** y **Ajustes** (tema, copias y versión de la app). El tema claro/oscuro/sistema se cambia en **Ajustes**. Cuando hay una versión nueva aparece un aviso con el botón **Actualizar**.
 
 ## Armario
-Muestra tus prendas en tarjetas con miniatura. Busca arriba y pulsa **Filtros** para abrir la hoja inferior con tipo, color y estado. Dos avisos con contador:
-- **Mal estado**: prendas cuyo estado no es utilizable.
-- **Sin revisar**: prendas activas pendientes de revisión.
+Muestra tus prendas en tarjetas con miniatura. Busca arriba y pulsa **Filtros** para abrir la hoja inferior con color y estado. Con **Ordenar por** puedes ver primero las más recientes, las de mejor estado o las de peor estado.
 
 ## Ficha de prenda
 - **Datos**: tipo, subtipo, color principal (y secundario), talla, estado, formalidad, temporadas, fecha de adquisición y notas. El subtipo y la talla dependen del tipo elegido.

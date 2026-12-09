@@ -6,9 +6,9 @@ import { WardrobePage } from './wardrobe';
 
 describe('WardrobePage', () => {
   const garments = [
-    summary({ id: 1, typeId: 1, typeName: 'Camiseta', subtypeName: 'Polo', lastReviewOn: '2026-11-01' }),
+    summary({ id: 1, typeId: 1, typeName: 'Camiseta', subtypeName: 'Polo', conditionRank: 3, lastReviewOn: '2026-11-01' }),
     summary({ id: 2, typeId: 2, typeName: 'Zapatos', subtypeName: 'Bota', conditionId: 41, conditionName: 'Malo', conditionUsable: false, lastReviewOn: '2026-11-01' }),
-    summary({ id: 3, typeId: 1, typeName: 'Camiseta', subtypeName: null, lastReviewOn: '2024-01-01', primaryColorName: 'Blanco', primaryColorId: 21 }),
+    summary({ id: 3, typeId: 1, typeName: 'Camiseta', subtypeName: null, conditionRank: 1, lastReviewOn: '2024-01-01', primaryColorName: 'Blanco', primaryColorId: 21 }),
     summary({ id: 4, typeId: 1, status: 'DISCARDED', discardedOn: '2026-10-10', typeName: 'Camiseta', subtypeName: null }),
   ];
 
@@ -46,21 +46,26 @@ describe('WardrobePage', () => {
     expect(tiles()).toEqual(['Camiseta 2 prendas', 'Cinturón 0 prendas']);
   });
 
-  it('dentro de un tipo salen sus prendas activas y cuenta alertas', async () => {
+  it('dentro de un tipo salen sus prendas activas', async () => {
     const { el, cards } = await render({ cat: 'TOP', tipo: '1' });
     expect(cards()).toEqual(['Camiseta · Polo', 'Camiseta']);
-    expect(el.textContent).toContain('Sin revisar (1)');
+    expect(el.textContent).not.toContain('Sin revisar (');
+    expect(el.textContent).not.toContain('Mal estado (');
     expect(el.textContent).toContain('(2 de 3)');
     expect(el.textContent).toContain('Revisada 01/11/2026');
     expect(el.textContent).toContain('Revisada 01/01/2024');
   });
 
-  it('filtra por situación, mal estado y búsqueda', async () => {
+  it('ordena por estado y filtra por búsqueda', async () => {
     const { fixture, cards, cmp } = await render({ cat: 'TOP', tipo: '1' });
-    cmp['onlyDue'].set(true);
+    expect(cards()).toEqual(['Camiseta · Polo', 'Camiseta']);
+    cmp['sort'].set('best');
     fixture.detectChanges();
-    expect(cards()).toEqual(['Camiseta']);
-    cmp['onlyDue'].set(false);
+    expect(cards()).toEqual(['Camiseta', 'Camiseta · Polo']);
+    cmp['sort'].set('worst');
+    fixture.detectChanges();
+    expect(cards()).toEqual(['Camiseta · Polo', 'Camiseta']);
+    cmp['sort'].set('recent');
     cmp['q'].set('blanco');
     fixture.detectChanges();
     expect(cards()).toEqual(['Camiseta']);
