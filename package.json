@@ -8,6 +8,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build --base-href ./",
+    "version:sync": "node tools/sync-version.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "export:pwa": "node electron/export-cli.js",
