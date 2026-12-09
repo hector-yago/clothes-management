@@ -14,7 +14,6 @@ export const CATALOG_V3: TypeDef[] = [
   { name: 'Sudadera', category: 'TOP', sizeSystem: 'LETTER', subtypes: ['Con capucha', 'Sin capucha'] },
   { name: 'Calcetines', category: 'UNDERWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Invisibles', 'Tobilleros', 'Clásicos', 'Gruesos'] },
   { name: 'Calzoncillos', category: 'UNDERWEAR', sizeSystem: 'LETTER', subtypes: ['Boxers', 'Brief'] },
-  { name: 'Chaqueta', category: 'OUTERWEAR', sizeSystem: 'LETTER', subtypes: ['Cazadora', 'Abrigo', 'Chubasquero', 'Chaleco'] },
   { name: 'Corto', category: 'PAJAMAS', sizeSystem: 'LETTER' },
   { name: 'Mixto', category: 'PAJAMAS', sizeSystem: 'LETTER' },
   { name: 'Largo fino', category: 'PAJAMAS', sizeSystem: 'LETTER' },
@@ -38,4 +37,8 @@ export const CATALOG_V3: TypeDef[] = [
   { name: 'Chándal', category: 'SPORT', sizeSystem: 'LETTER' },
   { name: 'Bañadores', category: 'SPORT', sizeSystem: 'LETTER' },
   { name: 'Pantalón corto', category: 'SPORT', sizeSystem: 'LETTER' },
+  { name: 'Capa intermedia', category: 'OUTERWEAR', sizeSystem: 'LETTER', subtypes: ['Cárdigan', 'Americana / blazer', 'Sobrecamisa'] },
+  { name: 'Cazadora', category: 'OUTERWEAR', sizeSystem: 'LETTER', subtypes: ['Vaquera', 'Cuero', 'Bomber', 'Técnica / cortavientos'] },
+  { name: 'Abrigo', category: 'OUTERWEAR', sizeSystem: 'LETTER', subtypes: ['Paño sastre', 'Trenca', 'Parka'] },
+  { name: 'Acolchado / plumas', category: 'OUTERWEAR', sizeSystem: 'LETTER', subtypes: ['Corto', 'Largo'] },
 ];
