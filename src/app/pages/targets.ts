@@ -3,11 +3,11 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Api, Category, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
-import { subtypeIcon, typeIcon } from '../type-icons';
+import { SVG_ICON, typeIcon } from '../type-icons';
 import { LIGHT_LABEL, haveTone, light, shoppingText, targetName, toBuy } from '../targets-utils';
 
 /** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
-export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; icon: string; row: TargetRow | null; }
+export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
 export interface TargetGroup { typeId: number; category: Category; name: string; icon: string; entries: TargetEntry[]; desired: number; have: number; leaf: boolean; }
 
 /** Categorías de la pantalla: texto e icono, en el orden en que se muestran. */
@@ -18,8 +18,8 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
   { value: 'FOOTWEAR', label: 'Calzado', icon: '👟' },
   { value: 'ACCESSORY', label: 'Complementos', icon: '🧣' },
   { value: 'BOTTOM', label: 'Partes de abajo', icon: '👖' },
-  { value: 'PAJAMAS', label: 'Pijamas', icon: '🌙' },
-  { value: 'SPORT', label: 'Deportiva', icon: '🏃' },
+  { value: 'PAJAMAS', label: 'Pijamas', icon: SVG_ICON.pajamas },
+  { value: 'SPORT', label: 'Deportiva', icon: SVG_ICON.sport },
   { value: 'OTHER', label: 'Otros', icon: '📦' },
 ];
 
@@ -58,7 +58,7 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
       <div class="cats">
         @for (c of tiles(); track c.value) {
           <button type="button" class="cat" (click)="pick(c.value)">
-            <span class="ico" aria-hidden="true">{{ c.icon }}</span>
+            <span class="ico" aria-hidden="true" [innerHTML]="ico(c.icon)"></span>
             <span class="lbl">{{ c.label }}</span>
             <span class="sum"><span [class]="tone(c.have, c.desired)">tengo <b>{{ c.have }}</b></span> · quiero {{ c.desired }}</span>
           </button>
@@ -92,7 +92,7 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
           @if (isOpen(g.typeId)) {
             @for (e of g.entries; track e.key) {
               <div class="line">
-                <span class="name sub"><span class="tico" aria-hidden="true" [innerHTML]="ico(e.icon)"></span>{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
+                <span class="name sub">{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
                 <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
               </div>
             }
@@ -163,10 +163,10 @@ export class TargetsPage {
       const name = String(t['name']);
       const category = (t['category'] as Category) ?? 'OTHER';
       const entries: TargetEntry[] = subs.map((s) => ({
-        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: String(s['name']), icon: subtypeIcon(String(s['name']), name, category), row: find(typeId, s.id as number),
+        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: String(s['name']), row: find(typeId, s.id as number),
       }));
       const general = find(typeId, null);
-      if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, icon: typeIcon(name, category), row: general });
+      if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, row: general });
       out.push({
         typeId, name, icon: typeIcon(name, category), category, entries, leaf: !subs.length,
         desired: typeRows.reduce((n, r) => n + r.desiredQty, 0), have: typeRows.reduce((n, r) => n + r.have, 0),

@@ -1,10 +1,10 @@
-// Datos iniciales (ADR 0002). Los tipos y subtipos salen de CATALOG_V3 (tree.ts); el resto, de aquí.
+// Datos iniciales (ADR 0002). Los tipos y subtipos salen de CATALOG (tree.ts); el resto, de aquí.
 import type { Row } from './doc';
-import { CATALOG_V3 } from './tree';
+import { CATALOG } from './tree';
 
 export const SEED: Record<string, Row[]> = {
-  garment_type: CATALOG_V3.map((t, i) => ({ id: i + 1, name: t.name, category: t.category, size_system: t.sizeSystem, active: 1, sort: i + 1 })),
-  garment_subtype: CATALOG_V3.flatMap((t, i) => (t.subtypes ?? []).map((name, j) => ({ type_id: i + 1, name, active: 1, sort: j + 1 }))).map((r, i) => ({ id: i + 1, ...r })),
+  garment_type: CATALOG.map((t, i) => ({ id: i + 1, name: t.name, category: t.category, size_system: t.sizeSystem, active: 1, sort: i + 1 })),
+  garment_subtype: CATALOG.flatMap((t, i) => (t.subtypes ?? []).map((name, j) => ({ type_id: i + 1, name, active: 1, sort: j + 1 }))).map((r, i) => ({ id: i + 1, ...r })),
   color: [
     { id: 1, name: "Negro", hex: "#111111", family: "NEUTRAL", is_pattern: 0, active: 1, sort: 1 },
     { id: 2, name: "Blanco", hex: "#ffffff", family: "NEUTRAL", is_pattern: 0, active: 1, sort: 2 },

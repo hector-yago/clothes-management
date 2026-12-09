@@ -43,3 +43,11 @@ export const CATALOG_V3: TypeDef[] = [
   { name: 'Bañadores', category: 'SPORT', sizeSystem: 'LETTER' },
   { name: 'Pantalón corto', category: 'SPORT', sizeSystem: 'LETTER' },
 ];
+
+/** Catálogo de la versión de datos 4 (migración 4): el 3 más el tipo «Gorras» junto a «Gorros». */
+export const CATALOG_V4: TypeDef[] = CATALOG_V3.flatMap((t) => (t.category === 'ACCESSORY' && t.name === 'Gorros'
+  ? [t, { name: 'Gorras', category: 'ACCESSORY' as const, sizeSystem: 'ONE' as const }]
+  : [t]));
+
+/** Catálogo vigente: el de la última migración. */
+export const CATALOG: TypeDef[] = CATALOG_V4;

@@ -1,5 +1,5 @@
 import { DOC_VERSION, Doc, Row, TABLES, nextId, nowStamp } from './doc';
-import { CATALOG_V3, TypeDef } from './tree';
+import { CATALOG_V3, CATALOG_V4, TypeDef } from './tree';
 
 /**
  * Migraciones numeradas del documento guardado. Cada cambio de forma del documento añade una entrada
@@ -21,6 +21,11 @@ export const MIGRATIONS: Migration[] = [
     to: 3,
     name: 'catálogo de tipos y subtipos por categoría',
     up(doc) { reconcileCatalog(doc, CATALOG_V3); },
+  },
+  {
+    to: 4,
+    name: 'tipo «Gorras» en complementos',
+    up(doc) { reconcileCatalog(doc, CATALOG_V4); },
   },
 ];
 

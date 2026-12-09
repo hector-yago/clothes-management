@@ -193,3 +193,20 @@ describe('catálogo de tipos', () => {
     expect(fingerprint(doc).filter((x) => x.length > 0)).toEqual(fresh.filter((x) => x.length > 0));
   });
 });
+
+describe('migración 4: tipo «Gorras»', () => {
+  it('añade «Gorras» tras «Gorros» sin tocar lo que había', () => {
+    const d = newDoc();
+    d.version = 3;
+    const gorros = d.tables.garment_type.find((t) => t['name'] === 'Gorros')!;
+    d.tables.garment_type = d.tables.garment_type.filter((t) => t['name'] !== 'Gorras');
+    d.tables.garment = [{ id: 1, type_id: gorros['id'], subtype_id: null, status: 'ACTIVE' }];
+    const { doc, migrated } = migrateDoc(d);
+    expect(migrated).toBe(true);
+    const names = doc.tables.garment_type.filter((t) => t['category'] === 'ACCESSORY' && t['active'] === 1).sort((a, b) => Number(a['sort']) - Number(b['sort'])).map((t) => t['name']);
+    expect(names).toContain('Gorras');
+    expect(names.indexOf('Gorras')).toBe(names.indexOf('Gorros') + 1);
+    expect(doc.tables.garment_type.find((t) => t['name'] === 'Gorros')!['id']).toBe(gorros['id']); // la prenda sigue enlazada
+    expect(migrateDoc({ ...doc, version: 3 }).doc.tables.garment_type.filter((t) => t['name'] === 'Gorras')).toHaveLength(1);
+  });
+});
