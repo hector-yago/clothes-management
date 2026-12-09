@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, ReviewInput, errorMessage } from '../api';
@@ -28,7 +28,6 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     .tag { padding: 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); font-size: 13px; }
     .panel { border: 1px solid var(--danger); border-radius: 10px; padding: 12px; margin-top: 12px; }
     .hint { font-size: 12px; color: var(--muted); }
-    .drop { border: 2px dashed var(--border); border-radius: 10px; padding: 6px; }
   `,
   template: `
     <p><a routerLink="/armario">← Volver al armario</a></p>
@@ -41,13 +40,13 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     }
     <div class="cols">
       <div class="card">
-        <div class="photo drop">
+        <div class="photo">
           <app-photo [file]="detail()?.photoPath ?? null" [thumb]="false" [preview]="pendingPreview()" alt="Foto de la prenda" />
         </div>
         <div class="row">
           <button class="btn sm" (click)="pickPhoto()" [disabled]="discarded()">Elegir foto…</button>
           @if (detail()?.photoPath || pendingPreview()) { <button class="btn sm" (click)="removePhoto()" [disabled]="discarded()">Quitar foto</button> }
-          <span class="hint">o arrastra un JPG/PNG a la ventana</span>
+          <span class="hint">JPG o PNG, hasta 25 MB</span>
         </div>
         <fieldset [disabled]="discarded()">
           <label class="f">Tipo
@@ -195,12 +194,6 @@ export class GarmentPage {
       if (raw === undefined) return;
       void this.load(Number(raw), true);
     });
-    const onDrop = () => {
-      const p = this.api.bridge.consumeDroppedFile();
-      if (p && !this.discarded()) void this.run(() => this.usePhoto(p));
-    };
-    window.addEventListener('cm-file-drop', onDrop);
-    inject(DestroyRef).onDestroy(() => window.removeEventListener('cm-file-drop', onDrop));
   }
 
   // ----- Listas de los desplegables (activos + valor actual) -----

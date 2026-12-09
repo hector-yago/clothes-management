@@ -1,20 +1,40 @@
 import { Doc } from './doc';
 
 /** Dónde se guarda el documento. En la app es IndexedDB; en las pruebas, memoria. */
+/** Foto guardada: la imagen reducida (1600 px) y su miniatura, como Blob. */
+export interface StoredPhoto { full: Blob; thumb: Blob }
+
 export interface DocStorage {
   load(): Promise<Doc | null>;
   save(doc: Doc): Promise<void>;
+  putPhoto(name: string, photo: StoredPhoto): Promise<void>;
+  getPhoto(name: string): Promise<StoredPhoto | null>;
+  deletePhoto(name: string): Promise<void>;
+  photoNames(): Promise<string[]>;
 }
 
 export class MemoryStorage implements DocStorage {
   saved: Doc | null = null;
   saves = 0;
+  readonly photos = new Map<string, StoredPhoto>();
   async load(): Promise<Doc | null> {
     return this.saved ? structuredClone(this.saved) : null;
   }
   async save(doc: Doc): Promise<void> {
     this.saved = structuredClone(doc);
     this.saves++;
+  }
+  async putPhoto(name: string, photo: StoredPhoto): Promise<void> {
+    this.photos.set(name, photo);
+  }
+  async getPhoto(name: string): Promise<StoredPhoto | null> {
+    return this.photos.get(name) ?? null;
+  }
+  async deletePhoto(name: string): Promise<void> {
+    this.photos.delete(name);
+  }
+  async photoNames(): Promise<string[]> {
+    return [...this.photos.keys()].sort();
   }
 }
 
@@ -68,6 +88,30 @@ export class IdbStorage implements DocStorage {
     const tx = db.transaction(DOC_STORE, 'readwrite');
     tx.objectStore(DOC_STORE).put(doc, DOC_KEY);
     await done(tx);
+  }
+
+  async putPhoto(name: string, photo: StoredPhoto): Promise<void> {
+    const db = await this.db();
+    const tx = db.transaction(PHOTO_STORE, 'readwrite');
+    tx.objectStore(PHOTO_STORE).put(photo, name);
+    await done(tx);
+  }
+
+  async getPhoto(name: string): Promise<StoredPhoto | null> {
+    const db = await this.db();
+    return (await wrap<StoredPhoto | undefined>(db.transaction(PHOTO_STORE).objectStore(PHOTO_STORE).get(name))) ?? null;
+  }
+
+  async deletePhoto(name: string): Promise<void> {
+    const db = await this.db();
+    const tx = db.transaction(PHOTO_STORE, 'readwrite');
+    tx.objectStore(PHOTO_STORE).delete(name);
+    await done(tx);
+  }
+
+  async photoNames(): Promise<string[]> {
+    const db = await this.db();
+    return (await wrap<IDBValidKey[]>(db.transaction(PHOTO_STORE).objectStore(PHOTO_STORE).getAllKeys())).map(String).sort();
   }
 
   async close(): Promise<void> {

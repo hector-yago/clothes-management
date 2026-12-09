@@ -60,7 +60,7 @@ describe('DataService', () => {
 
   it('lo que aún no está portado avisa con un error claro', () => {
     const { s } = service();
-    expect(() => s.pickPhoto()).toThrow('Todavía no disponible');
+    expect(() => s.createBackup()).toThrow('Todavía no disponible');
   });
 });
 
@@ -88,6 +88,116 @@ describe('IdbStorage', () => {
     const st = new IdbStorage();
     const db = await st.db();
     expect([...db.objectStoreNames].sort()).toEqual(['doc', 'photos']);
+    await st.close();
+  });
+});
+
+describe('DataService: fotos', () => {
+  const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
+  const decoder = (w = 3000, h = 2000) => async () => ({
+    width: w, height: h, close: () => undefined,
+    draw: async (dw: number, dh: number) => new Blob([`${dw}x${dh}`], { type: 'image/jpeg' }),
+  });
+
+  async function setup() {
+    const { s, storage } = service();
+    const base = {
+      id: null, typeId: 1, subtypeId: null, primaryColorId: 7, secondaryColorId: null, sizeId: 3, conditionId: 2,
+      formalityId: null, acquiredOn: null, notes: null, seasonIds: [],
+    };
+    const gid = await s.saveGarment(base);
+    let next: Blob | null = new Blob([JPG], { type: 'image/jpeg' });
+    s.useBrowser({ pick: async () => next, decode: decoder() });
+    return { s, storage, gid, setNext: (b: Blob | null) => (next = b) };
+  }
+  const urls = () => {
+    let n = 0;
+    const created: string[] = [], revoked: string[] = [];
+    vi.stubGlobal('URL', Object.assign(URL, {
+      createObjectURL: () => { const u = 'blob:test/' + n++; created.push(u); return u; },
+      revokeObjectURL: (u: string) => revoked.push(u),
+    }));
+    return { created, revoked };
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('elegir, previsualizar y guardar: foto reducida y miniatura en el almacén', async () => {
+    const { s, storage, gid } = await setup();
+    const token = await s.pickPhoto();
+    expect(token).toBeTruthy();
+    expect(await s.previewPhoto(token!)).toMatch(/^data:/);
+    const name = await s.setPhoto(gid, token!);
+    expect(name).toMatch(/^[0-9a-f-]{36}\.jpg$/);
+    expect((await s.getGarment(gid)).photoPath).toBe(name);
+    const stored = await storage.getPhoto(name);
+    expect(await stored!.full.text()).toBe('1600x1067');
+    expect(await stored!.thumb.text()).toBe('320x213');
+    await expect(s.setPhoto(gid, token!)).rejects.toThrow('ya no está disponible'); // el token se consume
+  });
+
+  it('cancelar el selector no hace nada; una foto no válida avisa', async () => {
+    const { s, setNext } = await setup();
+    setNext(null);
+    expect(await s.pickPhoto()).toBeNull();
+    setNext(new Blob([new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])]));
+    await expect(s.pickPhoto()).rejects.toThrow('JPG o PNG');
+    await expect(s.previewPhoto('nada')).rejects.toThrow('ya no está disponible');
+  });
+
+  it('getPhoto devuelve una URL blob reutilizada y rechaza nombres raros o inexistentes', async () => {
+    const { created } = urls();
+    const { s, gid } = await setup();
+    const name = await s.setPhoto(gid, (await s.pickPhoto())!);
+    const a = await s.getPhoto(name, true);
+    expect(await s.getPhoto(name, true)).toBe(a);
+    expect(await s.getPhoto(name, false)).not.toBe(a);
+    expect(created).toHaveLength(2);
+    await expect(s.getPhoto('../x.jpg', true)).rejects.toThrow('no válido');
+    await expect(s.getPhoto('11111111-1111-1111-1111-111111111111.jpg', true)).rejects.toThrow('No se encuentra');
+  });
+
+  it('cambiar la foto borra la anterior y revoca sus URL; quitar la foto también', async () => {
+    const { revoked } = urls();
+    const { s, storage, gid } = await setup();
+    const first = await s.setPhoto(gid, (await s.pickPhoto())!);
+    await s.getPhoto(first, true);
+    await s.getPhoto(first, false);
+    const second = await s.setPhoto(gid, (await s.pickPhoto())!);
+    expect(await storage.photoNames()).toEqual([second]);
+    expect(revoked).toHaveLength(2);
+    await s.getPhoto(second, true);
+    await s.removePhoto(gid);
+    expect(await storage.photoNames()).toEqual([]);
+    expect(revoked).toHaveLength(3);
+    expect((await s.getGarment(gid)).photoPath).toBeNull();
+    await s.removePhoto(gid); // sin foto: no hace nada
+  });
+
+  it('si la prenda no existe no queda la foto huérfana', async () => {
+    const { s, storage } = await setup();
+    await expect(s.setPhoto(9999, (await s.pickPhoto())!)).rejects.toThrow('ya no existe');
+    expect(await storage.photoNames()).toEqual([]);
+  });
+
+  it('solo se recuerdan las últimas fotos elegidas sin usar', async () => {
+    const { s } = await setup();
+    const tokens: string[] = [];
+    for (let i = 0; i < 5; i++) tokens.push((await s.pickPhoto())!);
+    await expect(s.previewPhoto(tokens[0])).rejects.toThrow('ya no está disponible');
+    expect(await s.previewPhoto(tokens[4])).toMatch(/^data:/);
+  });
+
+  // fake-indexeddb clona el Blob de jsdom como objeto plano: aquí solo se comprueba el ciclo de claves;
+  // el Blob real en IndexedDB se verifica en la prueba manual en iPhone (T13).
+  it('IdbStorage guarda las fotos por nombre, las lista y las borra', async () => {
+    const st = new IdbStorage();
+    await st.putPhoto('a.jpg', { full: new Blob(['grande'], { type: 'image/jpeg' }), thumb: new Blob(['peque']) });
+    const got = await st.getPhoto('a.jpg');
+    expect(got).not.toBeNull();
+    expect(Object.keys(got!).sort()).toEqual(['full', 'thumb']);
+    expect(await st.photoNames()).toEqual(['a.jpg']);
+    await st.deletePhoto('a.jpg');
+    expect(await st.getPhoto('a.jpg')).toBeNull();
     await st.close();
   });
 });

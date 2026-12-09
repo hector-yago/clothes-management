@@ -34,12 +34,11 @@ describe('GarmentPage', () => {
       removeReview: vi.fn(async () => undefined),
       discardGarment: vi.fn(async () => undefined),
       reactivateGarment: vi.fn(async () => undefined),
-      pickPhoto: vi.fn(async () => 'C:\\fotos\\a.jpg'),
+      pickPhoto: vi.fn(async () => 'foto-pendiente-1'),
       previewPhoto: vi.fn(async () => 'data:image/jpeg;base64,AAAA'),
       setPhoto: vi.fn(async () => 'x.jpg'),
       removePhoto: vi.fn(async () => undefined),
       getPhoto: vi.fn(async () => 'data:image/jpeg;base64,AAAA'),
-      consumeDroppedFile: vi.fn(() => null),
     };
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Api, useValue: { available: true, bridge } }] });
     router = TestBed.inject(Router);
@@ -81,7 +80,7 @@ describe('GarmentPage', () => {
     expect(el.textContent).toContain('Guarda la prenda para poder añadir revisiones');
     await cmp.pickPhoto();
     fixture.detectChanges();
-    expect(bridge['previewPhoto']).toHaveBeenCalledWith('C:\\fotos\\a.jpg');
+    expect(bridge['previewPhoto']).toHaveBeenCalledWith('foto-pendiente-1');
     expect(bridge['setPhoto']).not.toHaveBeenCalled();
     Object.assign(cmp.model, { typeId: 1, primaryColorId: 20, conditionId: 40 });
     cmp.toggleSeason(60, true);
@@ -89,7 +88,7 @@ describe('GarmentPage', () => {
     cmp.toggleSeason(61, false);
     await cmp.save();
     expect(bridge['saveGarment']).toHaveBeenCalledWith(expect.objectContaining({ id: null, typeId: 1, seasonIds: [60] }));
-    expect(bridge['setPhoto']).toHaveBeenCalledWith(7, 'C:\\fotos\\a.jpg');
+    expect(bridge['setPhoto']).toHaveBeenCalledWith(7, 'foto-pendiente-1');
     expect(router.navigate).toHaveBeenCalledWith(['/armario', 7]);
   });
 
@@ -139,15 +138,6 @@ describe('GarmentPage', () => {
     expect(bridge['removePhoto']).not.toHaveBeenCalled();
     await cmp.save();
     expect(bridge['setPhoto']).not.toHaveBeenCalled();
-  });
-
-  it('soltar una foto sobre la ventana la usa como foto pendiente', async () => {
-    const { cmp } = await render();
-    bridge['consumeDroppedFile'].mockReturnValueOnce('C:\\fotos\\drop.png');
-    window.dispatchEvent(new Event('cm-file-drop'));
-    await new Promise((r) => setTimeout(r));
-    expect(bridge['previewPhoto']).toHaveBeenCalledWith('C:\\fotos\\drop.png');
-    expect(cmp).toBeTruthy();
   });
 
   it('baja: pide motivo y recarga como prenda de baja', async () => {

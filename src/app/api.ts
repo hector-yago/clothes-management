@@ -73,12 +73,15 @@ export interface Bridge {
   restoreBackup(): Promise<RestoreResult | null>;
   exportForPwa(): Promise<BackupResult | null>;
   saveCsv(defaultName: string, header: string[], rows: (string | number)[][]): Promise<{ path: string; count: number } | null>;
+  /** Abre la cámara/fototeca, valida y reduce la foto; devuelve un identificador de foto pendiente (no una ruta). */
   pickPhoto(): Promise<string | null>;
-  previewPhoto(srcPath: string): Promise<string>;
+  /** Miniatura (data URL) de una foto pendiente. */
+  previewPhoto(pending: string): Promise<string>;
+  /** URL (blob:) de una foto guardada; la valida contra nombres no permitidos. */
   getPhoto(file: string, thumb: boolean): Promise<string>;
-  setPhoto(garmentId: number, srcPath: string): Promise<string>;
+  /** Guarda la foto pendiente en la prenda; devuelve el nombre del fichero. */
+  setPhoto(garmentId: number, pending: string): Promise<string>;
   removePhoto(garmentId: number): Promise<void>;
-  consumeDroppedFile(): string | null;
 }
 
 /** Acceso a los datos: en la PWA es el DataService (IndexedDB); mantiene la firma del antiguo puente de Electron. */
