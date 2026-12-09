@@ -28,7 +28,7 @@ export class Store {
 
   async reload(): Promise<void> {
     if (!this.api.available) {
-      this.notify('Esta aplicación debe ejecutarse dentro de Electron.', true);
+      this.notify('No se puede acceder al almacenamiento de este dispositivo.', true);
       return;
     }
     try {

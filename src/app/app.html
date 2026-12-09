@@ -1,19 +1,16 @@
 <div class="app">
-  <nav>
-    <h1>👕 Armario</h1>
-    <a routerLink="/armario" routerLinkActive="on">Armario</a>
-    <a routerLink="/estadisticas" routerLinkActive="on">Estadísticas</a>
-    <a routerLink="/objetivos" routerLinkActive="on">Objetivos / Compras</a>
-    <a routerLink="/asesor" routerLinkActive="on">Asesor</a>
-    <a routerLink="/administracion" routerLinkActive="on">Administración</a>
-    <a routerLink="/ajustes" routerLinkActive="on">Ajustes</a>
-    <div class="sp"></div>
-    <small>Versión {{ store.about()?.appVersion }}</small>
-  </nav>
   <main>
     @if (store.message(); as m) {
       <div class="banner" [class.err]="m.error" role="status">{{ m.text }}</div>
     }
     <router-outlet />
   </main>
+  <nav aria-label="Secciones">
+    @for (t of tabs; track t.path) {
+      <a [routerLink]="t.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: false }">
+        <span class="ico" aria-hidden="true">{{ t.icon }}</span>
+        <span class="lbl">{{ t.label }}</span>
+      </a>
+    }
+  </nav>
 </div>

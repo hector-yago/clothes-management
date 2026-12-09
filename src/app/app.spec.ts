@@ -24,16 +24,15 @@ describe('App', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('h1')?.textContent).toContain('Armario');
-    expect(el.textContent).toContain('Administración');
-    expect(el.textContent).toContain('Versión 9.9.9');
+    const labels = Array.from(el.querySelectorAll('nav a .lbl')).map((n) => n.textContent);
+    expect(labels).toEqual(['Armario', 'Objetivos', 'Asesor', 'Estadísticas', 'Más']);
     expect(document.documentElement.dataset['theme']).toBe('dark');
   });
 
-  it('avisa si no se ejecuta dentro de Electron', async () => {
+  it('avisa si no hay almacenamiento disponible', async () => {
     const fixture = setup({ available: false, bridge: undefined });
     await fixture.whenStable();
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('dentro de Electron');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('almacenamiento');
   });
 });

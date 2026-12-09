@@ -10,4 +10,11 @@ import { Store } from './store';
 })
 export class App {
   protected readonly store = inject(Store);
+  protected readonly tabs = [
+    { path: '/armario', label: 'Armario', icon: '👕' },
+    { path: '/objetivos', label: 'Objetivos', icon: '🎯' },
+    { path: '/asesor', label: 'Asesor', icon: '✨' },
+    { path: '/estadisticas', label: 'Estadísticas', icon: '📊' },
+    { path: '/mas', label: 'Más', icon: '⋯' },
+  ];
 }

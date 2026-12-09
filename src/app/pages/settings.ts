@@ -78,7 +78,6 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
     <dl>
       <dt>Versión de la app</dt><dd>{{ store.about()?.appVersion }}</dd>
       <dt>Versión del esquema</dt><dd>{{ store.about()?.schemaVersion }}</dd>
-      <dt>Datos</dt><dd>{{ store.about()?.dataPath }}</dd>
     </dl>
   `,
 })

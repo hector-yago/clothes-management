@@ -35,10 +35,9 @@ describe('SettingsPage', () => {
     about = { appVersion: '1.2.3', schemaVersion: 2, dataPath: 'Este dispositivo', lastBackupAt: null, garments: 0 };
   });
 
-  it('muestra versión, esquema y carpeta de datos', async () => {
+  it('muestra versión y esquema', async () => {
     const { el } = await render();
     expect(el.textContent).toContain('1.2.3');
-    expect(el.textContent).toContain('Este dispositivo');
     expect(el.textContent).toContain('Todavía no has hecho ninguna copia');
   });
 
