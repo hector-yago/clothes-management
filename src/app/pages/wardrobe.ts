@@ -30,7 +30,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
     .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; font-size: 13px; color: var(--muted); }
     .sw { width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--border); display: inline-block; }
     .bad { color: var(--danger); } .warn { color: var(--warn); }
-    .chip { cursor: pointer; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+    .chip { cursor: pointer; min-height: 44px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
     .chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
   `,
   template: `
