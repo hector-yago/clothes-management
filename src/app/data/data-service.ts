@@ -22,7 +22,7 @@ const KEEP_BACKUPS = 7;
 const NEAR_LIMIT = 0.8;
 
 /**
- * Sustituye al puente de Electron: mismas firmas que `Bridge`, datos en un documento JSON guardado en
+ * Sustituye al antiguo puente de escritorio: mismas firmas que `Bridge`, datos en un documento JSON guardado en
  * IndexedDB. Cada operación se aplica a una copia y solo se confirma (y guarda) si no falla.
  */
 @Injectable({ providedIn: 'root' })

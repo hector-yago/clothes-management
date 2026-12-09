@@ -1,6 +1,6 @@
 # Formato de exportación para la PWA
 
-Lo genera Electron (`Ajustes → Exportar para la PWA…`, `electron/export.js`) y lo importa la PWA ([ADR 0002](adr/0002-armario-pasa-a-pwa.md)). Es un ZIP (el mismo escritor estricto que las copias de seguridad) con:
+Lo generaba la versión de escritorio Electron 0.1 (retirada del repositorio; está en el historial de git) y lo importa la PWA ([ADR 0002](adr/0002-armario-pasa-a-pwa.md)). Es un ZIP (el mismo escritor estricto que las copias de seguridad) con:
 
 | Entrada | Contenido |
 |---|---|

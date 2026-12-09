@@ -7,7 +7,7 @@
 ## Antes de usarla de verdad
 - Los datos viven **solo en este iPhone**. Si borras la app o los datos de Safari, se pierden: exporta una copia ZIP desde **Más → Ajustes** y guárdala en Archivos o iCloud (la app avisa si pasan más de 14 días sin exportar).
 - En **Ajustes** comprueba que ponga «Protegido»: significa que iOS no borrará los datos por su cuenta.
-- Para pasar los datos del PC (versión Electron), exporta desde el PC e importa el ZIP en **Ajustes → Restaurar o importar**.
+- Un ZIP exportado por la antigua versión de escritorio se importa en **Ajustes → Restaurar o importar**.
 
 ## Actualizar
 Cuando hay versión nueva aparece el aviso «Hay una versión nueva · Actualizar». Si no aparece, cierra la app del todo y ábrela de nuevo.

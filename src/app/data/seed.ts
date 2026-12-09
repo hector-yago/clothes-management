@@ -1,4 +1,4 @@
-// Generado desde electron/migrations/002-seed.sql (ADR 0002). Datos iniciales editables desde Administración.
+// Datos iniciales de la versión de escritorio 0.1 (ADR 0002). Datos iniciales editables desde Administración.
 import type { Row } from './doc';
 
 export const SEED: Record<string, Row[]> = {

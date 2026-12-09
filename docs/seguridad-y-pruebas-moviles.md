@@ -8,7 +8,7 @@ Contexto personal, un solo usuario; sin backend, sin red de datos y sin telemetr
 | Tests unitarios (Vitest) | 213 en verde; cobertura 92,3 % sentencias / 87,1 % ramas (umbral 70 %) |
 | E2E headless (`npm run e2e`, Edge, iPhone 14 táctil, claro y oscuro) | 26/26: alta, baja y reactivación de prenda; 5 pestañas sin desborde horizontal a 390 px; controles ≥ 44 px en Armario; funciona sin conexión tras la primera carga; sin avisos de CSP ni errores de página |
 | `npm audit --omit=dev` (dependencias que se publican) | 0 vulnerabilidades |
-| `npm audit` completo | 12 (1 alta, 11 moderadas), todas en la cadena de desarrollo de `electron-builder`; no entran en la app publicada. Salen con la retirada de Electron (T14). Sin supresiones. |
+| `npm audit` completo | 0 vulnerabilidades tras retirar Electron y `electron-builder` (T14). Sin supresiones. |
 | Búsqueda de `innerHTML`, `eval`, `bypassSecurity*`, `document.write` en `src/` | sin coincidencias |
 
 ## Revisión de seguridad

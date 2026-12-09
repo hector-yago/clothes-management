@@ -23,7 +23,7 @@
 hs_err_pid*
 replay_pid*
 
-# Node / Angular / Electron
+# Node / Angular
 /node_modules
 /dist
 /release

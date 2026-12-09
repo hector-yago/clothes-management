@@ -34,7 +34,7 @@ async function withGarment(s: DataService) {
   return gid;
 }
 
-/** ZIP con el formato de la versión de escritorio (sin `source`), como lo genera electron/export.js. */
+/** ZIP con el formato de la versión de escritorio (sin `source`). */
 async function desktopZip(over: { tables?: object; extra?: string; photo?: string | null } = {}) {
   const d = newDoc();
   const tables: Record<string, object[]> = JSON.parse(JSON.stringify(d.tables));

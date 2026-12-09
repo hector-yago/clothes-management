@@ -12,7 +12,7 @@ export type CatalogKey =
   | 'formalities';
 
 export type CatalogValue = string | number | boolean | null;
-/** Fila de un catálogo: campos comunes + los propios de cada catálogo (ver electron/db.js). */
+/** Fila de un catálogo: campos comunes + los propios de cada catálogo (ver docs/modelo-datos.md). */
 export type CatalogRow = { id: number | null; active: boolean; inUse: number } & Record<string, CatalogValue>;
 
 export interface About { appVersion: string; schemaVersion: number; dataPath: string; lastBackupAt: string | null; garments: number; }
@@ -99,7 +99,7 @@ export interface Bridge {
   removePhoto(garmentId: number): Promise<void>;
 }
 
-/** Acceso a los datos: en la PWA es el DataService (IndexedDB); mantiene la firma del antiguo puente de Electron. */
+/** Acceso a los datos: en la PWA es el DataService (IndexedDB); mantiene la firma del antiguo puente de escritorio. */
 @Injectable({ providedIn: 'root' })
 export class Api {
   readonly bridge: Bridge = inject(DataService);

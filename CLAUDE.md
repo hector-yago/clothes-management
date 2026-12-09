@@ -2,7 +2,7 @@
 
 - perfil: web-spa (PWA Angular, iPhone) · estándares: v0.2.0
 
-- Gestión de ropa y calzado personal. Contexto **personal**. Pasa de escritorio Electron (v0.1) a PWA: `docs/adr/0002-armario-pasa-a-pwa.md`. Electron sigue en el repo hasta migrar los datos (tarea T14).
+- Gestión de ropa y calzado personal. Contexto **personal**. Pasa de escritorio Electron (v0.1) a PWA: `docs/adr/0002-armario-pasa-a-pwa.md`. Electron retirado del repo (T14); sigue en el historial de git.
 
 ## Decisiones vigentes (origen: conversación inicial 2026-11-10; ADR 0002, 2026-12-09)
 - PWA Angular en GitHub Pages; datos solo en el dispositivo (IndexedDB, documento JSON versionado, migraciones numeradas con fixture); sin backend ni red.

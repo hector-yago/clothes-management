@@ -1,6 +1,6 @@
 # clothes-management
 
-Gestión de ropa y calzado personal. PWA Angular para iPhone (IndexedDB, sin nube ni servidor). La versión de escritorio Electron 0.1 sigue en `electron/` solo hasta migrar los datos. Versión actual: ver `package.json` / `CHANGELOG.md`.
+Gestión de ropa y calzado personal. PWA Angular para iPhone (IndexedDB, sin nube ni servidor). Versión actual: ver `package.json` / `CHANGELOG.md`.
 
 ## Qué hace
 Inventario de prendas con foto, revisiones y baja; objetivos de cantidad y lista de compra; estadísticas filtrables; asesor de combinaciones por reglas; administración de desplegables; copia de seguridad ZIP y CSV; tema claro/oscuro; funciona sin conexión.

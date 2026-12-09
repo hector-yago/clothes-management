@@ -2,8 +2,6 @@
 
 PWA **Angular** para iPhone, local y sin nube: los datos viven en el dispositivo (**IndexedDB**) y la app se sirve como ficheros estáticos desde GitHub Pages. Decisiones de fondo en [ADR 0002](adr/0002-armario-pasa-a-pwa.md) (el [ADR 0001](adr/0001-stack-y-modelo.md) describe la versión de escritorio anterior); modelo en [modelo-datos.md](modelo-datos.md); reglas del asesor en [asesor-reglas.md](asesor-reglas.md).
 
-> **Transición**: la carpeta `electron/` (versión de escritorio 0.1 y su exportador `npm run export:pwa`) sigue en el repositorio solo hasta que los datos del PC estén migrados a la PWA (tarea T14). No forma parte de la app publicada.
-
 ## Capas y módulos
 
 ```
@@ -52,7 +50,7 @@ ZIP con el documento, `photos/*` y `backup-info.json`; se comparte con Web Share
 | Datos, lógica e interfaz | Vitest (+ `fake-indexeddb`) | `npm test` (`-- --coverage`) |
 | E2E móvil (iPhone táctil, claro/oscuro, sin conexión, CSP) | Playwright con Edge/Chrome instalado | `npm run build` y `npm run e2e` |
 
-Umbral del proyecto: cobertura ≥ 70 % (actual 92 %). Las pruebas `test/*.test.js` y `test/electron/` son de la versión de escritorio y se retiran con ella.
+Umbral del proyecto: cobertura ≥ 70 % (actual 92 %). `test/version.test.js` comprueba que `src/app/version.ts` coincide con `package.json`.
 
 ## Publicación
 
