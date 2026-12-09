@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { DataService } from './data/data-service';
 
 export type CatalogKey =
   | 'types'
@@ -49,7 +50,7 @@ export interface TargetRow {
 }
 export interface TargetInput { typeId: number | null; subtypeId: number | null; desiredQty: number | null; }
 
-interface Bridge {
+export interface Bridge {
   about(): Promise<About>;
   getSettings(): Promise<Settings>;
   setSettings(p: Partial<Settings>): Promise<Settings>;
@@ -80,11 +81,11 @@ interface Bridge {
   consumeDroppedFile(): string | null;
 }
 
-/** Puente con el proceso principal de Electron (preload). */
+/** Acceso a los datos: en la PWA es el DataService (IndexedDB); mantiene la firma del antiguo puente de Electron. */
 @Injectable({ providedIn: 'root' })
 export class Api {
-  readonly bridge: Bridge = (window as unknown as { api: Bridge }).api;
-  readonly available = !!this.bridge;
+  readonly bridge: Bridge = inject(DataService);
+  readonly available = true;
 }
 
 export function errorMessage(e: unknown): string {
