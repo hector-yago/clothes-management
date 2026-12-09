@@ -270,3 +270,23 @@ describe('migración 7: jersey y sudadera sin subtipos', () => {
     expect(doc.tables.target.map((x) => [x['type_id'], x['subtype_id'], x['desired_qty']])).toEqual([[jersey, null, 5], [sudadera, null, 1]]);
   });
 });
+
+describe('migración 8: camiseta técnica, pantalón de vestir y chubasquero', () => {
+  it('añade lo nuevo sin tocar prendas ni objetivos existentes', () => {
+    const d = newDoc();
+    d.version = 7;
+    const strip = (name: string, category: string) => d.tables.garment_type.find((t) => t['name'] === name && t['category'] === category)!;
+    const largo = strip('Pantalón largo', 'BOTTOM')['id'] as number;
+    const caz = strip('Cazadora', 'OUTERWEAR')['id'] as number;
+    d.tables.garment_type = d.tables.garment_type.filter((t) => t['name'] !== 'Camiseta técnica');
+    d.tables.garment_subtype = d.tables.garment_subtype.filter((s) => !['Pantalón de vestir', 'Chubasquero'].includes(String(s['name'])));
+    const chino = d.tables.garment_subtype.find((s) => s['type_id'] === largo && s['name'] === 'Pantalón chino')!['id'];
+    d.tables.target = [{ id: 1, type_id: largo, subtype_id: chino as number, desired_qty: 3 }];
+    const { doc } = migrateDoc(d);
+    const names = (id: number) => doc.tables.garment_subtype.filter((s) => s['type_id'] === id).map((s) => s['name']);
+    expect(names(largo)).toContain('Pantalón de vestir');
+    expect(names(caz)).toContain('Chubasquero');
+    expect(doc.tables.garment_type.some((t) => t['name'] === 'Camiseta técnica' && t['category'] === 'SPORT')).toBe(true);
+    expect(doc.tables.target.map((x) => [x['type_id'], x['subtype_id'], x['desired_qty']])).toEqual([[largo, chino, 3]]);
+  });
+});

@@ -1,5 +1,5 @@
 import { DOC_VERSION, Doc, Row, TABLES, nextId, nowStamp } from './doc';
-import { CATALOG_V3, CATALOG_V4, CATALOG_V5, CATALOG_V7, TypeDef } from './tree';
+import { CATALOG_V3, CATALOG_V4, CATALOG_V5, CATALOG_V7, CATALOG_V8, TypeDef } from './tree';
 
 /**
  * Migraciones numeradas del documento guardado. Cada cambio de forma del documento añade una entrada
@@ -72,6 +72,11 @@ export const MIGRATIONS: Migration[] = [
       }
       reconcileCatalog(doc, CATALOG_V7);
     },
+  },
+  {
+    to: 8,
+    name: 'camiseta técnica, pantalón de vestir y chubasquero',
+    up(doc) { reconcileCatalog(doc, CATALOG_V8); },
   },
 ];
 
