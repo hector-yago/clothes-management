@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Api, Category, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
-import { LIGHT_LABEL, light, shoppingText, targetName, toBuy } from '../targets-utils';
+import { LIGHT_LABEL, haveTone, light, shoppingText, targetName, toBuy } from '../targets-utils';
 
 /** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
 export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
@@ -57,7 +57,7 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
           <button type="button" class="cat" (click)="pick(c.value)">
             <span class="ico" aria-hidden="true">{{ c.icon }}</span>
             <span class="lbl">{{ c.label }}</span>
-            <span class="sum">tengo {{ c.have }} · quiero {{ c.desired }}</span>
+            <span class="sum"><span [class]="tone(c.have, c.desired)">tengo <b>{{ c.have }}</b></span> · quiero {{ c.desired }}</span>
           </button>
         }
       </div>
@@ -77,19 +77,19 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
         @if (g.leaf) {
           @let e = g.entries[0];
           <div class="line">
-            <span class="name"><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· tengo {{ e.row.have }}</span> }</span>
+            <span class="name"><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
             <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
           </div>
         } @else {
           <button class="head" type="button" [attr.aria-expanded]="isOpen(g.typeId)" (click)="toggle(g.typeId)">
             <span class="chev" aria-hidden="true">{{ isOpen(g.typeId) ? '▾' : '▸' }}</span>
             <span class="name">{{ g.name }}</span>
-            <span class="sum">tengo {{ g.have }} · quiero {{ g.desired }}</span>
+            <span class="sum"><span [class]="tone(g.have, g.desired)">tengo <b>{{ g.have }}</b></span> · quiero {{ g.desired }}</span>
           </button>
           @if (isOpen(g.typeId)) {
             @for (e of g.entries; track e.key) {
               <div class="line">
-                <span class="name sub">{{ e.name }} @if (e.row) { <span class="muted">· tengo {{ e.row.have }}</span> }</span>
+                <span class="name sub">{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
                 <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
               </div>
             }
@@ -140,6 +140,7 @@ export class TargetsPage {
   protected readonly labels = LIGHT_LABEL;
   protected readonly canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   protected readonly name = targetName;
+  protected readonly tone = haveTone;
   protected readonly light_ = (r: TargetRow) => light(r.have, r.desiredQty);
 
   /** Todos los tipos activos (y los que ya tengan objetivo) con sus subtipos, tengan o no objetivo. */

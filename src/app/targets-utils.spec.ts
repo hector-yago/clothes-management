@@ -1,5 +1,5 @@
 import { TargetRow } from './api';
-import { light, shoppingText, targetName, toBuy } from './targets-utils';
+import { haveTone, light, shoppingText, targetName, toBuy } from './targets-utils';
 
 const row = (o: Partial<TargetRow>): TargetRow => ({
   id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 10, have: 8, unusable: 0, missing: 2, ...o,
@@ -14,6 +14,12 @@ describe('targets-utils', () => {
     expect(light(3, 4)).toBe('warn'); // justo 75 %
     expect(light(10, 14)).toBe('bad'); // 71 %
     expect(light(0, 3)).toBe('bad');
+  });
+
+  it('color del tengo: rojo si falta, verde si sobra, neutro si coincide', () => {
+    expect(haveTone(2, 5)).toBe('bad');
+    expect(haveTone(7, 5)).toBe('ok');
+    expect(haveTone(5, 5)).toBe('');
   });
 
   it('nombre y lista de compra solo con lo que falta', () => {

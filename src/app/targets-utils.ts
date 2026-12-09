@@ -11,6 +11,12 @@ export function light(have: number, desired: number): Light {
   return have / desired >= WARN_RATIO ? 'warn' : 'bad';
 }
 
+/** Color del «tengo» frente al «quiero»: rojo si falta, verde si sobra, neutro si coincide. */
+export function haveTone(have: number, desired: number): 'bad' | 'ok' | '' {
+  if (have < desired) return 'bad';
+  return have > desired ? 'ok' : '';
+}
+
 export const LIGHT_LABEL: Record<Light, string> = { ok: 'Al día', warn: 'Casi', bad: 'Faltan' };
 
 export function targetName(r: Pick<TargetRow, 'typeName' | 'subtypeName'>): string {
