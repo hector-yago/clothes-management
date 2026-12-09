@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, GarmentSummary, errorMessage } from '../api';
 import { BarList, Columns } from '../charts';
-import { REVIEW_MONTHS, conditionStars } from '../garment-utils';
+import { conditionStars } from '../garment-utils';
 import { Store } from '../store';
 import {
   StatsFilter, applyFilter, byColor, byCondition, byType, byYear, detailRows, emptyFilter, foldTail,
@@ -104,7 +104,7 @@ const SYSTEM_SHORT: Record<string, string> = { LETTER: 'Letras', NUMERIC_EU: 'Nu
       <div class="tile"><div class="l">Prendas</div><div class="v">{{ k().total }}</div><div class="s">{{ scope() }}</div></div>
       <div class="tile"><div class="l">Utilizables</div><div class="v">{{ k().usable }}</div><div class="s">{{ pct(k().usable) }} % del total</div></div>
       <div class="tile"><div class="l">En mal estado</div><div class="v">{{ k().unusable }}</div><div class="s">{{ pct(k().unusable) }} % del total</div></div>
-      <div class="tile"><div class="l">Pendientes de revisión</div><div class="v">{{ k().due }}</div><div class="s">activas, más de {{ months }} meses</div></div>
+      <div class="tile"><div class="l">Pendientes de revisión</div><div class="v">{{ k().due }}</div><div class="s">activas sin revisar</div></div>
     </div>
 
     @if (!list().length) {
@@ -170,7 +170,6 @@ export class StatsPage {
   protected readonly store = inject(Store);
   private readonly api = inject(Api);
 
-  protected readonly months = REVIEW_MONTHS;
   protected readonly all = signal<GarmentSummary[]>([]);
   protected readonly f = signal<StatsFilter>(emptyFilter());
   protected readonly view = signal<'charts' | 'tables'>('charts');

@@ -49,7 +49,7 @@ describe('WardrobePage', () => {
   it('dentro de un tipo salen sus prendas activas y cuenta alertas', async () => {
     const { el, cards } = await render({ cat: 'TOP', tipo: '1' });
     expect(cards()).toEqual(['Camiseta · Polo', 'Camiseta']);
-    expect(el.textContent).toContain('Sin revisar > 6 meses (1)');
+    expect(el.textContent).toContain('Sin revisar (1)');
     expect(el.textContent).toContain('(2 de 3)');
     expect(el.textContent).toContain('Revisada 01/11/2026');
     expect(el.textContent).toContain('Revisada 01/01/2024');

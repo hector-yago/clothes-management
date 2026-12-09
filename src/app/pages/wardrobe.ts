@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Api, Category, GarmentSummary, errorMessage } from '../api';
-import { REVIEW_MONTHS, colorLabel, conditionStars, conditionStarsLabel, garmentTitle, needsReview } from '../garment-utils';
+import { colorLabel, conditionStars, conditionStarsLabel, garmentTitle, needsReview } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
 import { typeIcon } from '../type-icons';
@@ -109,7 +109,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
       }
       <div class="row">
         <button class="chip bad" [class.on]="onlyBad()" (click)="onlyBad.set(!onlyBad())">Mal estado ({{ badCount() }})</button>
-        <button class="chip warn" [class.on]="onlyDue()" (click)="onlyDue.set(!onlyDue())">Sin revisar &gt; {{ months }} meses ({{ dueCount() }})</button>
+        <button class="chip warn" [class.on]="onlyDue()" (click)="onlyDue.set(!onlyDue())">Sin revisar ({{ dueCount() }})</button>
       </div>
       <div class="grid">
         @for (g of shown(); track g.id) {
@@ -141,7 +141,6 @@ export class WardrobePage {
   protected readonly store = inject(Store);
   private readonly api = inject(Api);
   private readonly sanitizer = inject(DomSanitizer);
-  protected readonly months = REVIEW_MONTHS;
 
   /** Nivel de la pantalla, en la URL (`?cat=TOP&tipo=3`) para que «atrás» y volver desde una ficha conserven el sitio. */
   readonly cat = input<string | undefined>();

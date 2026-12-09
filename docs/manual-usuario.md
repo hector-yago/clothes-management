@@ -12,7 +12,7 @@ Abajo hay cuatro pestañas: **Armario**, **Objetivos**, **Estadísticas** y **Aj
 ## Armario
 Muestra tus prendas en tarjetas con miniatura. Busca arriba y pulsa **Filtros** para abrir la hoja inferior con tipo, color, estado y situación (activas / de baja / todas). Dos avisos con contador:
 - **Mal estado**: prendas cuyo estado no es utilizable.
-- **Sin revisar > 6 meses**: prendas activas sin revisión (o, si no tienen, sin fecha de adquisición) en ese plazo.
+- **Sin revisar**: prendas activas pendientes de revisión.
 
 ## Ficha de prenda
 - **Datos**: tipo, subtipo, color principal (y secundario), talla, estado, formalidad, temporadas, fecha de adquisición y notas. El subtipo y la talla dependen del tipo elegido.
