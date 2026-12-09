@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Api, Category, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
 import { subtypeIcon, typeIcon } from '../type-icons';
@@ -79,19 +80,19 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
         @if (g.leaf) {
           @let e = g.entries[0];
           <div class="line">
-            <span class="name"><span class="tico" aria-hidden="true">{{ g.icon }}</span><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
+            <span class="name"><span class="tico" aria-hidden="true" [innerHTML]="ico(g.icon)"></span><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
             <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
           </div>
         } @else {
           <button class="head" type="button" [attr.aria-expanded]="isOpen(g.typeId)" (click)="toggle(g.typeId)">
             <span class="chev" aria-hidden="true">{{ isOpen(g.typeId) ? '▾' : '▸' }}</span>
-            <span class="name"><span class="tico" aria-hidden="true">{{ g.icon }}</span>{{ g.name }}</span>
+            <span class="name"><span class="tico" aria-hidden="true" [innerHTML]="ico(g.icon)"></span>{{ g.name }}</span>
             <span class="sum"><span [class]="tone(g.have, g.desired)">tengo <b>{{ g.have }}</b></span> · quiero {{ g.desired }}</span>
           </button>
           @if (isOpen(g.typeId)) {
             @for (e of g.entries; track e.key) {
               <div class="line">
-                <span class="name sub"><span class="tico" aria-hidden="true">{{ e.icon }}</span>{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
+                <span class="name sub"><span class="tico" aria-hidden="true" [innerHTML]="ico(e.icon)"></span>{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
                 <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
               </div>
             }
@@ -143,6 +144,9 @@ export class TargetsPage {
   protected readonly canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   protected readonly name = targetName;
   protected readonly tone = haveTone;
+  private readonly sanitizer = inject(DomSanitizer);
+  /** Los SVG de `type-icons.ts` son constantes del código (no datos del usuario), así que se marcan de confianza; el emoji va como texto. */
+  protected ico = (icon: string): string | SafeHtml => (icon.startsWith('<svg') ? this.sanitizer.bypassSecurityTrustHtml(icon) : icon);
   protected readonly light_ = (r: TargetRow) => light(r.have, r.desiredQty);
 
   /** Todos los tipos activos (y los que ya tengan objetivo) con sus subtipos, tengan o no objetivo. */
@@ -157,13 +161,14 @@ export class TargetsPage {
       if (!t.active && !typeRows.length) continue;
       const subs = subtypes.filter((s) => s['typeId'] === typeId && (s.active || find(typeId, s.id as number)));
       const name = String(t['name']);
+      const category = (t['category'] as Category) ?? 'OTHER';
       const entries: TargetEntry[] = subs.map((s) => ({
-        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: String(s['name']), icon: subtypeIcon(String(s['name']), name), row: find(typeId, s.id as number),
+        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: String(s['name']), icon: subtypeIcon(String(s['name']), name, category), row: find(typeId, s.id as number),
       }));
       const general = find(typeId, null);
-      if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, icon: typeIcon(name), row: general });
+      if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, icon: typeIcon(name, category), row: general });
       out.push({
-        typeId, name, icon: typeIcon(name), category: (t['category'] as Category) ?? 'OTHER', entries, leaf: !subs.length,
+        typeId, name, icon: typeIcon(name, category), category, entries, leaf: !subs.length,
         desired: typeRows.reduce((n, r) => n + r.desiredQty, 0), have: typeRows.reduce((n, r) => n + r.have, 0),
       });
     }
