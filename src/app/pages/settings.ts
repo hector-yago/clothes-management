@@ -9,7 +9,7 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
 @Component({
   selector: 'app-settings',
   styles: `
-    .card { background: var(--surface); border-radius: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.06); padding: 14px; margin-bottom: 16px; max-width: 640px; }
+    .card { background: var(--surface); border-radius: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.06); padding: 14px; margin-bottom: 16px; }
     .card h3 { margin: 0 0 8px; font-size: 1rem; }
     .card p { margin: 6px 0 10px; }
     .seg { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
