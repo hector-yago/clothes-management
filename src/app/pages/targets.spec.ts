@@ -12,6 +12,7 @@ type Group = { typeId: number; name: string; entries: Entry[]; desired: number; 
 type Internals = {
   groups(): Group[];
   toggle(typeId: number): void;
+  pick(c: string | null): void;
   toggleAll(open: boolean): void;
   step(e: Entry, d: number): Promise<void>;
   setQty(e: Entry, q: number): Promise<void>;
@@ -69,6 +70,8 @@ describe('TargetsPage', () => {
 
   it('abrir y cerrar un tipo muestra u oculta sus subtipos', async () => {
     const { fixture, el, cmp } = await render([]);
+    cmp.pick('OTHER');
+    fixture.detectChanges();
     expect(el.textContent).not.toContain('Polo');
     cmp.toggle(1);
     fixture.detectChanges();
@@ -80,6 +83,21 @@ describe('TargetsPage', () => {
     cmp.toggleAll(true);
     fixture.detectChanges();
     expect(el.textContent).toContain('Bota');
+  });
+
+  it('la pantalla inicial muestra las categorías y al elegir una aparecen sus tipos; «Prendas deseadas» es el título', async () => {
+    const { fixture, el, cmp } = await render([]);
+    expect(el.querySelector('h2')!.textContent).toBe('Prendas deseadas');
+    expect(el.textContent).not.toContain('Cuántas prendas quieres');
+    const tiles = [...el.querySelectorAll('.cat .lbl')].map((x) => x.textContent);
+    expect(tiles).toEqual(['Parte de arriba', 'Prendas de abrigo', 'Ropa interior', 'Calzado', 'Complementos', 'Partes de abajo', 'Pijamas', 'Deportiva', 'Otros']);
+    expect(el.textContent).not.toContain('Camiseta');
+    cmp.pick('OTHER');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Camiseta');
+    cmp.pick(null);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.cat').length).toBe(9);
   });
 
   it('sin objetivos o sin faltas muestra los avisos correspondientes', async () => {

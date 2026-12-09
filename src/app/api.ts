@@ -31,7 +31,7 @@ export interface StorageStatus {
 export interface Settings { theme: 'light' | 'dark' | 'system'; }
 
 export type Family = 'NEUTRAL' | 'WARM' | 'COOL' | 'EARTH' | null;
-export type Category = 'TOP' | 'BOTTOM' | 'FOOTWEAR' | 'UNDERWEAR' | 'OUTERWEAR' | 'ACCESSORY' | 'OTHER';
+export type Category = 'TOP' | 'BOTTOM' | 'FOOTWEAR' | 'UNDERWEAR' | 'OUTERWEAR' | 'ACCESSORY' | 'PAJAMAS' | 'SPORT' | 'OTHER';
 
 export interface GarmentSummary {
   id: number; typeId: number; subtypeId: number | null; primaryColorId: number; secondaryColorId: number | null;

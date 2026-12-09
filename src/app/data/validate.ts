@@ -75,7 +75,7 @@ export function validateDoc(doc: Doc): void {
   check('garment_type', (r) => (SYSTEMS.includes(r['size_system'] as string) ? null : 'sistema de tallas desconocido'));
   check('size', (r) => (SYSTEMS.includes(r['size_system'] as string) ? null : 'sistema de tallas desconocido'));
   check('garment_type', (r) =>
-    ['TOP', 'BOTTOM', 'FOOTWEAR', 'UNDERWEAR', 'OUTERWEAR', 'ACCESSORY', 'OTHER'].includes(r['category'] as string) ? null : 'categoría desconocida');
+    ['TOP', 'BOTTOM', 'FOOTWEAR', 'UNDERWEAR', 'OUTERWEAR', 'ACCESSORY', 'PAJAMAS', 'SPORT', 'OTHER'].includes(r['category'] as string) ? null : 'categoría desconocida');
   check('color', (r) => (/^#[0-9a-fA-F]{6}$/.test(String(r['hex'])) ? null : 'color sin formato #rrggbb'));
   check('garment', (r) => {
     if (r['status'] !== 'ACTIVE' && r['status'] !== 'DISCARDED') return 'estado de prenda desconocido';

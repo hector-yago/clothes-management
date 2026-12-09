@@ -20,7 +20,7 @@ Muestra tus prendas en tarjetas con miniatura. Busca arriba y pulsa **Filtros** 
 - **Revisiones**: apunta fecha, estado y notas. El estado actual de la prenda es siempre el de su última revisión. Si cambias el estado desde la ficha, se anota una revisión con la fecha de hoy.
 - **Dar de baja**: pide fecha y motivo. La prenda no se borra: sale de las listas y estadísticas activas y se puede **reactivar**. Mientras está de baja no se edita.
 
-## Objetivos / Compras
+## Prendas deseadas
 Verás todos los tipos con sus subtipos; toca un tipo para abrirlo o cerrarlo (o usa **Abrir todo** / **Cerrar todo**). Junto a cada subtipo (o tipo sin subtipos) cambia cuántas prendas quieres con **−** y **+**, o toca el número y escríbelo. «Tengo» cuenta solo las prendas activas en estado utilizable. Abajo tienes la **lista de compra** con lo que te falta (Al día / Casi / Faltan), que puedes copiar, compartir o exportar a CSV (se abre en Excel).
 
 ## Estadísticas

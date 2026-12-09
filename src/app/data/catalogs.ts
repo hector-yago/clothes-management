@@ -1,7 +1,7 @@
 import { CatalogKey, CatalogRow } from '../api';
 import { Doc, Row, TableName, findRow, nextId } from './doc';
 
-const CATEGORIES = ['TOP', 'BOTTOM', 'FOOTWEAR', 'UNDERWEAR', 'OUTERWEAR', 'ACCESSORY', 'OTHER'];
+const CATEGORIES = ['TOP', 'BOTTOM', 'FOOTWEAR', 'UNDERWEAR', 'OUTERWEAR', 'ACCESSORY', 'PAJAMAS', 'SPORT', 'OTHER'];
 const SIZE_SYSTEMS = ['LETTER', 'NUMERIC_EU', 'SHOE_EU', 'ONE'];
 const FAMILIES = ['NEUTRAL', 'WARM', 'COOL', 'EARTH'];
 

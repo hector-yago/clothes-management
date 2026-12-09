@@ -1,12 +1,25 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { Api, TargetRow, errorMessage } from '../api';
+import { Api, Category, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
 import { LIGHT_LABEL, light, shoppingText, targetName, toBuy } from '../targets-utils';
 
 /** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
 export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
-export interface TargetGroup { typeId: number; name: string; entries: TargetEntry[]; desired: number; have: number; leaf: boolean; }
+export interface TargetGroup { typeId: number; category: Category; name: string; entries: TargetEntry[]; desired: number; have: number; leaf: boolean; }
+
+/** Categorías de la pantalla: texto e icono, en el orden en que se muestran. */
+export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] = [
+  { value: 'TOP', label: 'Parte de arriba', icon: '👕' },
+  { value: 'OUTERWEAR', label: 'Prendas de abrigo', icon: '🧥' },
+  { value: 'UNDERWEAR', label: 'Ropa interior', icon: '🩲' },
+  { value: 'FOOTWEAR', label: 'Calzado', icon: '👟' },
+  { value: 'ACCESSORY', label: 'Complementos', icon: '🧣' },
+  { value: 'BOTTOM', label: 'Partes de abajo', icon: '👖' },
+  { value: 'PAJAMAS', label: 'Pijamas', icon: '🌙' },
+  { value: 'SPORT', label: 'Deportiva', icon: '🏃' },
+  { value: 'OTHER', label: 'Otros', icon: '📦' },
+];
 
 @Component({
   selector: 'app-targets',
@@ -28,20 +41,38 @@ export interface TargetGroup { typeId: number; name: string; entries: TargetEntr
     .stepper input { width: 56px; height: 44px; text-align: center; box-sizing: border-box; font: inherit; }
     .pill { padding: 2px 10px; border-radius: 99px; font-size: 13px; border: 1px solid currentColor; white-space: nowrap; }
     .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--danger); }
+    .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 8px; }
+    @media (min-width: 600px) { .cats { grid-template-columns: repeat(4, 1fr); } }
+    .cat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 96px; padding: 10px 6px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font: inherit; cursor: pointer; }
+    .cat .ico { font-size: 28px; line-height: 1; }
+    .cat .lbl { font-weight: 600; }
+    .cat .sum { color: var(--muted); font-size: 13px; }
     ul { margin: 8px 0; padding-left: 20px; }
   `,
   template: `
-    <h2>Objetivos / Compras</h2>
-    <p class="muted">
-      Cuántas prendas quieres de cada tipo y subtipo. Toca un tipo para abrirlo o cerrarlo; cambia la cantidad con
-      − y + o tocando el número. «Tengo» cuenta las prendas activas en estado utilizable.
-    </p>
-    <div class="row">
-      <button class="btn sm" (click)="toggleAll(true)">Abrir todo</button>
-      <button class="btn sm" (click)="toggleAll(false)">Cerrar todo</button>
-    </div>
+    <h2>Prendas deseadas</h2>
+    @if (!category()) {
+      <div class="cats">
+        @for (c of tiles(); track c.value) {
+          <button type="button" class="cat" (click)="pick(c.value)">
+            <span class="ico" aria-hidden="true">{{ c.icon }}</span>
+            <span class="lbl">{{ c.label }}</span>
+            <span class="sum">tengo {{ c.have }} · quiero {{ c.desired }}</span>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="row">
+        <button class="btn sm" type="button" (click)="pick(null)">← Categorías</button>
+        <b>{{ categoryLabel() }}</b>
+      </div>
+      <div class="row">
+        <button class="btn sm" (click)="toggleAll(true)">Abrir todo</button>
+        <button class="btn sm" (click)="toggleAll(false)">Cerrar todo</button>
+      </div>
+    }
 
-    @for (g of groups(); track g.typeId) {
+    @for (g of visibleGroups(); track g.typeId) {
       <section class="grp" [class.leaf]="g.leaf">
         @if (g.leaf) {
           @let e = g.entries[0];
@@ -66,7 +97,7 @@ export interface TargetGroup { typeId: number; name: string; entries: TargetEntr
         }
       </section>
     } @empty {
-      <p class="muted">No hay tipos de prenda.</p>
+      @if (category()) { <p class="muted">No hay tipos de prenda en esta categoría.</p> }
     }
 
     <ng-template #stepper let-e="e">
@@ -77,6 +108,7 @@ export interface TargetGroup { typeId: number; name: string; entries: TargetEntr
       </span>
     </ng-template>
 
+    @if (!category()) {
     <div class="card">
       <h3 style="margin-top: 0">Lista de compra</h3>
       @if (buy().length) {
@@ -93,6 +125,7 @@ export interface TargetGroup { typeId: number; name: string; entries: TargetEntr
         <p class="muted">{{ rows().length ? 'No te falta nada: todos los objetivos están cubiertos.' : 'Define objetivos para ver qué comprar.' }}</p>
       }
     </div>
+    }
   `,
 })
 export class TargetsPage {
@@ -127,15 +160,35 @@ export class TargetsPage {
       const general = find(typeId, null);
       if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, row: general });
       out.push({
-        typeId, name, entries, leaf: !subs.length,
+        typeId, name, category: (t['category'] as Category) ?? 'OTHER', entries, leaf: !subs.length,
         desired: typeRows.reduce((n, r) => n + r.desiredQty, 0), have: typeRows.reduce((n, r) => n + r.have, 0),
       });
     }
     return out;
   });
 
+  protected readonly category = signal<Category | null>(null);
+  protected readonly visibleGroups = computed(() => {
+    const c = this.category();
+    return c ? this.groups().filter((g) => g.category === c) : [];
+  });
+  protected readonly categoryLabel = computed(() => CATEGORY_TILES.find((c) => c.value === this.category())?.label ?? '');
+  /** Las ocho categorías siempre; «Otros» solo si hay tipos sin categoría conocida. */
+  protected readonly tiles = computed(() => {
+    const groups = this.groups();
+    return CATEGORY_TILES.filter((c) => c.value !== 'OTHER' || groups.some((g) => g.category === 'OTHER')).map((c) => {
+      const gs = groups.filter((g) => g.category === c.value);
+      return { ...c, desired: gs.reduce((n, g) => n + g.desired, 0), have: gs.reduce((n, g) => n + g.have, 0) };
+    });
+  });
+
   constructor() {
     void this.load();
+  }
+
+  protected pick(c: Category | null): void {
+    this.category.set(c);
+    this.open.set(new Set());
   }
 
   protected isOpen = (typeId: number) => this.open().has(typeId);
@@ -145,7 +198,7 @@ export class TargetsPage {
     this.open.set(s);
   }
   protected toggleAll(openAll: boolean): void {
-    this.open.set(openAll ? new Set(this.groups().filter((g) => !g.leaf).map((g) => g.typeId)) : new Set());
+    this.open.set(openAll ? new Set(this.visibleGroups().filter((g) => !g.leaf).map((g) => g.typeId)) : new Set());
   }
 
   protected qty = (e: TargetEntry) => e.row?.desiredQty ?? 0;
