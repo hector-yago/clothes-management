@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core';
-import type { About, Bridge, CatalogKey, CatalogRow, Settings } from '../api';
+import type {
+  About, Bridge, CatalogKey, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, GarmentSummary, ReviewInput, Settings,
+  TargetInput, TargetRow,
+} from '../api';
 import { APP_VERSION } from '../version';
 import * as catalogs from './catalogs';
+import * as garments from './garments';
+import * as targets from './targets';
 import { Doc, cloneDoc, newDoc } from './doc';
 import { DocStorage, IdbStorage } from './storage';
 
@@ -95,18 +100,42 @@ export class DataService implements Bridge {
     return this.write((d) => catalogs.removeCatalogItem(d, String(key), id));
   }
 
-  // Se implementan en las tareas siguientes (T4 prendas/objetivos, T5 fotos, T7 copias y CSV).
-  listGarments = todo as Bridge['listGarments'];
-  getGarment = todo as Bridge['getGarment'];
-  saveGarment = todo as Bridge['saveGarment'];
-  discardGarment = todo as Bridge['discardGarment'];
-  reactivateGarment = todo as Bridge['reactivateGarment'];
-  addReview = todo as Bridge['addReview'];
-  removeReview = todo as Bridge['removeReview'];
-  listTargets = todo as Bridge['listTargets'];
-  addTarget = todo as Bridge['addTarget'];
-  setTargetQty = todo as Bridge['setTargetQty'];
-  removeTarget = todo as Bridge['removeTarget'];
+  listGarments(): Promise<GarmentSummary[]> {
+    return this.read((d) => garments.listGarments(d));
+  }
+  getGarment(id: number): Promise<GarmentDetail> {
+    return this.read((d) => garments.getGarment(d, id));
+  }
+  saveGarment(item: GarmentInput): Promise<number> {
+    return this.write((d) => garments.saveGarment(d, item));
+  }
+  discardGarment(id: number, input: DiscardInput): Promise<void> {
+    return this.write((d) => garments.discardGarment(d, id, input));
+  }
+  reactivateGarment(id: number): Promise<void> {
+    return this.write((d) => garments.reactivateGarment(d, id));
+  }
+  addReview(garmentId: number, input: ReviewInput): Promise<void> {
+    return this.write((d) => garments.addReview(d, garmentId, input));
+  }
+  removeReview(id: number): Promise<void> {
+    return this.write((d) => garments.removeReview(d, id));
+  }
+
+  listTargets(): Promise<TargetRow[]> {
+    return this.read((d) => targets.listTargets(d));
+  }
+  addTarget(item: TargetInput): Promise<number> {
+    return this.write((d) => targets.addTarget(d, item));
+  }
+  setTargetQty(id: number, qty: number): Promise<void> {
+    return this.write((d) => targets.setTargetQty(d, id, qty));
+  }
+  removeTarget(id: number): Promise<void> {
+    return this.write((d) => targets.removeTarget(d, id));
+  }
+
+  // Se implementan en las tareas siguientes (T5 fotos, T7 copias y CSV).
   exportShoppingCsv = todo as Bridge['exportShoppingCsv'];
   createBackup = todo as Bridge['createBackup'];
   restoreBackup = todo as Bridge['restoreBackup'];
