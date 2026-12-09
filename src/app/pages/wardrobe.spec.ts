@@ -38,6 +38,7 @@ describe('WardrobePage', () => {
     expect(tiles()).toContain('Parte de arriba 2 prendas');
     expect(tiles()).toContain('Calzado 1 prenda');
     expect(el.querySelector('a.fab')).toBeNull();
+    expect(el.querySelector('a.pending')?.getAttribute('href')).toBe('/armario/pendientes');
   });
 
   it('dentro de una categoría salen sus tipos', async () => {

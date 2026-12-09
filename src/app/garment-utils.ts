@@ -47,3 +47,15 @@ export function conditionStars(rank: number): string {
 export function conditionStarsLabel(rank: number): string {
   return `${Math.min(5, Math.max(1, 6 - Math.round(rank)))} de 5 estrellas`;
 }
+
+/** Días sin revisión a partir de los cuales una prenda activa sale en «Pendientes de revisar». */
+export const PENDING_DAYS = 365;
+
+/** Prenda activa sin revisión (ni, en su defecto, adquisición o alta) en los últimos 365 días. */
+export function pendingReview(g: ReviewFields, now = today()): boolean {
+  if (g.status !== 'ACTIVE') return false;
+  const reference = g.lastReviewOn ?? g.acquiredOn ?? g.createdAt.slice(0, 10);
+  const [y, m, d] = now.split('-').map(Number);
+  const c = new Date(y, m - 1, d - PENDING_DAYS);
+  return reference < `${c.getFullYear()}-${pad(c.getMonth() + 1)}-${pad(c.getDate())}`;
+}

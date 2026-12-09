@@ -39,6 +39,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
     .cat .ico { font-size: 28px; line-height: 1; }
     .cat .lbl { font-weight: 600; }
     .cat .sum { color: var(--muted); font-size: 13px; }
+    .pending { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 8px 0 16px; text-decoration: none; }
     .back { display: inline-flex; align-items: center; min-height: 44px; margin-right: 8px; }
     .chip { cursor: pointer; min-height: 44px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
     .chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
@@ -55,6 +56,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
           </a>
         }
       </div>
+      <a class="btn pending" routerLink="/armario/pendientes">Ver prendas pendientes de revisar</a>
     } @else if (type() === null) {
       <p><a class="back" routerLink="/armario">← Categorías</a><b>{{ categoryLabel() }}</b></p>
       <div class="cats">
