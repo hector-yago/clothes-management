@@ -21,7 +21,7 @@ Muestra tus prendas en tarjetas con miniatura. Busca arriba y pulsa **Filtros** 
 - **Dar de baja**: pide fecha y motivo. La prenda no se borra: sale de las listas y estadísticas activas y se puede **reactivar**. Mientras está de baja no se edita.
 
 ## Objetivos / Compras
-Indica cuántas prendas de cada tipo (o subtipo) deberías tener. «Tengo» cuenta solo las prendas activas en estado utilizable; las de mal estado se muestran aparte. Semáforo: **Al día** (tengo ≥ objetivo), **Casi** (≥ 75 %) o **Faltan**. Abajo tienes la **lista de compra**, que puedes copiar, compartir o exportar a CSV (se abre en Excel).
+Verás todos los tipos con sus subtipos; toca un tipo para abrirlo o cerrarlo (o usa **Abrir todo** / **Cerrar todo**). Junto a cada subtipo (o tipo sin subtipos) cambia cuántas prendas quieres con **−** y **+**, o toca el número y escríbelo. «Tengo» cuenta solo las prendas activas en estado utilizable. Abajo tienes la **lista de compra** con lo que te falta (Al día / Casi / Faltan), que puedes copiar, compartir o exportar a CSV (se abre en Excel).
 
 ## Estadísticas
 Los filtros se abren en una hoja inferior: situación, tipo, subtipo, color, estado, talla, temporada y año de adquisición; todo lo de la pantalla se recalcula con ellos. Gráficas por tipo, color principal, estado y año, y una tabla detallada exportable a CSV. **Tablas** muestra los mismos datos sin gráficas.

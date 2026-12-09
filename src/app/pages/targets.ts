@@ -1,18 +1,31 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Api, TargetInput, TargetRow, errorMessage } from '../api';
+import { Api, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
 import { LIGHT_LABEL, light, shoppingText, targetName, toBuy } from '../targets-utils';
 
+/** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
+export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
+export interface TargetGroup { typeId: number; name: string; entries: TargetEntry[]; desired: number; have: number; leaf: boolean; }
+
 @Component({
   selector: 'app-targets',
-  imports: [FormsModule],
+  imports: [NgTemplateOutlet],
   styles: `
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 16px; }
-    td.num, th.num { text-align: right; width: 1%; white-space: nowrap; }
-    td input[type='number'] { width: 80px; text-align: right; }
-    .row input[type='number'] { width: 120px; }
-    td input[type='number'] { min-width: 72px; }
+    .grp { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
+    .head { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; width: 100%; box-sizing: border-box; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .head .chev { width: 16px; color: var(--muted); }
+    .head .name { flex: 1; font-weight: 600; }
+    .head .sum { color: var(--muted); font-size: 14px; white-space: nowrap; }
+    .line { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-top: 1px solid var(--border); }
+    .line .name { flex: 1; }
+    .line .sub { padding-left: 26px; }
+    .leaf .line { border-top: 0; }
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .stepper button { width: 44px; height: 44px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; font-size: 20px; cursor: pointer; }
+    .stepper button:disabled { opacity: 0.4; cursor: default; }
+    .stepper input { width: 56px; height: 44px; text-align: center; box-sizing: border-box; font: inherit; }
     .pill { padding: 2px 10px; border-radius: 99px; font-size: 13px; border: 1px solid currentColor; white-space: nowrap; }
     .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--danger); }
     ul { margin: 8px 0; padding-left: 20px; }
@@ -20,56 +33,56 @@ import { LIGHT_LABEL, light, shoppingText, targetName, toBuy } from '../targets-
   template: `
     <h2>Objetivos / Compras</h2>
     <p class="muted">
-      «Tengo» cuenta las prendas activas en estado utilizable. Un objetivo de tipo cuenta todas las del tipo;
-      uno de subtipo, solo las de ese subtipo.
+      Cuántas prendas quieres de cada tipo y subtipo. Toca un tipo para abrirlo o cerrarlo; cambia la cantidad con
+      − y + o tocando el número. «Tengo» cuenta las prendas activas en estado utilizable.
     </p>
-
     <div class="row">
-      <select aria-label="Tipo" [(ngModel)]="form.typeId" (ngModelChange)="form.subtypeId = null">
-        <option [ngValue]="null">Tipo…</option>
-        @for (t of activeTypes(); track t.id) { <option [ngValue]="t.id">{{ t['name'] }}</option> }
-      </select>
-      <select aria-label="Subtipo" [(ngModel)]="form.subtypeId">
-        <option [ngValue]="null">Todos los subtipos</option>
-        @for (s of subtypes(); track s.id) { <option [ngValue]="s.id">{{ s['name'] }}</option> }
-      </select>
-      <input type="number" min="0" max="999" aria-label="Cantidad objetivo" placeholder="Cantidad" [(ngModel)]="form.desiredQty" />
-      <button class="btn pri" (click)="add()">+ Añadir objetivo</button>
+      <button class="btn sm" (click)="toggleAll(true)">Abrir todo</button>
+      <button class="btn sm" (click)="toggleAll(false)">Cerrar todo</button>
     </div>
 
-    <div class="scroll"><table>
-      <thead>
-        <tr>
-          <th>Tipo</th><th class="num">Objetivo</th><th class="num">Tengo</th>
-          <th class="num">En mal estado</th><th class="num">Faltan</th><th>Situación</th><th></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (r of rows(); track r.id) {
-          @let l = light_(r);
-          <tr>
-            <td>{{ name(r) }}</td>
-            <td class="num">
-              <input type="number" min="0" max="999" [attr.aria-label]="'Objetivo de ' + name(r)" [value]="r.desiredQty" (change)="setQty(r, $any($event.target).valueAsNumber)" />
-            </td>
-            <td class="num">{{ r.have }}</td>
-            <td class="num">{{ r.unusable }}</td>
-            <td class="num"><b [class]="l">{{ r.missing }}</b></td>
-            <td><span class="pill" [class]="'pill ' + l">{{ labels[l] }}</span></td>
-            <td class="num"><button class="btn sm danger" (click)="remove(r)">Quitar</button></td>
-          </tr>
-        } @empty {
-          <tr><td colspan="7" class="muted">Aún no hay objetivos: añade cuántas prendas de cada tipo deberías tener.</td></tr>
+    @for (g of groups(); track g.typeId) {
+      <section class="grp" [class.leaf]="g.leaf">
+        @if (g.leaf) {
+          @let e = g.entries[0];
+          <div class="line">
+            <span class="name"><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· tengo {{ e.row.have }}</span> }</span>
+            <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
+          </div>
+        } @else {
+          <button class="head" type="button" [attr.aria-expanded]="isOpen(g.typeId)" (click)="toggle(g.typeId)">
+            <span class="chev" aria-hidden="true">{{ isOpen(g.typeId) ? '▾' : '▸' }}</span>
+            <span class="name">{{ g.name }}</span>
+            <span class="sum">tengo {{ g.have }} · quiero {{ g.desired }}</span>
+          </button>
+          @if (isOpen(g.typeId)) {
+            @for (e of g.entries; track e.key) {
+              <div class="line">
+                <span class="name sub">{{ e.name }} @if (e.row) { <span class="muted">· tengo {{ e.row.have }}</span> }</span>
+                <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
+              </div>
+            }
+          }
         }
-      </tbody>
-    </table></div>
+      </section>
+    } @empty {
+      <p class="muted">No hay tipos de prenda.</p>
+    }
+
+    <ng-template #stepper let-e="e">
+      <span class="stepper">
+        <button type="button" [attr.aria-label]="'Quitar una de ' + e.name" [disabled]="qty(e) <= 0 || busy()" (click)="step(e, -1)">−</button>
+        <input type="number" inputmode="numeric" min="0" max="999" [attr.aria-label]="'Objetivo de ' + e.name" [value]="qty(e)" (change)="setQty(e, $any($event.target).valueAsNumber)" />
+        <button type="button" [attr.aria-label]="'Añadir una de ' + e.name" [disabled]="qty(e) >= 999 || busy()" (click)="step(e, 1)">+</button>
+      </span>
+    </ng-template>
 
     <div class="card">
       <h3 style="margin-top: 0">Lista de compra</h3>
       @if (buy().length) {
         <p>Te faltan <b>{{ totalMissing() }}</b> prendas en {{ buy().length }} {{ buy().length === 1 ? 'concepto' : 'conceptos' }}:</p>
         <ul>
-          @for (r of buy(); track r.id) { <li>{{ name(r) }}: <b>{{ r.missing }}</b></li> }
+          @for (r of buy(); track r.id) { <li>{{ name(r) }}: <b>{{ r.missing }}</b> <span class="pill" [class]="'pill ' + light_(r)">{{ labels[light_(r)] }}</span></li> }
         </ul>
         <div class="row">
           <button class="btn" (click)="copy()">Copiar</button>
@@ -87,46 +100,69 @@ export class TargetsPage {
   private readonly api = inject(Api);
 
   protected readonly rows = signal<TargetRow[]>([]);
+  protected readonly busy = signal(false);
+  private readonly open = signal<ReadonlySet<number>>(new Set());
   protected readonly buy = computed(() => toBuy(this.rows()));
   protected readonly totalMissing = computed(() => this.buy().reduce((n, r) => n + r.missing, 0));
-  protected form: TargetInput = { typeId: null, subtypeId: null, desiredQty: null };
   protected readonly labels = LIGHT_LABEL;
   protected readonly canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   protected readonly name = targetName;
   protected readonly light_ = (r: TargetRow) => light(r.have, r.desiredQty);
 
+  /** Todos los tipos activos (y los que ya tengan objetivo) con sus subtipos, tengan o no objetivo. */
+  protected readonly groups = computed<TargetGroup[]>(() => {
+    const rows = this.rows();
+    const { types, subtypes } = this.store.lookups();
+    const find = (typeId: number, subtypeId: number | null) => rows.find((r) => r.typeId === typeId && r.subtypeId === subtypeId) ?? null;
+    const out: TargetGroup[] = [];
+    for (const t of types) {
+      const typeId = t.id as number;
+      const typeRows = rows.filter((r) => r.typeId === typeId);
+      if (!t.active && !typeRows.length) continue;
+      const subs = subtypes.filter((s) => s['typeId'] === typeId && (s.active || find(typeId, s.id as number)));
+      const name = String(t['name']);
+      const entries: TargetEntry[] = subs.map((s) => ({
+        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: String(s['name']), row: find(typeId, s.id as number),
+      }));
+      const general = find(typeId, null);
+      if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, row: general });
+      out.push({
+        typeId, name, entries, leaf: !subs.length,
+        desired: typeRows.reduce((n, r) => n + r.desiredQty, 0), have: typeRows.reduce((n, r) => n + r.have, 0),
+      });
+    }
+    return out;
+  });
+
   constructor() {
     void this.load();
   }
 
-  protected activeTypes = () => this.store.lookups().types.filter((t) => t.active);
-  protected subtypes = () =>
-    this.store.lookups().subtypes.filter((s) => s.active && s['typeId'] === this.form.typeId);
-
-  protected async add(): Promise<void> {
-    await this.run(async () => {
-      await this.api.bridge.addTarget(this.form);
-      this.form = { typeId: null, subtypeId: null, desiredQty: null };
-      await this.load();
-      this.store.notify('Objetivo añadido.');
-    });
+  protected isOpen = (typeId: number) => this.open().has(typeId);
+  protected toggle(typeId: number): void {
+    const s = new Set(this.open());
+    if (!s.delete(typeId)) s.add(typeId);
+    this.open.set(s);
+  }
+  protected toggleAll(openAll: boolean): void {
+    this.open.set(openAll ? new Set(this.groups().filter((g) => !g.leaf).map((g) => g.typeId)) : new Set());
   }
 
-  protected async setQty(r: TargetRow, qty: number): Promise<void> {
+  protected qty = (e: TargetEntry) => e.row?.desiredQty ?? 0;
+
+  protected async step(e: TargetEntry, delta: number): Promise<void> {
+    await this.setQty(e, this.qty(e) + delta);
+  }
+
+  /** Crea el objetivo si no existía; si existe, cambia su cantidad. Recarga también al fallar. */
+  protected async setQty(e: TargetEntry, qty: number): Promise<void> {
     await this.run(async () => {
       try {
-        await this.api.bridge.setTargetQty(r.id, qty);
+        if (e.row) await this.api.bridge.setTargetQty(e.row.id, qty);
+        else if (qty > 0) await this.api.bridge.addTarget({ typeId: e.typeId, subtypeId: e.subtypeId, desiredQty: qty });
       } finally {
-        await this.load(); // también al fallar: la casilla vuelve al valor guardado
+        await this.load(); // la casilla vuelve al valor guardado si falla
       }
-    });
-  }
-
-  protected async remove(r: TargetRow): Promise<void> {
-    if (!confirm(`¿Quitar el objetivo de «${this.name(r)}»?`)) return;
-    await this.run(async () => {
-      await this.api.bridge.removeTarget(r.id);
-      await this.load();
     });
   }
 
@@ -157,10 +193,13 @@ export class TargetsPage {
   }
 
   private async run(fn: () => Promise<void>): Promise<void> {
+    this.busy.set(true);
     try {
       await fn();
     } catch (e) {
       this.store.notify(errorMessage(e), true);
+    } finally {
+      this.busy.set(false);
     }
   }
 }
