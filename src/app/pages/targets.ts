@@ -4,7 +4,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Api, Category, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
 import { SVG_ICON, typeIcon } from '../type-icons';
-import { LIGHT_LABEL, haveTone, light, targetName, toBuy } from '../targets-utils';
+import { haveTone, targetName, toBuy } from '../targets-utils';
 
 /** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
 export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
@@ -42,7 +42,6 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
     .stepper button { width: 44px; height: 44px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; font-size: 20px; cursor: pointer; }
     .stepper button:disabled { opacity: 0.4; cursor: default; }
     .stepper input { width: 56px; height: 44px; text-align: center; box-sizing: border-box; font: inherit; }
-    .pill { padding: 2px 10px; border-radius: 99px; font-size: 13px; border: 1px solid currentColor; white-space: nowrap; }
     .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--danger); }
     .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 8px; }
     @media (min-width: 600px) { .cats { grid-template-columns: repeat(4, 1fr); } }
@@ -117,7 +116,7 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
       @if (buy().length) {
         <p>Te faltan <b>{{ totalMissing() }}</b> prendas en {{ buy().length }} {{ buy().length === 1 ? 'concepto' : 'conceptos' }}:</p>
         <ul>
-          @for (r of buy(); track r.id) { <li>{{ name(r) }}: <b>{{ r.missing }}</b> <span class="pill" [class]="'pill ' + light_(r)">{{ labels[light_(r)] }}</span></li> }
+          @for (r of buy(); track r.id) { <li>{{ name(r) }}: <b>{{ r.missing }}</b></li> }
         </ul>
       } @else {
         <p class="muted">{{ rows().length ? 'No te falta nada: todos los objetivos están cubiertos.' : 'Define objetivos para ver qué comprar.' }}</p>
@@ -135,13 +134,11 @@ export class TargetsPage {
   private readonly open = signal<ReadonlySet<number>>(new Set());
   protected readonly buy = computed(() => toBuy(this.rows()));
   protected readonly totalMissing = computed(() => this.buy().reduce((n, r) => n + r.missing, 0));
-  protected readonly labels = LIGHT_LABEL;
   protected readonly name = targetName;
   protected readonly tone = haveTone;
   private readonly sanitizer = inject(DomSanitizer);
   /** Los SVG de `type-icons.ts` son constantes del código (no datos del usuario), así que se marcan de confianza; el emoji va como texto. */
   protected ico = (icon: string): string | SafeHtml => (icon.startsWith('<svg') ? this.sanitizer.bypassSecurityTrustHtml(icon) : icon);
-  protected readonly light_ = (r: TargetRow) => light(r.have, r.desiredQty);
 
   /** Todos los tipos activos (y los que ya tengan objetivo) con sus subtipos, tengan o no objetivo. */
   protected readonly groups = computed<TargetGroup[]>(() => {

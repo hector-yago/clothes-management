@@ -17,7 +17,6 @@ export function haveTone(have: number, desired: number): 'bad' | 'ok' | '' {
   return have > desired ? 'ok' : '';
 }
 
-export const LIGHT_LABEL: Record<Light, string> = { ok: 'Al día', warn: 'Casi', bad: 'Faltan' };
 
 export function targetName(r: Pick<TargetRow, 'typeName' | 'subtypeName'>): string {
   return r.subtypeName ? `${r.typeName} · ${r.subtypeName}` : r.typeName;
