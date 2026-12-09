@@ -43,7 +43,7 @@ describe('prendas', () => {
     bad({ conditionId: '' as never }, 'Falta «Estado»');
     bad({ typeId: 9999 }, '«Tipo» no existe');
     bad({ secondaryColorId: id(d, 'color', 'Azul') }, 'distinto del principal');
-    bad({ subtypeId: id(d, 'garment_subtype', 'Recto') }, 'subtipo no corresponde');
+    bad({ subtypeId: id(d, 'garment_subtype', 'Bermuda') }, 'subtipo no corresponde');
     bad({ sizeId: id(d, 'size', '42', (r) => r['size_system'] === 'NUMERIC_EU') }, 'talla no corresponde');
     bad({ acquiredOn: '2026-02-30' }, 'fecha válida');
     bad({ acquiredOn: '2999-01-01' }, 'futura');

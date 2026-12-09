@@ -12,8 +12,6 @@ export const CATALOG_V3: TypeDef[] = [
   { name: 'Camisa', category: 'TOP', sizeSystem: 'LETTER', subtypes: ['Manga corta', 'Manga larga'] },
   { name: 'Jersey', category: 'TOP', sizeSystem: 'LETTER', subtypes: ['Cuello redondo', 'Cuello pico', 'Cuello alto', 'Cárdigan'] },
   { name: 'Sudadera', category: 'TOP', sizeSystem: 'LETTER', subtypes: ['Con capucha', 'Sin capucha'] },
-  { name: 'Vaquero', category: 'BOTTOM', sizeSystem: 'NUMERIC_EU', subtypes: ['Recto', 'Ajustado', 'Holgado', 'Corto'] },
-  { name: 'Pantalón', category: 'BOTTOM', sizeSystem: 'NUMERIC_EU', subtypes: ['Chino', 'De vestir', 'Deportivo', 'Corto'] },
   { name: 'Calcetines', category: 'UNDERWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Invisibles', 'Tobilleros', 'Clásicos', 'Gruesos'] },
   { name: 'Calzoncillos', category: 'UNDERWEAR', sizeSystem: 'LETTER', subtypes: ['Boxers', 'Brief'] },
   { name: 'Chaqueta', category: 'OUTERWEAR', sizeSystem: 'LETTER', subtypes: ['Cazadora', 'Abrigo', 'Chubasquero', 'Chaleco'] },
@@ -35,4 +33,6 @@ export const CATALOG_V3: TypeDef[] = [
   { name: 'Botas', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU' },
   { name: 'Sandalias', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU' },
   { name: 'Chanclas', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Invierno', 'Verano', 'Dedo'] },
+  { name: 'Pantalón corto', category: 'BOTTOM', sizeSystem: 'NUMERIC_EU', subtypes: ['Vaquero corto', 'Bermuda'] },
+  { name: 'Pantalón largo', category: 'BOTTOM', sizeSystem: 'NUMERIC_EU', subtypes: ['Vaquero largo', 'Chino'] },
 ];

@@ -33,9 +33,9 @@ describe('objetivos', () => {
 
   it('faltan nunca es negativo si hay de sobra', () => {
     const d = fresh();
-    target(d, 'Vaquero', 1);
-    garment(d, { type: 'Vaquero' }); garment(d, { type: 'Vaquero' });
-    expect([row(d, 'Vaquero').have, row(d, 'Vaquero').missing]).toEqual([2, 0]);
+    target(d, 'Pantalón largo', 1);
+    garment(d, { type: 'Pantalón largo' }); garment(d, { type: 'Pantalón largo' });
+    expect([row(d, 'Pantalón largo').have, row(d, 'Pantalón largo').missing]).toEqual([2, 0]);
   });
 
   it('objetivo de subtipo cuenta solo ese subtipo; el de tipo cuenta todos', () => {
@@ -76,7 +76,7 @@ describe('objetivos', () => {
     expect(() => addTarget(d, null as never)).toThrow('Datos no válidos');
     expect(() => addTarget(d, { typeId: 9999, subtypeId: null, desiredQty: 1 })).toThrow('«Tipo» no existe');
     expect(() => addTarget(d, { typeId: camiseta, subtypeId: 9999, desiredQty: 1 })).toThrow('«Subtipo» no existe');
-    expect(() => addTarget(d, { typeId: camiseta, subtypeId: id(d, 'garment_subtype', 'Recto'), desiredQty: 1 })).toThrow('no corresponde');
+    expect(() => addTarget(d, { typeId: camiseta, subtypeId: id(d, 'garment_subtype', 'Bermuda'), desiredQty: 1 })).toThrow('no corresponde');
     for (const bad of [-1, 1.5, 1000, 'a', '', null]) {
       expect(() => addTarget(d, { typeId: camiseta, subtypeId: null, desiredQty: bad as never })).toThrow('entero entre 0 y 999');
     }
