@@ -117,4 +117,12 @@ describe('StatsPage', () => {
     expect(tiles()[0]).toBe('Prendas=0');
     expect(el.textContent).toContain('No hay prendas con estos filtros');
   });
+
+  it('los filtros se abren en una hoja inferior', async () => {
+    const { fixture, el } = await render();
+    expect(el.querySelector('.sheet-panel')).toBeNull();
+    (el.querySelector('.filters button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.sheet-panel select').length).toBe(8);
+  });
 });

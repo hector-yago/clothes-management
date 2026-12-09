@@ -12,6 +12,7 @@ import { LIGHT_LABEL, light, shoppingText, targetName, toBuy } from '../targets-
     td.num, th.num { text-align: right; width: 1%; white-space: nowrap; }
     td input[type='number'] { width: 80px; text-align: right; }
     .row input[type='number'] { width: 120px; }
+    td input[type='number'] { min-width: 72px; }
     .pill { padding: 2px 10px; border-radius: 99px; font-size: 13px; border: 1px solid currentColor; white-space: nowrap; }
     .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--danger); }
     ul { margin: 8px 0; padding-left: 20px; }
@@ -36,7 +37,7 @@ import { LIGHT_LABEL, light, shoppingText, targetName, toBuy } from '../targets-
       <button class="btn pri" (click)="add()">+ Añadir objetivo</button>
     </div>
 
-    <table>
+    <div class="scroll"><table>
       <thead>
         <tr>
           <th>Tipo</th><th class="num">Objetivo</th><th class="num">Tengo</th>
@@ -61,7 +62,7 @@ import { LIGHT_LABEL, light, shoppingText, targetName, toBuy } from '../targets-
           <tr><td colspan="7" class="muted">Aún no hay objetivos: añade cuántas prendas de cada tipo deberías tener.</td></tr>
         }
       </tbody>
-    </table>
+    </table></div>
 
     <div class="card">
       <h3 style="margin-top: 0">Lista de compra</h3>
@@ -72,6 +73,7 @@ import { LIGHT_LABEL, light, shoppingText, targetName, toBuy } from '../targets-
         </ul>
         <div class="row">
           <button class="btn" (click)="copy()">Copiar</button>
+          @if (canShare) { <button class="btn" (click)="share()">Compartir…</button> }
           <button class="btn" (click)="exportCsv()">Exportar CSV…</button>
         </div>
       } @else {
@@ -89,6 +91,7 @@ export class TargetsPage {
   protected readonly totalMissing = computed(() => this.buy().reduce((n, r) => n + r.missing, 0));
   protected form: TargetInput = { typeId: null, subtypeId: null, desiredQty: null };
   protected readonly labels = LIGHT_LABEL;
+  protected readonly canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   protected readonly name = targetName;
   protected readonly light_ = (r: TargetRow) => light(r.have, r.desiredQty);
 
@@ -132,6 +135,14 @@ export class TargetsPage {
       await navigator.clipboard.writeText(shoppingText(this.rows()));
       this.store.notify('Lista copiada al portapapeles.');
     });
+  }
+
+  protected async share(): Promise<void> {
+    try {
+      await navigator.share({ title: 'Lista de compra', text: shoppingText(this.rows()) });
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'AbortError')) this.store.notify(errorMessage(e), true);
+    }
   }
 
   protected async exportCsv(): Promise<void> {

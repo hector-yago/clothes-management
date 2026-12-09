@@ -14,10 +14,11 @@ const ORDER: Category[] = ['TOP', 'BOTTOM', 'FOOTWEAR', 'OUTERWEAR', 'ACCESSORY'
   selector: 'app-advisor',
   imports: [Photo],
   styles: `
-    .cols { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+    .cols { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
     .card h3 { margin: 0 0 10px; font-size: 15px; }
-    .item { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .item { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
     .item:last-child { border-bottom: 0; }
     .item small { color: var(--muted); display: block; }
     .score { font-size: 54px; font-weight: 700; line-height: 1; }

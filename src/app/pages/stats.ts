@@ -21,52 +21,20 @@ const SYSTEM_SHORT: Record<string, string> = { LETTER: 'Letras', NUMERIC_EU: 'Nu
     .tile .l { color: var(--muted); font-size: 13px; }
     .tile .v { font-size: 30px; font-weight: 600; line-height: 1.2; }
     .tile .s { color: var(--muted); font-size: 12px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-width: 0; }
     .card h3 { margin: 0 0 10px; font-size: 15px; }
     .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    .seg button { border: 0; background: var(--surface); color: var(--text); padding: 6px 14px; font: inherit; cursor: pointer; }
+    .seg button { border: 0; background: var(--surface); color: var(--text); padding: 6px 14px; min-height: 44px; font: inherit; cursor: pointer; }
     .seg button[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
     td.num, th.num { text-align: right; width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .filters select { max-width: 180px; }
     .sp { flex: 1; }
   `,
   template: `
     <h2>Estadísticas</h2>
 
     <div class="row filters" role="group" aria-label="Filtros">
-      <select aria-label="Situación" [ngModel]="f().status" (ngModelChange)="set('status', $event)">
-        <option value="ACTIVE">Activas</option><option value="DISCARDED">De baja</option><option value="ALL">Todas</option>
-      </select>
-      <select aria-label="Tipo" [ngModel]="f().typeId" (ngModelChange)="setType($event)">
-        <option [ngValue]="null">Tipo: todos</option>
-        @for (t of store.lookups().types; track t.id) { <option [ngValue]="t.id">{{ t['name'] }}</option> }
-      </select>
-      <select aria-label="Subtipo" [disabled]="f().typeId === null" [ngModel]="f().subtypeId" (ngModelChange)="set('subtypeId', $event)">
-        <option [ngValue]="null">Subtipo: todos</option>
-        @for (s of subtypes(); track s.id) { <option [ngValue]="s.id">{{ s['name'] }}</option> }
-      </select>
-      <select aria-label="Color" [ngModel]="f().colorId" (ngModelChange)="set('colorId', $event)">
-        <option [ngValue]="null">Color: todos</option>
-        @for (c of store.lookups().colors; track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
-      </select>
-      <select aria-label="Estado" [ngModel]="f().conditionId" (ngModelChange)="set('conditionId', $event)">
-        <option [ngValue]="null">Estado: todos</option>
-        @for (c of store.lookups().conditions; track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
-      </select>
-      <select aria-label="Talla" [ngModel]="f().sizeId" (ngModelChange)="set('sizeId', $event)">
-        <option [ngValue]="null">Talla: todas</option>
-        @for (s of sizeOptions(); track s.id) { <option [ngValue]="s.id">{{ s.label }}</option> }
-      </select>
-      <select aria-label="Temporada" [ngModel]="f().seasonId" (ngModelChange)="set('seasonId', $event)">
-        <option [ngValue]="null">Temporada: todas</option>
-        @for (s of store.lookups().seasons; track s.id) { <option [ngValue]="s.id">{{ s['name'] }}</option> }
-      </select>
-      <select aria-label="Año de adquisición" [ngModel]="f().year" (ngModelChange)="set('year', $event)">
-        <option [ngValue]="null">Año: todos</option>
-        @for (y of yearOptions(); track y) { <option [ngValue]="y">{{ y }}</option> }
-        <option value="none">Sin fecha</option>
-      </select>
+      <button class="btn" (click)="sheet.set(true)" aria-haspopup="dialog">Filtros{{ filtered() ? ' (activos)' : '' }}</button>
       @if (filtered()) { <button class="btn sm" (click)="reset()">Limpiar filtros</button> }
       <span class="sp"></span>
       <div class="seg" role="group" aria-label="Vista">
@@ -74,6 +42,63 @@ const SYSTEM_SHORT: Record<string, string> = { LETTER: 'Letras', NUMERIC_EU: 'Nu
         <button [attr.aria-pressed]="view() === 'tables'" (click)="view.set('tables')">Tablas</button>
       </div>
     </div>
+    @if (sheet()) {
+      <div class="sheet-scrim" (click)="sheet.set(false)"></div>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Filtros">
+        <label>Situación
+          <select aria-label="Situación" [ngModel]="f().status" (ngModelChange)="set('status', $event)">
+        <option value="ACTIVE">Activas</option><option value="DISCARDED">De baja</option><option value="ALL">Todas</option>
+      </select>
+        </label>
+      <label>Tipo
+          <select aria-label="Tipo" [ngModel]="f().typeId" (ngModelChange)="setType($event)">
+        <option [ngValue]="null">Tipo: todos</option>
+        @for (t of store.lookups().types; track t.id) { <option [ngValue]="t.id">{{ t['name'] }}</option> }
+      </select>
+        </label>
+      <label>Subtipo
+          <select aria-label="Subtipo" [disabled]="f().typeId === null" [ngModel]="f().subtypeId" (ngModelChange)="set('subtypeId', $event)">
+        <option [ngValue]="null">Subtipo: todos</option>
+        @for (s of subtypes(); track s.id) { <option [ngValue]="s.id">{{ s['name'] }}</option> }
+      </select>
+        </label>
+      <label>Color
+          <select aria-label="Color" [ngModel]="f().colorId" (ngModelChange)="set('colorId', $event)">
+        <option [ngValue]="null">Color: todos</option>
+        @for (c of store.lookups().colors; track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
+      </select>
+        </label>
+      <label>Estado
+          <select aria-label="Estado" [ngModel]="f().conditionId" (ngModelChange)="set('conditionId', $event)">
+        <option [ngValue]="null">Estado: todos</option>
+        @for (c of store.lookups().conditions; track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
+      </select>
+        </label>
+      <label>Talla
+          <select aria-label="Talla" [ngModel]="f().sizeId" (ngModelChange)="set('sizeId', $event)">
+        <option [ngValue]="null">Talla: todas</option>
+        @for (s of sizeOptions(); track s.id) { <option [ngValue]="s.id">{{ s.label }}</option> }
+      </select>
+        </label>
+      <label>Temporada
+          <select aria-label="Temporada" [ngModel]="f().seasonId" (ngModelChange)="set('seasonId', $event)">
+        <option [ngValue]="null">Temporada: todas</option>
+        @for (s of store.lookups().seasons; track s.id) { <option [ngValue]="s.id">{{ s['name'] }}</option> }
+      </select>
+        </label>
+      <label>Año de adquisición
+          <select aria-label="Año de adquisición" [ngModel]="f().year" (ngModelChange)="set('year', $event)">
+        <option [ngValue]="null">Año: todos</option>
+        @for (y of yearOptions(); track y) { <option [ngValue]="y">{{ y }}</option> }
+        <option value="none">Sin fecha</option>
+      </select>
+        </label>
+        <div class="row" style="margin: 0">
+          <button class="btn" (click)="reset()">Limpiar</button>
+          <button class="btn pri" (click)="sheet.set(false)">Ver {{ k().total }} prendas</button>
+        </div>
+      </div>
+    }
 
     <div class="tiles">
       <div class="tile"><div class="l">Prendas</div><div class="v">{{ k().total }}</div><div class="s">{{ scope() }}</div></div>
@@ -118,26 +143,26 @@ const SYSTEM_SHORT: Record<string, string> = { LETTER: 'Letras', NUMERIC_EU: 'Nu
           <span class="sp"></span>
           <button class="btn sm" (click)="exportCsv()">Exportar CSV…</button>
         </div>
-        <table>
+        <div class="scroll"><table>
           <thead><tr><th>Tipo</th><th>Subtipo</th><th class="num">Total</th><th class="num">Utilizables</th><th class="num">En mal estado</th></tr></thead>
           <tbody>
             @for (r of detail(); track r.type + '|' + r.subtype) {
               <tr><td>{{ r.type }}</td><td>{{ r.subtype }}</td><td class="num">{{ r.total }}</td><td class="num">{{ r.usable }}</td><td class="num">{{ r.unusable }}</td></tr>
             }
           </tbody>
-        </table>
+        </table></div>
       </section>
     }
 
     <ng-template #tbl let-rows="rows" let-name="name">
-      <table>
+      <div class="scroll"><table>
         <thead><tr><th>{{ name }}</th><th class="num">Prendas</th><th class="num">%</th></tr></thead>
         <tbody>
           @for (b of rows; track b.key) {
             <tr><td>{{ b.label }}@if (b.note) { <span class="muted"> · {{ b.note }}</span> }</td><td class="num">{{ b.count }}</td><td class="num">{{ pct(b.count) }}</td></tr>
           }
         </tbody>
-      </table>
+      </table></div>
     </ng-template>
   `,
 })
@@ -149,6 +174,7 @@ export class StatsPage {
   protected readonly all = signal<GarmentSummary[]>([]);
   protected readonly f = signal<StatsFilter>(emptyFilter());
   protected readonly view = signal<'charts' | 'tables'>('charts');
+  protected readonly sheet = signal(false);
 
   protected readonly list = computed(() => applyFilter(this.all(), this.f()));
   protected readonly filtered = computed(() => isFiltered(this.f()));

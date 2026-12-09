@@ -15,7 +15,8 @@ type Draft = CatalogRow;
     tr.off td { color: var(--muted); }
     tr.edit td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
     td.act { white-space: nowrap; text-align: right; }
-    td input[type='text'], td select { width: 100%; }
+    td input[type='text'], td select { width: 100%; min-width: 120px; }
+    td.act .btn + .btn { margin-left: 6px; }
     td input[type='number'] { width: 80px; }
   `,
   template: `
@@ -31,7 +32,7 @@ type Draft = CatalogRow;
       <label><input type="checkbox" [ngModel]="showInactive()" (ngModelChange)="showInactive.set($event)" /> Mostrar inactivos</label>
       <span class="muted">Un valor en uso solo se puede desactivar, no borrar.</span>
     </div>
-    <table>
+    <div class="scroll"><table>
       <thead>
         <tr>
           @for (c of def().cols; track c.key) { <th>{{ c.label }}</th> }
@@ -82,7 +83,7 @@ type Draft = CatalogRow;
           <tr><td [attr.colspan]="def().cols.length + 3" class="muted">Sin elementos.</td></tr>
         }
       </tbody>
-    </table>
+    </table></div>
   `,
 })
 export class AdminPage {

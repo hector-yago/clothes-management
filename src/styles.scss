@@ -31,3 +31,9 @@ input[type='checkbox'] { accent-color: var(--accent); min-height: 0; }
 table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
 th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.scroll > table { min-width: 100%; width: max-content; }
+.sheet-scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.45); z-index: 10; }
+.sheet-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; background: var(--surface); border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 85dvh; overflow-y: auto; display: grid; gap: 10px; }
+.sheet-panel label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+.sheet-panel select { width: 100%; max-width: none; }

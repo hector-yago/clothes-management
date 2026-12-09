@@ -155,7 +155,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
               <button class="btn sm pri" (click)="addReview()">+ Revisión</button>
             </div>
           }
-          <table>
+          <div class="scroll"><table>
             <thead><tr><th>Fecha</th><th>Estado</th><th>Notas</th><th></th></tr></thead>
             <tbody>
               @for (r of detail()!.reviews; track r.id) {
@@ -167,7 +167,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
                 <tr><td colspan="4" class="muted">Sin revisiones.</td></tr>
               }
             </tbody>
-          </table>
+          </table></div>
         }
       </div>
     </div>
