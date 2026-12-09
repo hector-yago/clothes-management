@@ -28,6 +28,7 @@ describe('StatsPage', () => {
     bridge = {
       about: vi.fn(async () => null),
       getSettings: vi.fn(async () => ({ theme: 'light' })),
+      storageStatus: vi.fn(async () => ({ persisted: true, usage: 1048576, quota: 104857600, nearLimit: false })),
       listCatalog: vi.fn(async (k: keyof typeof LOOKUPS) => LOOKUPS[k]),
       listGarments: vi.fn(async () => list),
       saveCsv: vi.fn(async () => ({ path: 'x.csv', count: 3 })),

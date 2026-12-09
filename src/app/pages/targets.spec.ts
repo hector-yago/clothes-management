@@ -27,6 +27,7 @@ describe('TargetsPage', () => {
     bridge = {
       about: vi.fn(async () => null),
       getSettings: vi.fn(async () => ({ theme: 'light' })),
+      storageStatus: vi.fn(async () => ({ persisted: true, usage: 1048576, quota: 104857600, nearLimit: false })),
       listCatalog: vi.fn(async (k: keyof typeof LOOKUPS) => LOOKUPS[k]),
       listTargets: vi.fn(async () => rows),
       addTarget: vi.fn(async () => 9),

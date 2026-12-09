@@ -13,6 +13,7 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; max-width: 640px; }
     .card p { margin: 0 0 10px; }
     dl { display: grid; grid-template-columns: 180px 1fr; gap: 6px; } dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+    .warn { color: var(--danger, #b3261e); font-weight: 600; margin: 8px 0 0; }
     h2.sec { margin-top: 28px; }
   `,
   template: `
@@ -24,6 +25,18 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
         <option value="system">Sistema</option>
       </select>
     </label>
+
+    <h2 class="sec">Almacenamiento</h2>
+    <div class="card" data-testid="storage">
+      <p>Tus datos y fotos viven solo en este dispositivo.</p>
+      <dl>
+        <dt>Protección</dt><dd>{{ persistText() }}</dd>
+        <dt>Espacio usado</dt><dd>{{ usageText() }}</dd>
+      </dl>
+      @if (store.storage()?.nearLimit) {
+        <p class="warn" role="alert">Queda poco espacio. Haz una copia y borra fotos que no necesites.</p>
+      }
+    </div>
 
     <h2 class="sec">Copia de seguridad</h2>
     <div class="card">
@@ -62,6 +75,19 @@ export class SettingsPage {
   protected readonly store = inject(Store);
   private readonly api = inject(Api);
   protected readonly busy = signal(false);
+
+  protected persistText(): string {
+    const p = this.store.storage()?.persisted;
+    if (p === true) return 'Protegido: el navegador no borrará los datos por su cuenta.';
+    if (p === false) return 'Sin proteger: instala la app en la pantalla de inicio y haz copias con frecuencia.';
+    return 'No se puede comprobar en este navegador.';
+  }
+
+  protected usageText(): string {
+    const s = this.store.storage();
+    if (!s || s.usage === null) return 'Desconocido';
+    return s.quota ? `${mb(s.usage)} MB de ${mb(s.quota)} MB (${Math.round((s.usage / s.quota) * 100)} %)` : `${mb(s.usage)} MB`;
+  }
 
   protected lastBackup(): string {
     const d = new Date(this.store.about()?.lastBackupAt ?? '');

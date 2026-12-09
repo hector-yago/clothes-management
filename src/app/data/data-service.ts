@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import type {
-  About, Bridge, CatalogKey, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, GarmentSummary, ReviewInput, Settings,
+  About, Bridge, StorageStatus, CatalogKey, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, GarmentSummary, ReviewInput, Settings,
   TargetInput, TargetRow,
 } from '../api';
 import { APP_VERSION } from '../version';
@@ -8,11 +8,14 @@ import * as catalogs from './catalogs';
 import * as garments from './garments';
 import * as targets from './targets';
 import { Doc, cloneDoc, newDoc } from './doc';
+import { migrateDoc } from './migrations';
 import { PHOTO_FILE } from './garments';
 import { Decoded, ProcessedPhoto, newPhotoName, pickImageFile, processPhoto, thumbName } from './photos';
 import { DocStorage, IdbStorage } from './storage';
 
 const THEMES = ['light', 'dark', 'system'];
+const KEEP_BACKUPS = 7;
+const NEAR_LIMIT = 0.8;
 const todo = (): never => {
   throw new Error('Todavía no disponible en la versión móvil');
 };
@@ -51,15 +54,32 @@ export class DataService implements Bridge {
   private async load(): Promise<Doc> {
     if (this.doc) return this.doc;
     this.loading ??= (async () => {
-      let d = await this.storage.load();
-      if (!d) {
-        d = newDoc();
-        await this.storage.save(d);
+      const stored = await this.storage.load();
+      if (!stored) {
+        const fresh = newDoc();
+        await this.storage.save(fresh);
+        this.doc = fresh;
+        return fresh;
       }
-      this.doc = d;
-      return d;
+      const { doc, from, migrated } = migrateDoc(stored);
+      if (migrated) {
+        // Copia automática del documento anterior antes de guardar el migrado.
+        await this.autoBackup(`antes-de-migrar-v${from}`, stored);
+        await this.storage.save(doc);
+      }
+      this.doc = doc;
+      return doc;
     })();
     return this.loading;
+  }
+
+  /** Copia automática del documento (sin fotos); conserva las últimas 7. */
+  async autoBackup(reason: string, doc?: Doc): Promise<string> {
+    const name = `${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}-${reason.replace(/[^a-z0-9-]/gi, '')}`;
+    await this.storage.putBackup(name, doc ?? (await this.load()));
+    const all = await this.storage.backupNames();
+    for (const old of all.slice(0, Math.max(0, all.length - KEEP_BACKUPS))) await this.storage.deleteBackup(old);
+    return name;
   }
 
   /** Lectura: sobre el documento actual, sin modificarlo. */
@@ -92,6 +112,26 @@ export class DataService implements Bridge {
 
   getSettings(): Promise<Settings> {
     return this.read((d) => ({ theme: THEMES.includes(d.meta['theme']) ? (d.meta['theme'] as Settings['theme']) : 'system' }));
+  }
+
+  async storageStatus(requestPersist = false): Promise<StorageStatus> {
+    const s = typeof navigator === 'undefined' ? undefined : navigator.storage;
+    let persisted: boolean | null = null;
+    try {
+      if (s?.persisted) persisted = await s.persisted();
+      if (requestPersist && persisted === false && s?.persist) persisted = await s.persist();
+    } catch {
+      persisted = null;
+    }
+    let usage: number | null = null, quota: number | null = null;
+    try {
+      const e = await s?.estimate?.();
+      usage = e?.usage ?? null;
+      quota = e?.quota ?? null;
+    } catch {
+      /* sin estimación */
+    }
+    return { persisted, usage, quota, nearLimit: usage !== null && !!quota && usage / quota >= NEAR_LIMIT };
   }
 
   setSettings(p: Partial<Settings>): Promise<Settings> {

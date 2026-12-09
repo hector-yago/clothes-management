@@ -11,12 +11,18 @@ export interface DocStorage {
   getPhoto(name: string): Promise<StoredPhoto | null>;
   deletePhoto(name: string): Promise<void>;
   photoNames(): Promise<string[]>;
+  /** Copias automáticas del documento (sin fotos): nombre = `AAAAMMDDHHMMSS-motivo`. */
+  putBackup(name: string, doc: Doc): Promise<void>;
+  getBackup(name: string): Promise<Doc | null>;
+  deleteBackup(name: string): Promise<void>;
+  backupNames(): Promise<string[]>;
 }
 
 export class MemoryStorage implements DocStorage {
   saved: Doc | null = null;
   saves = 0;
   readonly photos = new Map<string, StoredPhoto>();
+  readonly backups = new Map<string, Doc>();
   async load(): Promise<Doc | null> {
     return this.saved ? structuredClone(this.saved) : null;
   }
@@ -36,12 +42,26 @@ export class MemoryStorage implements DocStorage {
   async photoNames(): Promise<string[]> {
     return [...this.photos.keys()].sort();
   }
+  async putBackup(name: string, doc: Doc): Promise<void> {
+    this.backups.set(name, structuredClone(doc));
+  }
+  async getBackup(name: string): Promise<Doc | null> {
+    const d = this.backups.get(name);
+    return d ? structuredClone(d) : null;
+  }
+  async deleteBackup(name: string): Promise<void> {
+    this.backups.delete(name);
+  }
+  async backupNames(): Promise<string[]> {
+    return [...this.backups.keys()].sort();
+  }
 }
 
 export const DB_NAME = 'clothes-management';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 const DOC_STORE = 'doc';
 const PHOTO_STORE = 'photos';
+const BACKUP_STORE = 'backups';
 const DOC_KEY = 'main';
 
 const wrap = <T>(req: IDBRequest<T>): Promise<T> =>
@@ -69,6 +89,7 @@ export class IdbStorage implements DocStorage {
         const db = req.result;
         if (!db.objectStoreNames.contains(DOC_STORE)) db.createObjectStore(DOC_STORE);
         if (!db.objectStoreNames.contains(PHOTO_STORE)) db.createObjectStore(PHOTO_STORE);
+        if (!db.objectStoreNames.contains(BACKUP_STORE)) db.createObjectStore(BACKUP_STORE);
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error ?? new Error('No se pudo abrir el almacenamiento del dispositivo'));
@@ -112,6 +133,30 @@ export class IdbStorage implements DocStorage {
   async photoNames(): Promise<string[]> {
     const db = await this.db();
     return (await wrap<IDBValidKey[]>(db.transaction(PHOTO_STORE).objectStore(PHOTO_STORE).getAllKeys())).map(String).sort();
+  }
+
+  async putBackup(name: string, doc: Doc): Promise<void> {
+    const db = await this.db();
+    const tx = db.transaction(BACKUP_STORE, 'readwrite');
+    tx.objectStore(BACKUP_STORE).put(doc, name);
+    await done(tx);
+  }
+
+  async getBackup(name: string): Promise<Doc | null> {
+    const db = await this.db();
+    return (await wrap<Doc | undefined>(db.transaction(BACKUP_STORE).objectStore(BACKUP_STORE).get(name))) ?? null;
+  }
+
+  async deleteBackup(name: string): Promise<void> {
+    const db = await this.db();
+    const tx = db.transaction(BACKUP_STORE, 'readwrite');
+    tx.objectStore(BACKUP_STORE).delete(name);
+    await done(tx);
+  }
+
+  async backupNames(): Promise<string[]> {
+    const db = await this.db();
+    return (await wrap<IDBValidKey[]>(db.transaction(BACKUP_STORE).objectStore(BACKUP_STORE).getAllKeys())).map(String).sort();
   }
 
   async close(): Promise<void> {

@@ -1,5 +1,5 @@
 import { Injectable, effect, inject, signal } from '@angular/core';
-import { About, Api, CatalogKey, CatalogRow, Settings, errorMessage } from './api';
+import { About, Api, CatalogKey, CatalogRow, Settings, StorageStatus, errorMessage } from './api';
 
 function emptyLookups(): Record<CatalogKey, CatalogRow[]> {
   return { types: [], subtypes: [], colors: [], sizes: [], conditions: [], disposalReasons: [], seasons: [], formalities: [] };
@@ -10,6 +10,7 @@ export class Store {
   private readonly api = inject(Api);
   readonly about = signal<About | null>(null);
   readonly settings = signal<Settings>({ theme: 'system' });
+  readonly storage = signal<StorageStatus | null>(null);
   readonly message = signal<{ text: string; error: boolean } | null>(null);
   /** Todos los desplegables (activos e inactivos); cada pantalla filtra los activos que necesite. */
   readonly lookups = signal<Record<CatalogKey, CatalogRow[]>>(emptyLookups());
@@ -35,6 +36,8 @@ export class Store {
       this.about.set(about);
       this.settings.set(settings);
       await this.loadLookups();
+      // Se pide una vez al arrancar; Ajustes muestra el resultado.
+      this.storage.set(await this.api.bridge.storageStatus(true));
     } catch (e) {
       this.notify(errorMessage(e), true);
     }

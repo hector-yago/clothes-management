@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { DataService } from './data-service';
+import { DOC_VERSION } from './doc';
 import { DB_NAME, IdbStorage, MemoryStorage } from './storage';
 
 function service(storage = new MemoryStorage()) {
@@ -12,7 +13,7 @@ describe('DataService', () => {
   it('la primera vez crea el documento con la semilla y lo guarda', async () => {
     const { s, storage } = service();
     expect((await s.listCatalog('types')).length).toBeGreaterThan(5);
-    expect(storage.saved?.version).toBe(1);
+    expect(storage.saved?.version).toBe(DOC_VERSION);
     expect(storage.saves).toBe(1);
   });
 
@@ -84,10 +85,35 @@ describe('IdbStorage', () => {
     await again.close();
   });
 
-  it('crea el almacén de fotos para las tareas siguientes', async () => {
+  it('actualiza una base de la versión 1 sin perder el documento y guarda copias', async () => {
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        req.result.createObjectStore('doc');
+        req.result.createObjectStore('photos');
+      };
+      req.onsuccess = () => {
+        const tx = req.result.transaction('doc', 'readwrite');
+        tx.objectStore('doc').put({ version: 1, tables: {}, meta: { theme: 'dark' } }, 'main');
+        tx.oncomplete = () => { req.result.close(); resolve(); };
+        tx.onerror = () => reject(tx.error);
+      };
+    });
+    const st = new IdbStorage();
+    expect((await st.load())?.meta['theme']).toBe('dark');
+    await st.putBackup('20261209000000-prueba', { version: 2, tables: {} as never, meta: {} });
+    await st.putBackup('20261209000001-otra', { version: 2, tables: {} as never, meta: {} });
+    expect(await st.backupNames()).toEqual(['20261209000000-prueba', '20261209000001-otra']);
+    expect((await st.getBackup('20261209000000-prueba'))?.version).toBe(2);
+    await st.deleteBackup('20261209000000-prueba');
+    expect(await st.getBackup('20261209000000-prueba')).toBeNull();
+    await st.close();
+  });
+
+  it('crea los almacenes de documento, fotos y copias', async () => {
     const st = new IdbStorage();
     const db = await st.db();
-    expect([...db.objectStoreNames].sort()).toEqual(['doc', 'photos']);
+    expect([...db.objectStoreNames].sort()).toEqual(['backups', 'doc', 'photos']);
     await st.close();
   });
 });

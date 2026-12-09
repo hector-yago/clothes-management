@@ -18,6 +18,14 @@ export type CatalogRow = { id: number | null; active: boolean; inUse: number } &
 export interface About { appVersion: string; schemaVersion: number; dataPath: string; lastBackupAt: string | null; }
 export interface BackupResult { path: string; photos: number; bytes: number; createdAt: string; }
 export interface RestoreResult { photos: number; createdAt: string; safetyCopy: string; }
+export interface StorageStatus {
+  /** `true` si el navegador garantiza que no purgará los datos; `null` si no se puede saber. */
+  persisted: boolean | null;
+  usage: number | null;
+  quota: number | null;
+  /** Uso por encima del 80 % de la cuota. */
+  nearLimit: boolean;
+}
 export interface Settings { theme: 'light' | 'dark' | 'system'; }
 
 export type Family = 'NEUTRAL' | 'WARM' | 'COOL' | 'EARTH' | null;
@@ -53,6 +61,8 @@ export interface TargetInput { typeId: number | null; subtypeId: number | null; 
 export interface Bridge {
   about(): Promise<About>;
   getSettings(): Promise<Settings>;
+  /** Pide al navegador que no purgue los datos (una vez) y devuelve el estado y el espacio usado. */
+  storageStatus(requestPersist?: boolean): Promise<StorageStatus>;
   setSettings(p: Partial<Settings>): Promise<Settings>;
   listCatalog(key: CatalogKey): Promise<CatalogRow[]>;
   saveCatalogItem(key: CatalogKey, item: Partial<CatalogRow>): Promise<number>;

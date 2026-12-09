@@ -15,6 +15,7 @@ describe('SettingsPage', () => {
     bridge = {
       about: vi.fn(async () => about),
       getSettings: vi.fn(async () => ({ theme: 'light' })),
+      storageStatus: vi.fn(async () => ({ persisted: true, usage: 1048576, quota: 104857600, nearLimit: false })),
       listCatalog: vi.fn(async () => []),
       setSettings: vi.fn(async (p: object) => ({ theme: 'dark', ...p })),
       createBackup: vi.fn(async () => ({ path: 'x.zip', photos: 4, bytes: 3 * 1024 * 1024, createdAt: '2026-11-10T10:00:00.000Z' })),
@@ -105,5 +106,48 @@ describe('SettingsPage', () => {
     await p;
     fixture.detectChanges();
     expect([...el.querySelectorAll('.card button')].every((b) => !(b as HTMLButtonElement).disabled)).toBe(true);
+  });
+});
+
+describe('SettingsPage: almacenamiento', () => {
+  async function renderWith(status: object | null) {
+    stubMatchMedia();
+    const bridge = {
+      about: vi.fn(async () => ({ appVersion: '1', schemaVersion: 2, dataPath: 'x', lastBackupAt: null })),
+      getSettings: vi.fn(async () => ({ theme: 'light' })),
+      storageStatus: vi.fn(async () => status),
+      listCatalog: vi.fn(async () => []),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: { available: true, bridge } }] });
+    const fixture = TestBed.createComponent(SettingsPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return { el: fixture.nativeElement as HTMLElement, bridge };
+  }
+
+  it('muestra protección, espacio y pide persistir al arrancar', async () => {
+    const { el, bridge } = await renderWith({ persisted: true, usage: 5 * 1048576, quota: 100 * 1048576, nearLimit: false });
+    const text = el.querySelector('[data-testid="storage"]')!.textContent!;
+    expect(text).toContain('Protegido');
+    expect(text).toContain('5 MB de 100 MB (5 %)');
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+    expect(bridge.storageStatus).toHaveBeenCalledWith(true);
+  });
+
+  it('avisa cuando queda poco espacio y cuando no está protegido', async () => {
+    const { el } = await renderWith({ persisted: false, usage: 90, quota: 100, nearLimit: true });
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Queda poco espacio');
+    expect(el.textContent).toContain('Sin proteger');
+  });
+
+  it('sin datos del navegador lo dice sin romper', async () => {
+    const { el } = await renderWith({ persisted: null, usage: null, quota: null, nearLimit: false });
+    expect(el.textContent).toContain('No se puede comprobar');
+    expect(el.textContent).toContain('Desconocido');
+  });
+
+  it('sin cuota muestra solo el uso', async () => {
+    const { el } = await renderWith({ persisted: true, usage: 2097152, quota: null, nearLimit: false });
+    expect(el.querySelector('[data-testid="storage"]')!.textContent).toContain('2 MB');
   });
 });
