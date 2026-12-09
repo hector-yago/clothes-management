@@ -177,3 +177,19 @@ describe('estado del almacenamiento', () => {
     expect((await svc().storageStatus()).nearLimit).toBe(false);
   });
 });
+
+describe('catálogo de tipos', () => {
+  it('migrar un documento v2 deja los mismos tipos y subtipos activos que un documento nuevo', () => {
+    const old = newDoc();
+    old.version = 2;
+    old.tables.garment_type = [{ id: 1, name: 'Ropa interior', category: 'UNDERWEAR', size_system: 'LETTER', active: 1, sort: 1 }];
+    old.tables.garment_subtype = [];
+    const { doc } = migrateDoc(old);
+    const fingerprint = (d: ReturnType<typeof newDoc>) => d.tables.garment_type.filter((t) => t['active'] === 1).flatMap((t) => [
+      `${t['category']}/${t['name']}`,
+      ...d.tables.garment_subtype.filter((s) => s['type_id'] === t['id'] && s['active'] === 1).map((s) => `${t['category']}/${t['name']}/${s['name']}`),
+    ]).sort();
+    const fresh = fingerprint(newDoc());
+    expect(fingerprint(doc).filter((x) => x.startsWith('UNDERWEAR') || x.startsWith('PAJAMAS'))).toEqual(fresh.filter((x) => x.startsWith('UNDERWEAR') || x.startsWith('PAJAMAS')));
+  });
+});

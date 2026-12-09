@@ -21,4 +21,8 @@ export const CATALOG_V3: TypeDef[] = [
   { name: 'Zapatillas', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Deportivas', 'Casual', 'Running'] },
   { name: 'Sandalias', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Chancla', 'Sandalia'] },
   { name: 'Complemento', category: 'ACCESSORY', sizeSystem: 'ONE', subtypes: ['Cinturón', 'Gorra', 'Bufanda', 'Guantes'] },
+  { name: 'Corto', category: 'PAJAMAS', sizeSystem: 'LETTER' },
+  { name: 'Mixto', category: 'PAJAMAS', sizeSystem: 'LETTER' },
+  { name: 'Largo fino', category: 'PAJAMAS', sizeSystem: 'LETTER' },
+  { name: 'Largo grueso', category: 'PAJAMAS', sizeSystem: 'LETTER' },
 ];
