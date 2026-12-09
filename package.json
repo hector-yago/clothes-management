@@ -29,6 +29,7 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@angular/service-worker": "^22.2.0",
     "@vitest/coverage-v8": "^5.1.0",
     "electron": "^45.2.3",
     "electron-builder": "^26.18.0",

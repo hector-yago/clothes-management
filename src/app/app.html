@@ -3,6 +3,11 @@
     @if (store.message(); as m) {
       <div class="banner" [class.err]="m.error" role="status">{{ m.text }}</div>
     }
+    @if (update.ready()) {
+      <div class="banner" role="status">
+        Hay una versión nueva. <button class="btn sm pri" (click)="update.apply()">Actualizar</button>
+      </div>
+    }
     <router-outlet />
   </main>
   <nav aria-label="Secciones">

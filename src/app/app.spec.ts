@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { SwUpdate } from '@angular/service-worker';
 import { Api } from './api';
 import { App } from './app';
 
@@ -15,7 +16,7 @@ describe('App', () => {
   });
 
   function setup(api: unknown) {
-    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([]), { provide: Api, useValue: api }] });
+    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([]), { provide: Api, useValue: api }, { provide: SwUpdate, useValue: { isEnabled: false } }] });
     return TestBed.createComponent(App);
   }
 
