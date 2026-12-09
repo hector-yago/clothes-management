@@ -35,4 +35,7 @@ export const CATALOG_V3: TypeDef[] = [
   { name: 'Chanclas', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Invierno', 'Verano', 'Dedo'] },
   { name: 'Pantalón corto', category: 'BOTTOM', sizeSystem: 'NUMERIC_EU', subtypes: ['Vaquero corto', 'Bermuda'] },
   { name: 'Pantalón largo', category: 'BOTTOM', sizeSystem: 'NUMERIC_EU', subtypes: ['Vaquero largo', 'Chino'] },
+  { name: 'Chándal', category: 'SPORT', sizeSystem: 'LETTER' },
+  { name: 'Bañadores', category: 'SPORT', sizeSystem: 'LETTER' },
+  { name: 'Pantalón corto', category: 'SPORT', sizeSystem: 'LETTER' },
 ];
