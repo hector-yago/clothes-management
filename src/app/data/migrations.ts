@@ -1,5 +1,5 @@
 import { DOC_VERSION, Doc, Row, TABLES, nextId, nowStamp } from './doc';
-import { CATALOG_V3, CATALOG_V4, TypeDef } from './tree';
+import { CATALOG_V3, CATALOG_V4, CATALOG_V5, TypeDef } from './tree';
 
 /**
  * Migraciones numeradas del documento guardado. Cada cambio de forma del documento añade una entrada
@@ -27,7 +27,42 @@ export const MIGRATIONS: Migration[] = [
     name: 'tipo «Gorras» en complementos',
     up(doc) { reconcileCatalog(doc, CATALOG_V4); },
   },
+  {
+    to: 5,
+    name: 'subtipos con nombre propio, pijamas y plumas sin «Largo»',
+    up(doc) {
+      renameForV5(doc);
+      reconcileCatalog(doc, CATALOG_V5);
+    },
+  },
 ];
+
+/** Renombra (para conservar prendas y objetivos) lo que la migración 5 cambia y funde «Plumas largo» en «Plumas». */
+function renameForV5(doc: Doc): void {
+  const t = doc.tables;
+  t.garment_type ??= []; t.garment_subtype ??= []; t.garment ??= []; t.target ??= [];
+  const typeOf = (category: string, name: string) => t.garment_type.find((r) => r['category'] === category && norm(r['name']) === norm(name));
+  const sub = (typeId: unknown, name: string) => t.garment_subtype.find((r) => r['type_id'] === typeId && norm(r['name']) === norm(name));
+  const renameSub = (category: string, type: string, from: string, to: string) => {
+    const ty = typeOf(category, type);
+    const s = ty && sub(ty['id'], from);
+    if (s && !sub(ty['id'], to)) s['name'] = to;
+  };
+  renameSub('BOTTOM', 'Pantalón largo', 'Chino', 'Pantalón chino');
+  renameSub('OUTERWEAR', 'Capa intermedia', 'Americana / blazer', 'Americana');
+  const plumas = typeOf('OUTERWEAR', 'Acolchado / plumas');
+  const corto = plumas && sub(plumas['id'], 'Corto');
+  const largo = plumas && sub(plumas['id'], 'Largo');
+  if (corto && !sub(plumas['id'], 'Plumas')) corto['name'] = 'Plumas';
+  if (corto && largo) {
+    for (const r of [...t.garment, ...t.target]) if (r['subtype_id'] === largo['id']) r['subtype_id'] = corto['id'];
+  }
+  const pijamas: Record<string, string> = { Corto: 'Pijama corto', Mixto: 'Pijama entretiempo', 'Largo fino': 'Pijama largo fino', 'Largo grueso': 'Pijama largo grueso' };
+  for (const [from, to] of Object.entries(pijamas)) {
+    const ty = typeOf('PAJAMAS', from);
+    if (ty && !typeOf('PAJAMAS', to)) ty['name'] = to;
+  }
+}
 
 const norm = (s: unknown) => String(s ?? '').trim().toLowerCase();
 

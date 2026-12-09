@@ -49,5 +49,21 @@ export const CATALOG_V4: TypeDef[] = CATALOG_V3.flatMap((t) => (t.category === '
   ? [t, { name: 'Gorras', category: 'ACCESSORY' as const, sizeSystem: 'ONE' as const }]
   : [t]));
 
+/** Subtipos de la versión 5 por tipo (nombre propio completo) y nombres nuevos de los pijamas. */
+const V5_SUBTYPES: Record<string, string[]> = {
+  'Capa intermedia': ['Cárdigan', 'Americana', 'Sobrecamisa'],
+  Abrigo: ['Paño sastre', 'Trenca', 'Parka'],
+  'Acolchado / plumas': ['Plumas'],
+  'Pantalón largo': ['Vaquero largo', 'Pantalón chino'],
+};
+const V5_PAJAMAS: Record<string, string> = { Corto: 'Pijama corto', Mixto: 'Pijama entretiempo', 'Largo fino': 'Pijama largo fino', 'Largo grueso': 'Pijama largo grueso' };
+
+/** Catálogo de la versión de datos 5 (migración 5): subtipos renombrados, «Largo» de plumas fuera y pijamas con «Pijama» delante. */
+export const CATALOG_V5: TypeDef[] = CATALOG_V4.map((t) => {
+  if (t.category === 'PAJAMAS') return { ...t, name: V5_PAJAMAS[t.name] ?? t.name };
+  const subs = t.category === 'OUTERWEAR' || t.category === 'BOTTOM' ? V5_SUBTYPES[t.name] : undefined;
+  return subs ? { ...t, subtypes: subs } : t;
+});
+
 /** Catálogo vigente: el de la última migración. */
-export const CATALOG: TypeDef[] = CATALOG_V4;
+export const CATALOG: TypeDef[] = CATALOG_V5;

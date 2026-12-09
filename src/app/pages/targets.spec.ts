@@ -53,34 +53,34 @@ describe('TargetsPage', () => {
     const { cmp } = await render([row({ id: 2, subtypeId: 10, subtypeName: 'Polo', desiredQty: 3, have: 1, missing: 2 })]);
     const g = cmp.groups();
     expect(g.map((x) => x.name)).toEqual(['Camiseta', 'Zapatos', 'Cinturón']);
-    expect(g[0].entries.map((e) => e.name)).toEqual(['Camiseta polo']); // «Antigua» está desactivado y no tiene objetivo
+    expect(g[0].entries.map((e) => e.name)).toEqual(['Polo']); // «Antigua» está desactivado y no tiene objetivo
     expect(g[0].entries[0].row?.desiredQty).toBe(3);
     expect(g[0]).toMatchObject({ desired: 3, have: 1, leaf: false });
-    expect(g[1].entries.map((e) => e.name)).toEqual(['Zapatos bota']);
+    expect(g[1].entries.map((e) => e.name)).toEqual(['Bota']);
     expect(g[2]).toMatchObject({ leaf: true, desired: 0 });
     expect(g[2].entries[0].name).toBe('Cinturón');
   });
 
   it('un objetivo general de un tipo con subtipos aparece como línea aparte', async () => {
     const { cmp } = await render([row({})]);
-    expect(cmp.groups()[0].entries.map((e) => e.name)).toEqual(['General (sin subtipo)', 'Camiseta polo']);
+    expect(cmp.groups()[0].entries.map((e) => e.name)).toEqual(['General (sin subtipo)', 'Polo']);
   });
 
   it('abrir y cerrar un tipo muestra u oculta sus subtipos', async () => {
     const { fixture, el, cmp } = await render([]);
     cmp.pick('OTHER');
     fixture.detectChanges();
-    expect(el.textContent).not.toContain('polo');
+    expect(el.textContent).not.toContain('Polo');
     cmp.toggle(1);
     fixture.detectChanges();
-    expect(el.textContent).toContain('polo');
+    expect(el.textContent).toContain('Polo');
     expect(el.querySelector('.head')!.getAttribute('aria-expanded')).toBe('true');
     cmp.toggleAll(false);
     fixture.detectChanges();
-    expect(el.textContent).not.toContain('polo');
+    expect(el.textContent).not.toContain('Polo');
     cmp.toggleAll(true);
     fixture.detectChanges();
-    expect(el.textContent).toContain('bota');
+    expect(el.textContent).toContain('Bota');
   });
 
   it('la pantalla inicial muestra las categorías y al elegir una aparecen sus tipos; «Prendas deseadas» es el título', async () => {

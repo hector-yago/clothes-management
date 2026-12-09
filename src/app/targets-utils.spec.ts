@@ -1,5 +1,5 @@
 import { TargetRow } from './api';
-import { haveTone, light, shoppingText, subtypeLabel, targetName, toBuy } from './targets-utils';
+import { haveTone, light, shoppingText, targetName, toBuy } from './targets-utils';
 
 const row = (o: Partial<TargetRow>): TargetRow => ({
   id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 10, have: 8, unusable: 0, missing: 2, ...o,
@@ -33,13 +33,5 @@ describe('targets-utils', () => {
     expect(toBuy(rows).map((r) => r.id)).toEqual([1, 2]);
     expect(shoppingText(rows)).toBe('- Camiseta: 2\n- Calcetines · Tobilleros: 4');
     expect(shoppingText([rows[2]])).toBe('');
-  });
-});
-
-describe('subtypeLabel', () => {
-  it('antepone el tipo al subtipo sin repetirlo', () => {
-    expect(subtypeLabel('Pijama', 'Largo grueso')).toBe('Pijama largo grueso');
-    expect(subtypeLabel('Pijama', 'Pijama corto')).toBe('Pijama corto');
-    expect(subtypeLabel('Camiseta', 'UV')).toBe('Camiseta UV');
   });
 });

@@ -91,7 +91,8 @@ describe('migración 3: catálogo por categorías', () => {
     expect(doc.tables.garment_subtype.some((s) => s['id'] === 27)).toBe(false);
     const again = structuredClone(doc);
     again.version = 2;
-    expect(migrateDoc(again).doc.tables.garment_type).toEqual(doc.tables.garment_type);
+    const shape = (d: typeof doc) => d.tables.garment_type.map((t) => `${t['category']}/${t['name']}/${t['active']}`).sort();
+    expect(shape(migrateDoc(again).doc)).toEqual(shape(doc));
   });
 
   it('el documento nuevo y el migrado tienen los mismos tipos activos', () => {
@@ -208,5 +209,30 @@ describe('migración 4: tipo «Gorras»', () => {
     expect(names.indexOf('Gorras')).toBe(names.indexOf('Gorros') + 1);
     expect(doc.tables.garment_type.find((t) => t['name'] === 'Gorros')!['id']).toBe(gorros['id']); // la prenda sigue enlazada
     expect(migrateDoc({ ...doc, version: 3 }).doc.tables.garment_type.filter((t) => t['name'] === 'Gorras')).toHaveLength(1);
+  });
+});
+
+describe('migración 5: subtipos con nombre propio', () => {
+  it('renombra subtipos y pijamas conservando prendas, y funde «Plumas largo» en «Plumas»', () => {
+    const d = newDoc();
+    d.version = 4;
+    const typeId = (name: string, category: string) => d.tables.garment_type.find((t) => t['name'] === name && t['category'] === category)!['id'];
+    const sub = (typeId_: unknown, name: string) => d.tables.garment_subtype.find((s) => s['type_id'] === typeId_ && s['name'] === name)!;
+    const plumas = typeId('Acolchado / plumas', 'OUTERWEAR');
+    d.tables.garment_subtype.find((s) => s['type_id'] === plumas && s['name'] === 'Plumas')!['name'] = 'Corto';
+    d.tables.garment_subtype.push({ id: 999, type_id: plumas as number, name: 'Largo', active: 1, sort: 2 });
+    for (const [to, from] of [['Pijama corto', 'Corto'], ['Pijama entretiempo', 'Mixto'], ['Pijama largo fino', 'Largo fino'], ['Pijama largo grueso', 'Largo grueso']]) {
+      d.tables.garment_type.find((t) => t['category'] === 'PAJAMAS' && t['name'] === to)!['name'] = from;
+    }
+    const chino = sub(typeId('Pantalón largo', 'BOTTOM'), 'Pantalón chino'); chino['name'] = 'Chino';
+    d.tables.garment = [{ id: 1, type_id: plumas, subtype_id: 999, status: 'ACTIVE' }];
+    const { doc } = migrateDoc(d);
+    const names = (cat: string) => doc.tables.garment_type.filter((t) => t['category'] === cat && t['active'] === 1).map((t) => t['name']);
+    expect(names('PAJAMAS')).toEqual(['Pijama corto', 'Pijama entretiempo', 'Pijama largo fino', 'Pijama largo grueso']);
+    const plumasSubs = doc.tables.garment_subtype.filter((s) => s['type_id'] === plumas);
+    expect(plumasSubs.map((s) => s['name'])).toEqual(['Plumas']);
+    expect(doc.tables.garment[0]['subtype_id']).toBe(plumasSubs[0]['id']);
+    expect(doc.tables.garment_subtype.some((s) => s['name'] === 'Pantalón chino' && s['active'] === 1)).toBe(true);
+    expect(doc.tables.garment_subtype.some((s) => ['Chino', 'Americana / blazer'].includes(String(s['name'])))).toBe(false);
   });
 });

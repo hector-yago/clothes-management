@@ -48,7 +48,7 @@ export const TYPE_ICON: Record<string, string> = {
   'ACCESSORY:Cinturones': SVG_ICON.belt, 'ACCESSORY:Corbatas': SVG_ICON.tie, 'ACCESSORY:Pañuelos': '🧣', 'ACCESSORY:Guantes': '🧤', 'ACCESSORY:Bragas': SVG_ICON.gaiter,
   'ACCESSORY:Gorros': SVG_ICON.beanie, 'ACCESSORY:Gorras': SVG_ICON.cap, 'ACCESSORY:Mochilas': '🎒', 'ACCESSORY:Gafas de sol': '🕶️', 'ACCESSORY:Relojes': '⌚',
   'BOTTOM:Pantalón corto': '🩳', 'BOTTOM:Pantalón largo': '👖',
-  'PAJAMAS:Corto': SVG_ICON.pajamasShort, 'PAJAMAS:Mixto': SVG_ICON.pajamasMixed, 'PAJAMAS:Largo fino': SVG_ICON.pajamasThin, 'PAJAMAS:Largo grueso': SVG_ICON.pajamasThick,
+  'PAJAMAS:Pijama corto': SVG_ICON.pajamasShort, 'PAJAMAS:Pijama entretiempo': SVG_ICON.pajamasMixed, 'PAJAMAS:Pijama largo fino': SVG_ICON.pajamasThin, 'PAJAMAS:Pijama largo grueso': SVG_ICON.pajamasThick,
   'SPORT:Chándal': SVG_ICON.tracksuit, 'SPORT:Bañadores': '🏊‍♂️', 'SPORT:Pantalón corto': SVG_ICON.sportShorts,
 };
 
