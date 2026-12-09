@@ -250,3 +250,23 @@ describe('migración 6: bajas eliminadas', () => {
     expect(doc.tables.garment_season).toHaveLength(1);
   });
 });
+
+describe('migración 7: jersey y sudadera sin subtipos', () => {
+  it('quita los subtipos y deja prendas y objetivos en el tipo', () => {
+    const d = newDoc();
+    d.version = 6;
+    const jersey = d.tables.garment_type.find((t) => t['name'] === 'Jersey')!['id'] as number;
+    const sudadera = d.tables.garment_type.find((t) => t['name'] === 'Sudadera')!['id'] as number;
+    const subs = [jersey, sudadera].flatMap((id) => [
+      { id: 9000 + id, type_id: id, name: 'Cuello redondo', active: 1, sort: 1 }, { id: 9100 + id, type_id: id, name: 'Con capucha', active: 1, sort: 2 },
+    ]);
+    d.tables.garment_subtype.push(...subs);
+    d.tables.garment = [{ id: 1, type_id: jersey, subtype_id: 9000 + jersey, status: 'ACTIVE' }];
+    d.tables.target = [{ id: 1, type_id: jersey, subtype_id: null, desired_qty: 2 }, { id: 2, type_id: jersey, subtype_id: 9000 + jersey, desired_qty: 3 },
+      { id: 3, type_id: sudadera, subtype_id: 9100 + sudadera, desired_qty: 1 }];
+    const { doc } = migrateDoc(d);
+    expect(doc.tables.garment_subtype.filter((s) => s['type_id'] === jersey || s['type_id'] === sudadera)).toEqual([]);
+    expect(doc.tables.garment[0]['subtype_id']).toBeNull();
+    expect(doc.tables.target.map((x) => [x['type_id'], x['subtype_id'], x['desired_qty']])).toEqual([[jersey, null, 5], [sudadera, null, 1]]);
+  });
+});

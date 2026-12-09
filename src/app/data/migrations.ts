@@ -1,5 +1,5 @@
 import { DOC_VERSION, Doc, Row, TABLES, nextId, nowStamp } from './doc';
-import { CATALOG_V3, CATALOG_V4, CATALOG_V5, TypeDef } from './tree';
+import { CATALOG_V3, CATALOG_V4, CATALOG_V5, CATALOG_V7, TypeDef } from './tree';
 
 /**
  * Migraciones numeradas del documento guardado. Cada cambio de forma del documento añade una entrada
@@ -46,6 +46,31 @@ export const MIGRATIONS: Migration[] = [
       t.review = t.review.filter((r) => !gone.has(r['garment_id']));
       t.garment_season = t.garment_season.filter((r) => !gone.has(r['garment_id']));
       t.outfit_item = t.outfit_item.filter((r) => !gone.has(r['garment_id']));
+    },
+  },
+  {
+    to: 7,
+    name: 'jersey y sudadera sin subtipos',
+    up(doc) {
+      const t = doc.tables;
+      t.garment_type ??= []; t.garment_subtype ??= []; t.garment ??= []; t.target ??= [];
+      for (const name of ['Jersey', 'Sudadera']) {
+        const ty = t.garment_type.find((r) => r['category'] === 'TOP' && norm(r['name']) === norm(name));
+        if (!ty) continue;
+        const subIds = new Set(t.garment_subtype.filter((s) => s['type_id'] === ty['id']).map((s) => s['id']));
+        if (!subIds.size) continue;
+        for (const g of t.garment) if (subIds.has(g['subtype_id'])) g['subtype_id'] = null;
+        // Los objetivos de subtipo pasan al tipo, sumándose al del tipo si ya existe.
+        for (const x of t.target.filter((r) => r['type_id'] === ty['id'] && subIds.has(r['subtype_id']))) {
+          const base = t.target.find((r) => r['type_id'] === ty['id'] && r['subtype_id'] === null);
+          if (base) {
+            base['desired_qty'] = Number(base['desired_qty']) + Number(x['desired_qty']);
+            t.target = t.target.filter((r) => r !== x);
+          } else x['subtype_id'] = null;
+        }
+        t.garment_subtype = t.garment_subtype.filter((s) => !subIds.has(s['id']));
+      }
+      reconcileCatalog(doc, CATALOG_V7);
     },
   },
 ];

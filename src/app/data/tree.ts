@@ -65,5 +65,8 @@ export const CATALOG_V5: TypeDef[] = CATALOG_V4.map((t) => {
   return subs ? { ...t, subtypes: subs } : t;
 });
 
+/** Catálogo de la versión de datos 7 (migración 7): «Jersey» y «Sudadera» sin subtipos. */
+export const CATALOG_V7: TypeDef[] = CATALOG_V5.map((t) => (t.category === 'TOP' && (t.name === 'Jersey' || t.name === 'Sudadera') ? { ...t, subtypes: undefined } : t));
+
 /** Catálogo vigente: el de la última migración. */
-export const CATALOG: TypeDef[] = CATALOG_V5;
+export const CATALOG: TypeDef[] = CATALOG_V7;
