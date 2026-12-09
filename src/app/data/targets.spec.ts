@@ -53,11 +53,11 @@ describe('objetivos', () => {
   it('el orden va por tipo y luego subtipo', () => {
     const d = fresh();
     target(d, 'Zapatos', 1);
-    target(d, 'Camiseta', 1, 'Polo');
+    target(d, 'Camiseta', 1, 'Tirantes / interior');
     target(d, 'Camiseta', 1, 'Manga corta');
     target(d, 'Camiseta', 1);
     expect(listTargets(d).map((r) => `${r.typeName}/${r.subtypeName}`)).toEqual(
-      ['Camiseta/null', 'Camiseta/Manga corta', 'Camiseta/Polo', 'Zapatos/null']);
+      ['Camiseta/null', 'Camiseta/Manga corta', 'Camiseta/Tirantes / interior', 'Zapatos/null']);
   });
 
   it('cambiar de estado una prenda a «Malo» reduce lo que tengo', () => {
@@ -82,17 +82,17 @@ describe('objetivos', () => {
     }
     target(d, 'Camiseta', 3);
     expect(() => target(d, 'Camiseta', 4)).toThrow('Ya hay un objetivo');
-    target(d, 'Camiseta', 2, 'Polo');
-    expect(() => target(d, 'Camiseta', 2, 'Polo')).toThrow('Ya hay un objetivo');
+    target(d, 'Camiseta', 2, 'Tirantes / interior');
+    expect(() => target(d, 'Camiseta', 2, 'Tirantes / interior')).toThrow('Ya hay un objetivo');
     expect(addTarget(d, { typeId: id(d, 'garment_type', 'Jersey'), subtypeId: '' as never, desiredQty: 1 })).toBeGreaterThan(0);
   });
 
   it('tipos y subtipos desactivados no admiten objetivos nuevos', () => {
     const d = fresh();
     const type = listCatalog(d, 'types').find((t) => t['name'] === 'Camisa')!;
-    const sub = listCatalog(d, 'subtypes').find((s) => s['name'] === 'Polo')!;
+    const sub = listCatalog(d, 'subtypes').find((s) => s['name'] === 'Tirantes / interior')!;
     saveCatalogItem(d, 'subtypes', { ...sub, active: false });
-    expect(() => target(d, 'Camiseta', 1, 'Polo')).toThrow('desactivado');
+    expect(() => target(d, 'Camiseta', 1, 'Tirantes / interior')).toThrow('desactivado');
     saveCatalogItem(d, 'types', { ...type, active: false });
     expect(() => target(d, 'Camisa', 1)).toThrow('desactivado');
   });

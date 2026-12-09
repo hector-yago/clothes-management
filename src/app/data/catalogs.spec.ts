@@ -87,9 +87,9 @@ describe('catálogos', () => {
     const verano = byName(d, 'seasons', 'Verano');
     d.tables.garment_season.push({ garment_id: 1, season_id: verano.id } as never);
     expect(byName(d, 'seasons', 'Verano').inUse).toBe(1);
-    const sub = byName(d, 'subtypes', 'Polo');
+    const sub = byName(d, 'subtypes', 'Tirantes / interior');
     d.tables.target.push({ id: 1, type_id: byName(d, 'types', 'Camiseta').id, subtype_id: sub.id, desired_qty: 2 } as never);
-    expect(byName(d, 'subtypes', 'Polo').inUse).toBe(1);
+    expect(byName(d, 'subtypes', 'Tirantes / interior').inUse).toBe(1);
     d.tables.review.push({ id: 1, garment_id: 1, condition_id: byName(d, 'conditions', 'Usado').id } as never);
     expect(byName(d, 'conditions', 'Usado').inUse).toBe(1);
     const g = addGarment(d, { formality_id: byName(d, 'formalities', 'Casual').id as number, disposal_reason_id: byName(d, 'disposalReasons', 'Talla').id as number, size_id: byName(d, 'sizes', 'XS').id as number });

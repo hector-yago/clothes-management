@@ -190,6 +190,6 @@ describe('catálogo de tipos', () => {
       ...d.tables.garment_subtype.filter((s) => s['type_id'] === t['id'] && s['active'] === 1).map((s) => `${t['category']}/${t['name']}/${s['name']}`),
     ]).sort();
     const fresh = fingerprint(newDoc());
-    expect(fingerprint(doc).filter((x) => x.startsWith('UNDERWEAR') || x.startsWith('PAJAMAS'))).toEqual(fresh.filter((x) => x.startsWith('UNDERWEAR') || x.startsWith('PAJAMAS')));
+    expect(fingerprint(doc).filter((x) => x.length > 0)).toEqual(fresh.filter((x) => x.length > 0));
   });
 });
