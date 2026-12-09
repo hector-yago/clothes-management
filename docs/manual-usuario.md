@@ -7,7 +7,7 @@ Aplicación para llevar el control de tu ropa y calzado: qué tienes, en qué es
 2. La primera vez ya trae tipos, subtipos, colores, tallas y estados habituales.
 3. En **Armario**, pulsa el botón **+** y rellena la ficha. Casi todo son desplegables.
 
-Abajo hay cuatro pestañas: **Armario**, **Objetivos**, **Estadísticas** y **Más** (Ajustes y versión de la app). El tema claro/oscuro/sistema se cambia en **Ajustes**. Cuando hay una versión nueva aparece un aviso con el botón **Actualizar**.
+Abajo hay cuatro pestañas: **Armario**, **Objetivos**, **Estadísticas** y **Ajustes** (tema, copias y versión de la app). El tema claro/oscuro/sistema se cambia en **Ajustes**. Cuando hay una versión nueva aparece un aviso con el botón **Actualizar**.
 
 ## Armario
 Muestra tus prendas en tarjetas con miniatura. Busca arriba y pulsa **Filtros** para abrir la hoja inferior con tipo, color, estado y situación (activas / de baja / todas). Dos avisos con contador:
@@ -27,7 +27,7 @@ Indica cuántas prendas de cada tipo (o subtipo) deberías tener. «Tengo» cuen
 Los filtros se abren en una hoja inferior: situación, tipo, subtipo, color, estado, talla, temporada y año de adquisición; todo lo de la pantalla se recalcula con ellos. Gráficas por tipo, color principal, estado y año, y una tabla detallada exportable a CSV. **Tablas** muestra los mismos datos sin gráficas.
 
 ## Copia de seguridad
-Tus datos solo existen en este iPhone: si borras la app o los datos del navegador, se pierden. En **Más → Ajustes**:
+Tus datos solo existen en este iPhone: si borras la app o los datos del navegador, se pierden. En **Ajustes**:
 - **Crear copia…** guarda datos y fotos en un ZIP y lo comparte a Archivos o iCloud (o lo descarga). La app avisa si pasan más de 14 días sin exportar.
 - **Restaurar o importar…** sustituye todo por el contenido de una copia, o importa la exportación hecha en el PC. Antes se guarda automáticamente una copia de lo que tenías (se conservan las 7 últimas).
 - **Almacenamiento** indica si el navegador te protege los datos («Protegido») y cuánto espacio usas.

@@ -5,7 +5,7 @@
 3. Abre Armario desde el icono nuevo. Tras la primera carga funciona sin conexión.
 
 ## Antes de usarla de verdad
-- Los datos viven **solo en este iPhone**. Si borras la app o los datos de Safari, se pierden: exporta una copia ZIP desde **Más → Ajustes** y guárdala en Archivos o iCloud (la app avisa si pasan más de 14 días sin exportar).
+- Los datos viven **solo en este iPhone**. Si borras la app o los datos de Safari, se pierden: exporta una copia ZIP desde **Ajustes** y guárdala en Archivos o iCloud (la app avisa si pasan más de 14 días sin exportar).
 - En **Ajustes** comprueba que ponga «Protegido»: significa que iOS no borrará los datos por su cuenta.
 - Un ZIP exportado por la antigua versión de escritorio se importa en **Ajustes → Restaurar o importar**.
 

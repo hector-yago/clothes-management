@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { MorePage } from './pages/more';
 import { GarmentPage } from './pages/garment';
 import { SettingsPage } from './pages/settings';
 import { StatsPage } from './pages/stats';
@@ -13,7 +12,7 @@ export const routes: Routes = [
   { path: 'armario/:id', component: GarmentPage },
   { path: 'estadisticas', component: StatsPage },
   { path: 'objetivos', component: TargetsPage },
-  { path: 'mas', component: MorePage },
+  { path: 'mas', redirectTo: 'ajustes' },
   { path: 'ajustes', component: SettingsPage },
   { path: '**', redirectTo: 'armario' },
 ];

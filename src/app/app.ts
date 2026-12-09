@@ -16,6 +16,6 @@ export class App {
     { path: '/armario', label: 'Armario', icon: '👕' },
     { path: '/objetivos', label: 'Objetivos', icon: '🎯' },
     { path: '/estadisticas', label: 'Estadísticas', icon: '📊' },
-    { path: '/mas', label: 'Más', icon: '⋯' },
+    { path: '/ajustes', label: 'Ajustes', icon: '⚙️' },
   ];
 }

@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Api, Settings, errorMessage } from '../api';
 import { BackupPreview } from '../api';
 import { backupDue } from '../data/backup';
@@ -9,27 +8,32 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
 
 @Component({
   selector: 'app-settings',
-  imports: [FormsModule],
   styles: `
-    .sw { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; max-width: 640px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; max-width: 640px; }
-    .card p { margin: 0 0 10px; }
+    .card { background: var(--surface); border-radius: 14px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.06); padding: 14px; margin-bottom: 16px; max-width: 640px; }
+    .card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .card p { margin: 6px 0 10px; }
+    .seg { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .seg button { flex: 1; min-height: 44px; border: 0; border-right: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+    .seg button:last-child { border-right: 0; }
+    .seg button[aria-pressed='true'] { background: var(--accent); color: #fff; font-weight: 600; }
+    :root[data-theme='dark'] .seg button[aria-pressed='true'] { color: #0b1020; }
+    .seg button:disabled { opacity: 0.5; cursor: default; }
     dl { display: grid; grid-template-columns: 180px 1fr; gap: 6px; } dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
     .warn { color: var(--danger, #b3261e); font-weight: 600; margin: 8px 0 0; }
-    h2.sec { margin-top: 28px; }
   `,
   template: `
     <h2>Ajustes</h2>
-    <label class="sw">Tema
-      <select [ngModel]="store.settings().theme" (ngModelChange)="setTheme($event)">
-        <option value="light">Claro</option>
-        <option value="dark">Oscuro</option>
-        <option value="system">Sistema</option>
-      </select>
-    </label>
+    <div class="card">
+      <h3>Apariencia</h3>
+      <div class="seg" role="group" aria-label="Tema">
+        @for (t of themes; track t.value) {
+          <button type="button" [attr.aria-pressed]="store.settings().theme === t.value" [disabled]="busy()" (click)="setTheme(t.value)">{{ t.label }}</button>
+        }
+      </div>
+    </div>
 
-    <h2 class="sec">Almacenamiento</h2>
     <div class="card" data-testid="storage">
+      <h3>Almacenamiento</h3>
       <p>Tus datos y fotos viven solo en este dispositivo.</p>
       <dl>
         <dt>Protección</dt><dd>{{ persistText() }}</dd>
@@ -40,8 +44,8 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
       }
     </div>
 
-    <h2 class="sec">Copia de seguridad</h2>
     <div class="card">
+      <h3>Copia de seguridad</h3>
       <p>
         Guarda todos tus datos y fotos en un único fichero ZIP. Compártelo a Archivos o iCloud para tener una copia
         fuera del móvil, o úsalo para pasar tu armario de un dispositivo a otro.
@@ -57,7 +61,7 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
         <button class="btn" [disabled]="busy()" (click)="chooseBackup()">Restaurar o importar…</button>
       </div>
       @if (preview(); as p) {
-        <div class="card" style="margin-top: 12px" data-testid="restore-preview" role="alertdialog" aria-label="Confirmar restauración">
+        <div class="card" style="margin-top: 12px; box-shadow: none; border: 1px solid var(--border)" data-testid="restore-preview" role="alertdialog" aria-label="Confirmar restauración">
           <p>
             <b>{{ p.source === 'desktop' ? 'Datos de la versión de escritorio' : 'Copia de Armario' }}</b>
             · {{ p.garments }} prendas, {{ p.photos }} fotos · {{ dateText(p.createdAt) }}
@@ -74,16 +78,28 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
       </p>
     </div>
 
-    <h2 class="sec">Acerca de</h2>
-    <dl>
-      <dt>Versión de la app</dt><dd>{{ store.about()?.appVersion }}</dd>
-      <dt>Versión del esquema</dt><dd>{{ store.about()?.schemaVersion }}</dd>
-    </dl>
+    <div class="card">
+      <h3>Instalar en el iPhone</h3>
+      <p>En Safari: Compartir → «Añadir a pantalla de inicio». Ábrela siempre desde ese icono para que iOS conserve tus datos.</p>
+    </div>
+
+    <div class="card">
+      <h3>Acerca de</h3>
+      <dl>
+        <dt>Versión de la app</dt><dd>{{ store.about()?.appVersion }}</dd>
+        <dt>Versión del esquema</dt><dd>{{ store.about()?.schemaVersion }}</dd>
+      </dl>
+    </div>
   `,
 })
 export class SettingsPage {
   protected readonly store = inject(Store);
   private readonly api = inject(Api);
+  protected readonly themes: { value: Settings['theme']; label: string }[] = [
+    { value: 'system', label: 'Sistema' },
+    { value: 'light', label: 'Claro' },
+    { value: 'dark', label: 'Oscuro' },
+  ];
   protected readonly busy = signal(false);
   protected readonly preview = signal<BackupPreview | null>(null);
 

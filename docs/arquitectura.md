@@ -11,7 +11,7 @@ Pantallas (src/app/pages) ──► Store ──► Api.bridge = DataService ─
 
 | Módulo | Responsabilidad |
 |---|---|
-| `src/app/app.*` | Shell móvil: barra de pestañas inferior (Armario, Objetivos, Estadísticas, Más), safe-area, aviso de versión nueva |
+| `src/app/app.*` | Shell móvil: barra de pestañas inferior (Armario, Objetivos, Estadísticas, Ajustes), safe-area, aviso de versión nueva |
 | `src/app/store.ts` | Estado compartido: ajustes, tema, desplegables, mensajes |
 | `src/app/api.ts` | Interfaz `Bridge` (contrato de datos de las pantallas) |
 | `src/app/data/data-service.ts` | Implementa `Bridge` sobre un documento JSON; cada operación se aplica a una copia y se guarda de forma atómica |

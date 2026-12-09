@@ -66,7 +66,7 @@ for (const scheme of ['light', 'dark']) {
   check(`[${scheme}] reactivar`, true);
 
   // Pestañas: sin desbordes y con captura
-  for (const [label, hash] of [['Armario', 'armario'], ['Objetivos', 'objetivos'], ['Estadísticas', 'estadisticas'], ['Más', 'mas']]) {
+  for (const [label, hash] of [['Armario', 'armario'], ['Objetivos', 'objetivos'], ['Estadísticas', 'estadisticas'], ['Ajustes', 'ajustes']]) {
     await page.locator('nav a', { hasText: label }).tap();
     await page.waitForURL(new RegExp(`#/${hash}`));
     await page.waitForTimeout(300);
