@@ -1,5 +1,5 @@
 import { GarmentSummary } from './api';
-import { needsReview } from './garment-utils';
+import { conditionStars, needsReview } from './garment-utils';
 
 export type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
 
@@ -70,7 +70,7 @@ export const byColor = (list: GarmentSummary[]): Bucket[] =>
 /** Ordenado de mejor a peor estado (gravedad ascendente), no por cantidad. */
 export function byCondition(list: GarmentSummary[]): Bucket[] {
   const rank = new Map(list.map((g) => [g.conditionId, g.conditionRank]));
-  return group(list, (g) => g.conditionId, (g) => ({ label: g.conditionName, note: g.conditionUsable ? undefined : 'no utilizable' })).sort(
+  return group(list, (g) => g.conditionId, (g) => ({ label: conditionStars(g.conditionRank), note: g.conditionUsable ? undefined : 'no utilizable' })).sort(
     (a, b) => (rank.get(a.key as number) ?? 0) - (rank.get(b.key as number) ?? 0),
   );
 }

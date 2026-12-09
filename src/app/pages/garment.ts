@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, ReviewInput, errorMessage } from '../api';
-import { garmentTitle, today } from '../garment-utils';
+import { conditionStars, conditionStarsLabel, garmentTitle, today } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
 
@@ -84,7 +84,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
           <label class="f">Estado
             <select [(ngModel)]="model.conditionId">
               <option [ngValue]="null">Elige…</option>
-              @for (c of conditions(); track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
+              @for (c of conditions(); track c.id) { <option [ngValue]="c.id">{{ stars(c['rank']) }}</option> }
             </select>
             @if (detail()) { <span class="hint">Cambiarlo aquí registra una revisión con la fecha de hoy.</span> }
           </label>
@@ -146,7 +146,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
               <input type="date" aria-label="Fecha de revisión" [max]="todayStr" [(ngModel)]="review.reviewedOn" />
               <select aria-label="Estado de la revisión" [(ngModel)]="review.conditionId">
                 <option [ngValue]="null">Estado…</option>
-                @for (c of conditionsActive(); track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
+                @for (c of conditionsActive(); track c.id) { <option [ngValue]="c.id">{{ stars(c['rank']) }}</option> }
               </select>
               <input type="text" enterkeyhint="done" autocapitalize="sentences" aria-label="Notas de la revisión" placeholder="Notas" maxlength="300" [(ngModel)]="review.notes" />
               <button class="btn sm pri" (click)="addReview()">+ Revisión</button>
@@ -157,7 +157,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
             <tbody>
               @for (r of detail()!.reviews; track r.id) {
                 <tr>
-                  <td>{{ r.reviewedOn }}</td><td>{{ r.conditionName }}</td><td>{{ r.notes }}</td>
+                  <td>{{ r.reviewedOn }}</td><td [attr.aria-label]="starsLabel(rankOf(r.conditionId))">{{ stars(rankOf(r.conditionId)) }}</td><td>{{ r.notes }}</td>
                   <td>@if (!discarded()) { <button class="btn sm danger" (click)="removeReview(r.id)">Borrar</button> }</td>
                 </tr>
               } @empty {
@@ -222,6 +222,9 @@ export class GarmentPage {
     return selectable(this.store.lookups().sizes, this.model.sizeId).filter((s) => s['sizeSystem'] === system);
   };
   protected colors = (current: number | null) => selectable(this.store.lookups().colors, current);
+  protected stars = (rank: unknown) => conditionStars(Number(rank));
+  protected starsLabel = (rank: unknown) => conditionStarsLabel(Number(rank));
+  protected rankOf = (id: number) => this.store.lookups().conditions.find((c) => c.id === id)?.['rank'] ?? 5;
   protected conditions = () => selectable(this.store.lookups().conditions, this.model.conditionId);
   protected conditionsActive = () => this.store.lookups().conditions.filter((c) => c.active);
   protected formalities = () => selectable(this.store.lookups().formalities, this.model.formalityId);

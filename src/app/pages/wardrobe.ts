@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Api, Category, GarmentSummary, errorMessage } from '../api';
-import { REVIEW_MONTHS, colorLabel, garmentTitle, needsReview } from '../garment-utils';
+import { REVIEW_MONTHS, colorLabel, conditionStars, conditionStarsLabel, garmentTitle, needsReview } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
 import { typeIcon } from '../type-icons';
@@ -89,7 +89,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
           <label>Estado
             <select [ngModel]="conditionId()" (ngModelChange)="conditionId.set($event)">
               <option [ngValue]="null">Todos</option>
-              @for (c of store.lookups().conditions; track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
+              @for (c of store.lookups().conditions; track c.id) { <option [ngValue]="c.id">{{ stars(c['rank']) }}</option> }
             </select>
           </label>
           <label>Situación
@@ -120,7 +120,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
               @if (g.sizeName) { · {{ g.sizeName }} }
             </div>
             <div class="meta">
-              <span [class.bad]="!g.conditionUsable">{{ g.conditionName }}</span>
+              <span [class.bad]="!g.conditionUsable" [attr.aria-label]="starsLabel(g.conditionRank)">{{ stars(g.conditionRank) }}</span>
               @if (g.status === 'DISCARDED') { · De baja }
               @else if (due(g)) { · <span class="warn">Revisar</span> }
               · {{ reviewed(g) }}
@@ -224,6 +224,8 @@ export class WardrobePage {
   protected title = garmentTitle;
   protected color = colorLabel;
   protected reviewed = (g: GarmentSummary) => (g.lastReviewOn ? `Revisada ${g.lastReviewOn.split('-').reverse().join('/')}` : 'Sin revisiones');
+  protected stars = (rank: unknown) => conditionStars(Number(rank));
+  protected starsLabel = (rank: unknown) => conditionStarsLabel(Number(rank));
   protected due = (g: GarmentSummary) => needsReview(g);
 
   private async load(): Promise<void> {

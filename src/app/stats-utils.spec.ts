@@ -49,7 +49,7 @@ describe('stats-utils', () => {
 
   it('por estado: de mejor a peor, con la nota de no utilizable', () => {
     const r = byCondition(applyFilter(data, emptyFilter()));
-    expect(r.map((b) => [b.label, b.count, b.note])).toEqual([['Bueno', 2, undefined], ['Malo', 1, 'no utilizable']]);
+    expect(r.map((b) => [b.label, b.count, b.note])).toEqual([['★★★★☆', 2, undefined], ['★☆☆☆☆', 1, 'no utilizable']]);
   });
 
   it('por año: rellena años intermedios con 0 y cuenta las sin fecha aparte', () => {

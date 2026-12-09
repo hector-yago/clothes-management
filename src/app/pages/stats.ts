@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, GarmentSummary, errorMessage } from '../api';
 import { BarList, Columns } from '../charts';
-import { REVIEW_MONTHS } from '../garment-utils';
+import { REVIEW_MONTHS, conditionStars } from '../garment-utils';
 import { Store } from '../store';
 import {
   StatsFilter, applyFilter, byColor, byCondition, byType, byYear, detailRows, emptyFilter, foldTail,
@@ -71,7 +71,7 @@ const SYSTEM_SHORT: Record<string, string> = { LETTER: 'Letras', NUMERIC_EU: 'Nu
       <label>Estado
           <select aria-label="Estado" [ngModel]="f().conditionId" (ngModelChange)="set('conditionId', $event)">
         <option [ngValue]="null">Estado: todos</option>
-        @for (c of store.lookups().conditions; track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
+        @for (c of store.lookups().conditions; track c.id) { <option [ngValue]="c.id">{{ stars(c['rank']) }}</option> }
       </select>
         </label>
       <label>Talla
@@ -183,6 +183,7 @@ export class StatsPage {
   protected readonly typeTop = computed(() => foldTail(this.types(), 12));
   protected readonly colors = computed(() => byColor(this.list()));
   protected readonly colorTop = computed(() => foldTail(this.colors(), 10));
+  protected stars = (rank: unknown) => conditionStars(Number(rank));
   protected readonly conditions = computed(() => byCondition(this.list()));
   protected readonly years = computed(() => byYear(this.list()));
   protected readonly detail = computed(() => detailRows(this.list()));

@@ -1,4 +1,4 @@
-import { addMonths, colorLabel, garmentTitle, needsReview, today } from './garment-utils';
+import { addMonths, colorLabel, garmentTitle, needsReview, today, conditionStars, conditionStarsLabel } from './garment-utils';
 
 describe('garment-utils', () => {
   it('addMonths ajusta fin de mes y cruza años', () => {
@@ -38,5 +38,12 @@ describe('garment-utils', () => {
     expect(garmentTitle({ typeName: 'Camiseta', subtypeName: null })).toBe('Camiseta');
     expect(colorLabel({ primaryColorName: 'Azul', secondaryColorName: 'Blanco' })).toBe('Azul / Blanco');
     expect(colorLabel({ primaryColorName: 'Azul', secondaryColorName: null })).toBe('Azul');
+  });
+
+  it('estado en estrellas: rango 1 = 5 estrellas, rango 5 = 1 estrella', () => {
+    expect(conditionStars(1)).toBe('★★★★★');
+    expect(conditionStars(3)).toBe('★★★☆☆');
+    expect(conditionStars(5)).toBe('★☆☆☆☆');
+    expect(conditionStarsLabel(1)).toBe('5 de 5 estrellas');
   });
 });

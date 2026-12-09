@@ -36,3 +36,14 @@ export function garmentTitle(g: Pick<GarmentSummary, 'typeName' | 'subtypeName'>
 export function colorLabel(g: Pick<GarmentSummary, 'primaryColorName' | 'secondaryColorName'>): string {
   return g.secondaryColorName ? `${g.primaryColorName} / ${g.secondaryColorName}` : g.primaryColorName;
 }
+
+/** Estados en escala de estrellas: rango 1 («Nuevo») = 5 ★ … rango 5 («Malo») = 1 ★. */
+export function conditionStars(rank: number): string {
+  const n = Math.min(5, Math.max(1, 6 - Math.round(rank)));
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+/** Texto para lectores de pantalla de `conditionStars`. */
+export function conditionStarsLabel(rank: number): string {
+  return `${Math.min(5, Math.max(1, 6 - Math.round(rank)))} de 5 estrellas`;
+}
