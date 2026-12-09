@@ -1,4 +1,6 @@
-# Modelo de datos (SQLite)
+# Modelo de datos
+
+Las tablas se guardan como arreglos de filas dentro de un único documento JSON versionado en IndexedDB (`src/app/data/doc.ts`); los nombres de tabla y columna (snake_case) son los de la antigua base SQLite y los del formato de exportación. Las relaciones y reglas siguen valiendo igual.
 
 ```mermaid
 erDiagram
@@ -33,9 +35,9 @@ erDiagram
 | `review` | id, garment_id, reviewed_on, condition_id, notes |
 | `target` | id, type_id, subtype_id?, desired_qty; único (type_id, subtype_id) |
 | `outfit`, `outfit_item` | conjuntos guardados |
-| `app_meta` | key, value (schema_version) |
+| `meta` (del documento) | claves sueltas: theme, lastBackupAt, lastExportAt… |
 
-Migraciones: `electron/migrations/NNN-nombre.sql` (001 esquema, 002 semilla); versión en `app_meta.schema_version`. Todo cambio de esquema es una migración nueva.
+Migraciones: `src/app/data/migrations.ts` (lista numerada; `Doc.version` = `DOC_VERSION`, hoy 2). Todo cambio de forma del documento es una migración nueva con fixture y test (`fixtures.ts`, `migrations.spec.ts`); nunca se baja el esquema y una copia de una versión más reciente se rechaza.
 
 Reglas de catálogos: nombre único; un valor en uso solo se desactiva (no se borra); no se cambia el sistema de tallas de un tipo o talla con prendas.
 
