@@ -2,11 +2,12 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Api, Category, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
+import { subtypeIcon, typeIcon } from '../type-icons';
 import { LIGHT_LABEL, haveTone, light, shoppingText, targetName, toBuy } from '../targets-utils';
 
 /** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
-export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
-export interface TargetGroup { typeId: number; category: Category; name: string; entries: TargetEntry[]; desired: number; have: number; leaf: boolean; }
+export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; icon: string; row: TargetRow | null; }
+export interface TargetGroup { typeId: number; category: Category; name: string; icon: string; entries: TargetEntry[]; desired: number; have: number; leaf: boolean; }
 
 /** Categorías de la pantalla: texto e icono, en el orden en que se muestran. */
 export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] = [
@@ -34,6 +35,7 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
     .line { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-top: 1px solid var(--border); }
     .line .name { flex: 1; }
     .line .sub { padding-left: 26px; }
+    .tico { display: inline-block; width: 1.6em; text-align: center; margin-right: 4px; }
     .leaf .line { border-top: 0; }
     .stepper { display: flex; align-items: center; gap: 6px; }
     .stepper button { width: 44px; height: 44px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; font-size: 20px; cursor: pointer; }
@@ -77,19 +79,19 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
         @if (g.leaf) {
           @let e = g.entries[0];
           <div class="line">
-            <span class="name"><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
+            <span class="name"><span class="tico" aria-hidden="true">{{ g.icon }}</span><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
             <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
           </div>
         } @else {
           <button class="head" type="button" [attr.aria-expanded]="isOpen(g.typeId)" (click)="toggle(g.typeId)">
             <span class="chev" aria-hidden="true">{{ isOpen(g.typeId) ? '▾' : '▸' }}</span>
-            <span class="name">{{ g.name }}</span>
+            <span class="name"><span class="tico" aria-hidden="true">{{ g.icon }}</span>{{ g.name }}</span>
             <span class="sum"><span [class]="tone(g.have, g.desired)">tengo <b>{{ g.have }}</b></span> · quiero {{ g.desired }}</span>
           </button>
           @if (isOpen(g.typeId)) {
             @for (e of g.entries; track e.key) {
               <div class="line">
-                <span class="name sub">{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
+                <span class="name sub"><span class="tico" aria-hidden="true">{{ e.icon }}</span>{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
                 <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
               </div>
             }
@@ -156,12 +158,12 @@ export class TargetsPage {
       const subs = subtypes.filter((s) => s['typeId'] === typeId && (s.active || find(typeId, s.id as number)));
       const name = String(t['name']);
       const entries: TargetEntry[] = subs.map((s) => ({
-        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: String(s['name']), row: find(typeId, s.id as number),
+        key: typeId + '-' + s.id, typeId, subtypeId: s.id as number, name: String(s['name']), icon: subtypeIcon(String(s['name']), name), row: find(typeId, s.id as number),
       }));
       const general = find(typeId, null);
-      if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, row: general });
+      if (!subs.length || general) entries.unshift({ key: typeId + '-', typeId, subtypeId: null, name: subs.length ? 'General (sin subtipo)' : name, icon: typeIcon(name), row: general });
       out.push({
-        typeId, name, category: (t['category'] as Category) ?? 'OTHER', entries, leaf: !subs.length,
+        typeId, name, icon: typeIcon(name), category: (t['category'] as Category) ?? 'OTHER', entries, leaf: !subs.length,
         desired: typeRows.reduce((n, r) => n + r.desiredQty, 0), have: typeRows.reduce((n, r) => n + r.have, 0),
       });
     }
