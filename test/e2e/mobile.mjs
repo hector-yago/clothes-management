@@ -37,7 +37,7 @@ for (const scheme of ['light', 'dark']) {
 
   await page.goto(URL_);
   await page.waitForSelector('nav a');
-  check(`[${scheme}] 5 pestañas inferiores`, (await page.locator('nav a').count()) === 5);
+  check(`[${scheme}] 4 pestañas inferiores`, (await page.locator('nav a').count()) === 4);
   check(`[${scheme}] tema aplicado`, (await page.locator('html').getAttribute('data-theme')) === scheme);
 
   // Alta de prenda táctil

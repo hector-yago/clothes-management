@@ -1,6 +1,6 @@
 # clothes-management
 
-- perfil: web-spa (PWA Angular, iPhone) · estándares: v0.2.0
+- perfil: web-spa (PWA Angular, iPhone) · estándares: v0.3.0
 
 - Gestión de ropa y calzado personal. Contexto **personal**. Pasa de escritorio Electron (v0.1) a PWA: `docs/adr/0002-armario-pasa-a-pwa.md`. Electron retirado del repo (T14); sigue en el historial de git.
 
