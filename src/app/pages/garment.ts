@@ -35,7 +35,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     .hint { font-size: 12px; color: var(--muted); }
   `,
   template: `
-    <p><a class="back" routerLink="/armario">← Volver al armario</a></p>
+    <p><a class="back" routerLink="/armario" [queryParams]="backParams()">← Volver al armario</a></p>
     <h2>
       {{ detail() ? title() : 'Nueva prenda' }}
       @if (discarded()) { <span class="tag">De baja</span> }
@@ -177,6 +177,8 @@ export class GarmentPage {
 
   /** Id de la ruta `/armario/:id`; ausente en `/armario/nueva`. */
   readonly id = input<string | undefined>();
+  /** Tipo con el que se abre el alta («?tipo=3»), para que la prenda nueva ya lo traiga elegido. */
+  readonly tipo = input<string | undefined>();
 
   protected model: GarmentInput = emptyModel();
   protected review: ReviewInput = { reviewedOn: today(), conditionId: null, notes: null };
@@ -190,10 +192,23 @@ export class GarmentPage {
   protected readonly discarded = computed(() => this.detail()?.status === 'DISCARDED');
   protected readonly title = computed(() => (this.detail() ? garmentTitle(this.detail()!) : ''));
 
+  /** Vuelve al nivel del armario donde está el tipo de la prenda. */
+  protected backParams = () => {
+    const t = this.store.lookups().types.find((x) => x.id === this.model.typeId);
+    return t ? { cat: (t['category'] as string) ?? 'OTHER', tipo: t.id } : {};
+  };
+
   constructor() {
     effect(() => {
       const raw = this.id();
-      if (raw === undefined) return;
+      if (raw === undefined) {
+        const t = Number(this.tipo());
+        if (this.model.id === null && this.model.typeId === null && Number.isInteger(t) && this.store.lookups().types.some((x) => x.id === t && x.active)) {
+          this.model.typeId = t;
+          this.onTypeChange();
+        }
+        return;
+      }
       void this.load(Number(raw), true);
     });
   }

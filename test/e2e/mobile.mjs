@@ -41,6 +41,8 @@ for (const scheme of ['light', 'dark']) {
   check(`[${scheme}] tema aplicado`, (await page.locator('html').getAttribute('data-theme')) === scheme);
 
   // Alta de prenda táctil
+  await page.locator('a.cat').first().tap();
+  await page.locator('a.cat').first().tap();
   await page.locator('a.fab').tap();
   await page.waitForSelector('label.f select');
   const pick = async (label) => {
@@ -53,6 +55,7 @@ for (const scheme of ['light', 'dark']) {
   await page.getByRole('button', { name: 'Guardar' }).tap();
   await page.waitForSelector('.banner:has-text("Prenda creada")');
   check(`[${scheme}] alta de prenda`, true);
+  const backHref = await page.locator('a.back').getAttribute('href');
 
   // Baja y reactivación
   await page.getByRole('button', { name: /Dar de baja/ }).tap();
@@ -77,6 +80,7 @@ for (const scheme of ['light', 'dark']) {
 
   // Controles táctiles ≥ 44 px (botones y enlaces visibles de la barra y la pantalla actual)
   await page.locator('nav a', { hasText: 'Armario' }).tap();
+  await page.evaluate((h) => { location.hash = h.replace(/^.*#/, ''); }, backHref);
   await page.waitForSelector('a.card');
   await page.waitForTimeout(300);
   const small = await page.evaluate(() =>
