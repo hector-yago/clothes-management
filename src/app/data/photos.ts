@@ -1,3 +1,5 @@
+import { pickFile } from './files';
+
 /** Fotos en el navegador: validación, reducción a 1600 px respetando EXIF y miniatura. */
 export const MAX_BYTES = 25 * 1024 * 1024;
 export const MAX_SIDE = 1600;
@@ -77,17 +79,8 @@ export async function processPhoto(file: Blob, decode: (f: Blob) => Promise<Deco
   }
 }
 
-/** Abre el selector del sistema (cámara o fototeca en iPhone). Devuelve null si se cancela. */
-export function pickImageFile(): Promise<File | null> {
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/jpeg,image/png';
-    input.addEventListener('change', () => resolve(input.files?.[0] ?? null), { once: true });
-    input.addEventListener('cancel', () => resolve(null), { once: true });
-    input.click();
-  });
-}
+/** Selector de fotos (cámara o fototeca en iPhone). Devuelve null si se cancela. */
+export const pickImageFile = (): Promise<File | null> => pickFile('image/jpeg,image/png');
 
 export const newPhotoName = (): string => crypto.randomUUID() + '.jpg';
 export const thumbName = (file: string): string => file.replace(/\.[a-z]+$/, '-t.jpg');

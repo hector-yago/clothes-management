@@ -10,6 +10,7 @@
     "build": "ng build --base-href ./",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
+    "export:pwa": "node electron/export-cli.js",
     "test:data": "node --test \"test/*.test.js\"",
     "test:all": "npm run test:data && npm run test:electron && npm test",
     "electron": "electron .",

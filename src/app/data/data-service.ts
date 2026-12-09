@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import type {
-  About, Bridge, StorageStatus, CatalogKey, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, GarmentSummary, ReviewInput, Settings,
+  About, BackupPreview, BackupResult, Bridge, RestoreResult, StorageStatus, CatalogKey, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, GarmentSummary, ReviewInput, Settings,
   TargetInput, TargetRow,
 } from '../api';
 import { APP_VERSION } from '../version';
@@ -10,15 +10,16 @@ import * as targets from './targets';
 import { Doc, cloneDoc, newDoc } from './doc';
 import { migrateDoc } from './migrations';
 import { PHOTO_FILE } from './garments';
-import { Decoded, ProcessedPhoto, newPhotoName, pickImageFile, processPhoto, thumbName } from './photos';
-import { DocStorage, IdbStorage } from './storage';
+import { Decoded, ProcessedPhoto, newPhotoName, pickImageFile, processPhoto, thumbName, validatePhoto } from './photos';
+import { ParsedBackup, StoredNamedPhoto, buildBackup, parseBackup } from './backup';
+import { MAX_ZIP_BYTES } from './zip';
+import { safeFileName, shoppingCsv, toCsv, validateTable } from './csv';
+import { Delivery, deliverFile, pickFile } from './files';
+import { DocStorage, IdbStorage, StoredPhoto } from './storage';
 
 const THEMES = ['light', 'dark', 'system'];
 const KEEP_BACKUPS = 7;
 const NEAR_LIMIT = 0.8;
-const todo = (): never => {
-  throw new Error('Todavía no disponible en la versión móvil');
-};
 
 /**
  * Sustituye al puente de Electron: mismas firmas que `Bridge`, datos en un documento JSON guardado en
@@ -37,6 +38,10 @@ export class DataService implements Bridge {
   private readonly urls = new Map<string, string>();
   private picker: () => Promise<Blob | null> = pickImageFile;
   private decoder: ((f: Blob) => Promise<Decoded>) | undefined;
+  private filePicker: (accept: string) => Promise<File | null> = pickFile;
+  private deliver: (f: File, title: string) => Promise<Delivery | null> = deliverFile;
+  /** Copia elegida y validada, pendiente de confirmar la restauración. */
+  private chosen: ParsedBackup | null = null;
 
   /** Solo para pruebas: cambia el almacén y descarta lo cargado. */
   useStorage(storage: DocStorage): void {
@@ -46,8 +51,13 @@ export class DataService implements Bridge {
   }
 
   /** Solo para pruebas: sustituye el selector de ficheros y el decodificador de imágenes. */
-  useBrowser(o: { pick?: () => Promise<Blob | null>; decode?: (f: Blob) => Promise<Decoded> }): void {
+  useBrowser(o: {
+    pick?: () => Promise<Blob | null>; decode?: (f: Blob) => Promise<Decoded>;
+    pickFile?: (accept: string) => Promise<File | null>; deliver?: (f: File, title: string) => Promise<Delivery | null>;
+  }): void {
     if (o.pick) this.picker = o.pick;
+    if (o.pickFile) this.filePicker = o.pickFile;
+    if (o.deliver) this.deliver = o.deliver;
     this.decoder = o.decode;
   }
 
@@ -107,6 +117,7 @@ export class DataService implements Bridge {
       schemaVersion: d.version,
       dataPath: 'Este dispositivo',
       lastBackupAt: d.meta['lastBackupAt'] ?? null,
+      garments: d.tables.garment.length,
     }));
   }
 
@@ -248,12 +259,129 @@ export class DataService implements Bridge {
     await this.storage.deletePhoto(file);
   }
 
-  // Se implementan en las tareas siguientes (T7 copias y CSV).
-  exportShoppingCsv = todo as Bridge['exportShoppingCsv'];
-  createBackup = todo as Bridge['createBackup'];
-  restoreBackup = todo as Bridge['restoreBackup'];
-  exportForPwa = todo as Bridge['exportForPwa'];
-  saveCsv = todo as Bridge['saveCsv'];
+  async createBackup(): Promise<BackupResult | null> {
+    const doc = await this.load();
+    const photos: StoredNamedPhoto[] = [];
+    for (const g of doc.tables.garment) {
+      const name = g['photo_path'];
+      if (typeof name !== 'string') continue;
+      const stored = await this.storage.getPhoto(name);
+      if (stored) photos.push({ name, ...stored });
+    }
+    const { bytes, info } = await buildBackup(doc, photos, APP_VERSION);
+    const fileName = `armario-${info.exportedAt.slice(0, 10)}.zip`;
+    const how = await this.deliver(new File([bytes as BlobPart], fileName, { type: 'application/zip' }), 'Copia de Armario');
+    if (!how) return null;
+    await this.write((d) => {
+      d.meta['lastBackupAt'] = info.exportedAt;
+    });
+    return { path: fileName, photos: info.photos, bytes: bytes.byteLength, createdAt: info.exportedAt, delivery: how };
+  }
+
+  async chooseBackup(): Promise<BackupPreview | null> {
+    const file = await this.filePicker('.zip,application/zip');
+    if (!file) return null;
+    if (file.size > MAX_ZIP_BYTES) throw new Error('El fichero es demasiado grande para ser una copia de Armario');
+    this.chosen = null;
+    const parsed = await parseBackup(new Uint8Array(await file.arrayBuffer()));
+    this.chosen = parsed;
+    const i = parsed.info;
+    return { source: i.source, createdAt: i.exportedAt, garments: i.garments, photos: i.photos, appVersion: i.appVersion };
+  }
+
+  cancelBackup(): void {
+    this.chosen = null;
+  }
+
+  restoreBackup(): Promise<RestoreResult> {
+    const run = async (): Promise<RestoreResult> => {
+      const chosen = this.chosen;
+      if (!chosen) throw new Error('Elige primero un fichero de copia');
+      const current = await this.load();
+      const safetyCopy = await this.autoBackup('antes-de-restaurar', current);
+      const before = new Set(await this.storage.photoNames());
+      const added: string[] = [];
+      try {
+        const { doc, photos, skipped } = await this.prepareRestore(chosen, current);
+        for (const [name, p] of photos) {
+          await this.storage.putPhoto(name, p);
+          if (!before.has(name)) added.push(name);
+        }
+        await this.storage.save(doc);
+        this.doc = doc;
+        const keep = new Set(photos.keys());
+        for (const old of before) if (!keep.has(old)) await this.dropPhoto(old);
+        for (const key of [...this.urls.keys()]) {
+          URL.revokeObjectURL(this.urls.get(key)!);
+          this.urls.delete(key);
+        }
+        this.chosen = null;
+        return { photos: photos.size, createdAt: chosen.info.exportedAt, safetyCopy, skippedPhotos: skipped };
+      } catch (e) {
+        // Vuelta atrás: se quitan las fotos nuevas y se deja el documento anterior.
+        for (const name of added) await this.storage.deletePhoto(name).catch(() => undefined);
+        await this.storage.save(current).catch(() => undefined);
+        this.doc = current;
+        throw e;
+      }
+    };
+    const p = this.queue.then(run, run);
+    this.queue = p.catch(() => undefined);
+    return p;
+  }
+
+  /** Convierte la copia en documento + fotos listas para guardar. Las de PC se reducen igual que las nuevas. */
+  private async prepareRestore(c: ParsedBackup, current: Doc): Promise<{ doc: Doc; photos: Map<string, StoredPhoto>; skipped: number }> {
+    const doc = cloneDoc(c.doc);
+    const keepMeta = current.meta['lastBackupAt'];
+    if (keepMeta) doc.meta['lastBackupAt'] = keepMeta;
+    const photos = new Map<string, StoredPhoto>();
+    let skipped = 0;
+    for (const g of doc.tables.garment) {
+      const file = g['photo_path'];
+      if (typeof file !== 'string') continue;
+      const id = file.replace(/\.[a-z]+$/, '');
+      const bytes = c.photos.get(id);
+      try {
+        if (!bytes?.full) throw new Error('foto ausente');
+        const type = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
+        const full = new Blob([bytes.full as BlobPart], { type });
+        if (c.info.source === 'pwa' && bytes.thumb && file.endsWith('.jpg')) {
+          await validatePhoto(full);
+          const thumb = new Blob([bytes.thumb as BlobPart], { type: 'image/jpeg' });
+          await validatePhoto(thumb);
+          photos.set(file, { full, thumb });
+        } else {
+          const done = await processPhoto(full, this.decoder);
+          const name = id + '.jpg';
+          photos.set(name, { full: done.full, thumb: done.thumb });
+          g['photo_path'] = name;
+        }
+      } catch {
+        g['photo_path'] = null;
+        skipped++;
+      }
+    }
+    return { doc, photos, skipped };
+  }
+
+  private async deliverCsv(name: string, text: string, title: string): Promise<{ path: string; delivery: Delivery } | null> {
+    const how = await this.deliver(new File([text], name, { type: 'text/csv' }), title);
+    return how ? { path: name, delivery: how } : null;
+  }
+
+  async exportShoppingCsv(): Promise<{ path: string; count: number } | null> {
+    const rows = await this.read((d) => targets.listTargets(d));
+    const count = rows.filter((r) => r.missing > 0).length;
+    const r = await this.deliverCsv('lista-de-compra.csv', shoppingCsv(rows), 'Lista de compra');
+    return r ? { path: r.path, count } : null;
+  }
+
+  async saveCsv(defaultName: string, header: string[], rows: (string | number)[][]): Promise<{ path: string; count: number } | null> {
+    validateTable(header, rows);
+    const r = await this.deliverCsv(safeFileName(defaultName), toCsv(header, rows), 'Tabla de Armario');
+    return r ? { path: r.path, count: rows.length } : null;
+  }
 }
 
 function blobToDataUrl(blob: Blob): Promise<string> {

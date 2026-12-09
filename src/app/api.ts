@@ -15,9 +15,11 @@ export type CatalogValue = string | number | boolean | null;
 /** Fila de un catálogo: campos comunes + los propios de cada catálogo (ver electron/db.js). */
 export type CatalogRow = { id: number | null; active: boolean; inUse: number } & Record<string, CatalogValue>;
 
-export interface About { appVersion: string; schemaVersion: number; dataPath: string; lastBackupAt: string | null; }
-export interface BackupResult { path: string; photos: number; bytes: number; createdAt: string; }
-export interface RestoreResult { photos: number; createdAt: string; safetyCopy: string; }
+export interface About { appVersion: string; schemaVersion: number; dataPath: string; lastBackupAt: string | null; garments: number; }
+export interface BackupResult { path: string; photos: number; bytes: number; createdAt: string; delivery: 'shared' | 'downloaded'; }
+export interface RestoreResult { photos: number; createdAt: string; safetyCopy: string; skippedPhotos: number; }
+/** Resumen de una copia elegida, antes de confirmar la restauración. */
+export interface BackupPreview { source: 'pwa' | 'desktop'; createdAt: string; garments: number; photos: number; appVersion: string; }
 export interface StorageStatus {
   /** `true` si el navegador garantiza que no purgará los datos; `null` si no se puede saber. */
   persisted: boolean | null;
@@ -80,8 +82,11 @@ export interface Bridge {
   removeTarget(id: number): Promise<void>;
   exportShoppingCsv(): Promise<{ path: string; count: number } | null>;
   createBackup(): Promise<BackupResult | null>;
-  restoreBackup(): Promise<RestoreResult | null>;
-  exportForPwa(): Promise<BackupResult | null>;
+  /** Elige un fichero de copia (o la exportación del PC), lo valida y devuelve su resumen; no cambia nada. */
+  chooseBackup(): Promise<BackupPreview | null>;
+  /** Aplica la copia elegida con `chooseBackup` tras guardar una copia automática; vuelve atrás si falla. */
+  restoreBackup(): Promise<RestoreResult>;
+  cancelBackup(): void;
   saveCsv(defaultName: string, header: string[], rows: (string | number)[][]): Promise<{ path: string; count: number } | null>;
   /** Abre la cámara/fototeca, valida y reduce la foto; devuelve un identificador de foto pendiente (no una ruta). */
   pickPhoto(): Promise<string | null>;

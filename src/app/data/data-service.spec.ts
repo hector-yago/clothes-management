@@ -59,10 +59,6 @@ describe('DataService', () => {
     expect(seasons).toEqual(expect.arrayContaining(['A', 'B']));
   });
 
-  it('lo que aún no está portado avisa con un error claro', () => {
-    const { s } = service();
-    expect(() => s.createBackup()).toThrow('Todavía no disponible');
-  });
 });
 
 describe('IdbStorage', () => {
