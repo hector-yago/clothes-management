@@ -45,11 +45,6 @@ const SYSTEM_SHORT: Record<string, string> = { LETTER: 'Letras', NUMERIC_EU: 'Nu
     @if (sheet()) {
       <div class="sheet-scrim" (click)="sheet.set(false)"></div>
       <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Filtros">
-        <label>Situación
-          <select aria-label="Situación" [ngModel]="f().status" (ngModelChange)="set('status', $event)">
-        <option value="ACTIVE">Activas</option><option value="DISCARDED">De baja</option><option value="ALL">Todas</option>
-      </select>
-        </label>
       <label>Tipo
           <select aria-label="Tipo" [ngModel]="f().typeId" (ngModelChange)="setType($event)">
         <option [ngValue]="null">Tipo: todos</option>
@@ -186,7 +181,7 @@ export class StatsPage {
   protected readonly conditions = computed(() => byCondition(this.list()));
   protected readonly years = computed(() => byYear(this.list()));
   protected readonly detail = computed(() => detailRows(this.list()));
-  protected readonly scope = computed(() => ({ ACTIVE: 'activas', DISCARDED: 'de baja', ALL: 'activas y de baja' })[this.f().status]);
+  protected readonly scope = computed(() => 'activas');
 
   /** Años presentes en todas las prendas, del más reciente al más antiguo. */
   protected readonly yearOptions = computed(() => {

@@ -1,6 +1,6 @@
 import { saveCatalogItem, listCatalog, removeCatalogItem } from './catalogs';
 import { Doc } from './doc';
-import { addReview, discardGarment, saveGarment } from './garments';
+import { addReview, deleteGarment, saveGarment } from './garments';
 import { addTarget, listTargets, removeTarget, setTargetQty } from './targets';
 import { base, fresh, id } from './test-helpers';
 
@@ -20,12 +20,12 @@ const target = (d: Doc, type: string, qty: number, subtype: string | null = null
 const row = (d: Doc, type: string, subtype: string | null = null) => listTargets(d).find((r) => r.typeName === type && r.subtypeName === subtype)!;
 
 describe('objetivos', () => {
-  it('«tengo» cuenta solo activas y utilizables; las de mal estado se informan aparte', () => {
+  it('«tengo» cuenta solo prendas utilizables; las de mal estado se informan aparte', () => {
     const d = fresh();
     target(d, 'Camiseta', 5);
     garment(d); garment(d); garment(d, { cond: 'Usado' }); garment(d, { cond: 'Malo' });
-    const baja = garment(d);
-    discardGarment(d, baja, { discardedOn: '2026-01-01', reasonId: id(d, 'disposal_reason', 'Desgaste') });
+    const eliminada = garment(d);
+    deleteGarment(d, eliminada);
     garment(d, { type: 'Zapatos' });
     const r = row(d, 'Camiseta');
     expect([r.desiredQty, r.have, r.unusable, r.missing]).toEqual([5, 3, 1, 2]);

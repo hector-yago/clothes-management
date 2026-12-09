@@ -7,7 +7,6 @@ import { GarmentPage } from './garment';
 
 type Internals = {
   model: Record<string, unknown>;
-  discard: { discardedOn: string; reasonId: number | null };
   review: { reviewedOn: string; conditionId: number | null; notes: string | null };
   onTypeChange(): void;
   subtypes(): { id: number }[];
@@ -15,7 +14,7 @@ type Internals = {
   toggleSeason(id: number, on: boolean): void;
   save(): Promise<void>;
   addReview(): Promise<void>;
-  confirmDiscard(): Promise<void>;
+  confirmDelete(): Promise<void>;
   pickPhoto(): Promise<void>;
 };
 
@@ -34,8 +33,7 @@ describe('GarmentPage', () => {
       saveGarment: vi.fn(async () => 7),
       addReview: vi.fn(async () => undefined),
       removeReview: vi.fn(async () => undefined),
-      discardGarment: vi.fn(async () => undefined),
-      reactivateGarment: vi.fn(async () => undefined),
+      deleteGarment: vi.fn(async () => undefined),
       pickPhoto: vi.fn(async () => 'foto-pendiente-1'),
       previewPhoto: vi.fn(async () => 'data:image/jpeg;base64,AAAA'),
       setPhoto: vi.fn(async () => 'x.jpg'),
@@ -118,18 +116,16 @@ describe('GarmentPage', () => {
     expect(cmp.model['notes']).toBe('cambio sin guardar');
   });
 
-  it('reactivar, borrar revisión y quitar foto llaman a la API y recargan', async () => {
+  it('borrar revisión y quitar foto llaman a la API y recargan', async () => {
     const d = detail({ id: 5, photoPath: 'f.jpg', reviews: [{ id: 9, reviewedOn: '2026-09-01', conditionId: 40, conditionName: 'Bueno', notes: null }] });
     const { cmp } = await render(d);
     vi.spyOn(window, 'confirm').mockReturnValue(true);
-    const c = cmp as unknown as { removeReview(id: number): Promise<void>; removePhoto(): Promise<void>; reactivate(): Promise<void> };
+    const c = cmp as unknown as { removeReview(id: number): Promise<void>; removePhoto(): Promise<void> };
     await c.removeReview(9);
     expect(bridge['removeReview']).toHaveBeenCalledWith(9);
     await c.removePhoto();
     expect(bridge['removePhoto']).toHaveBeenCalledWith(5);
-    await c.reactivate();
-    expect(bridge['reactivateGarment']).toHaveBeenCalledWith(5);
-    expect(bridge['getGarment']).toHaveBeenCalledTimes(4);
+    expect(bridge['getGarment']).toHaveBeenCalledTimes(3);
   });
 
   it('quitar la foto pendiente de una prenda nueva no llama a la API', async () => {
@@ -158,10 +154,10 @@ describe('GarmentPage', () => {
     expect(ids()).toEqual([]);
   });
 
-  it('«Dar de baja…» abre un modal y Cancelar lo cierra', async () => {
+  it('«Eliminar definitivamente…» abre un modal y Cancelar lo cierra', async () => {
     const { fixture, el } = await render(detail({ id: 5 }));
     expect(el.querySelector('[role="dialog"]')).toBeNull();
-    const open = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Dar de baja')) as HTMLButtonElement;
+    const open = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Eliminar definitivamente')) as HTMLButtonElement;
     open.click();
     fixture.detectChanges();
     expect(el.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull();
@@ -170,18 +166,11 @@ describe('GarmentPage', () => {
     fixture.detectChanges();
     expect(el.querySelector('[role="dialog"]')).toBeNull();
   });
-
-  it('baja: pide motivo y recarga como prenda de baja', async () => {
-    const d = detail({ id: 5 });
-    const { fixture, el, cmp } = await render(d);
-    cmp.discard.reasonId = 50;
-    bridge['getGarment'].mockResolvedValueOnce({ ...d, status: 'DISCARDED', discardedOn: '2026-11-10', disposalReasonName: 'Desgaste' });
-    await cmp.confirmDiscard();
-    fixture.detectChanges();
-    expect(bridge['discardGarment']).toHaveBeenCalledWith(5, expect.objectContaining({ reasonId: 50 }));
-    expect(el.querySelector('.tag')?.textContent).toContain('De baja');
-    expect(el.textContent).toContain('Reactivar');
-    expect(el.textContent).not.toContain('+ Revisión');
-    expect((el.querySelector('fieldset') as HTMLFieldSetElement).disabled).toBe(true);
+  it('eliminar definitivamente llama a la API y vuelve al armario', async () => {
+    const { cmp } = await render(detail({ id: 5 }));
+    await cmp.confirmDelete();
+    expect(bridge['deleteGarment']).toHaveBeenCalledWith(5);
   });
+
+
 });

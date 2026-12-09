@@ -236,3 +236,17 @@ describe('migración 5: subtipos con nombre propio', () => {
     expect(doc.tables.garment_subtype.some((s) => ['Chino', 'Americana / blazer'].includes(String(s['name'])))).toBe(false);
   });
 });
+
+describe('migración 6: bajas eliminadas', () => {
+  it('borra las prendas de baja con sus revisiones y temporadas y deja las activas', () => {
+    const d = newDoc();
+    d.version = 5;
+    d.tables.garment = [{ id: 1, status: 'ACTIVE' }, { id: 2, status: 'DISCARDED', discarded_on: '2026-01-01' }];
+    d.tables.review = [{ id: 1, garment_id: 1 }, { id: 2, garment_id: 2 }];
+    d.tables.garment_season = [{ garment_id: 1, season_id: 1 }, { garment_id: 2, season_id: 1 }];
+    const { doc } = migrateDoc(d);
+    expect(doc.tables.garment.map((g) => g['id'])).toEqual([1]);
+    expect(doc.tables.review.map((r) => r['id'])).toEqual([1]);
+    expect(doc.tables.garment_season).toHaveLength(1);
+  });
+});

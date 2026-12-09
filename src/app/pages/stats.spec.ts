@@ -61,11 +61,10 @@ describe('StatsPage', () => {
     expect(tiles()[0]).toBe('Prendas=1');
     cmp.setType(2);
     expect(cmp.f().subtypeId).toBeNull();
-    cmp.set('status', 'ALL');
     cmp.setType(null);
     fixture.detectChanges();
-    expect(tiles()[0]).toBe('Prendas=4');
-    expect(el.textContent).toContain('activas y de baja');
+    expect(tiles()[0]).toBe('Prendas=3');
+    expect(el.textContent).not.toContain('de baja');
     cmp.set('year', 'none');
     fixture.detectChanges();
     expect(tiles()[0]).toBe('Prendas=1'); // solo los zapatos no tienen fecha
@@ -123,6 +122,6 @@ describe('StatsPage', () => {
     expect(el.querySelector('.sheet-panel')).toBeNull();
     (el.querySelector('.filters button') as HTMLButtonElement).click();
     fixture.detectChanges();
-    expect(el.querySelectorAll('.sheet-panel select').length).toBe(8);
+    expect(el.querySelectorAll('.sheet-panel select').length).toBe(7);
   });
 });

@@ -9,7 +9,6 @@ import { Store } from '../store';
 import { typeIcon } from '../type-icons';
 import { CATEGORY_TILES } from './targets';
 
-type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
 
 @Component({
   selector: 'app-wardrobe',
@@ -94,13 +93,6 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
               @for (c of store.lookups().conditions; track c.id) { <option [ngValue]="c.id">{{ stars(c['rank']) }}</option> }
             </select>
           </label>
-          <label>Situación
-            <select [ngModel]="status()" (ngModelChange)="status.set($event)">
-              <option value="ACTIVE">Activas</option>
-              <option value="DISCARDED">De baja</option>
-              <option value="ALL">Todas</option>
-            </select>
-          </label>
           <div class="row" style="margin: 0">
             <button class="btn" (click)="clear()">Quitar filtros</button>
             <button class="btn pri" (click)="sheet.set(false)">Ver {{ shown().length }} prendas</button>
@@ -113,7 +105,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
       </div>
       <div class="grid">
         @for (g of shown(); track g.id) {
-          <a class="card" [class.off]="g.status === 'DISCARDED'" [routerLink]="['/armario', g.id]">
+          <a class="card" [routerLink]="['/armario', g.id]">
             <app-photo [file]="g.photoPath" [alt]="title(g)" />
             <div class="info">
             <b>{{ title(g) }}</b>
@@ -123,8 +115,7 @@ type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
             </div>
             <div class="meta">
               <span [class.bad]="!g.conditionUsable" [attr.aria-label]="starsLabel(g.conditionRank)">{{ stars(g.conditionRank) }}</span>
-              @if (g.status === 'DISCARDED') { · De baja }
-              @else if (due(g)) { · <span class="warn">Revisar</span> }
+              @if (due(g)) { · <span class="warn">Revisar</span> }
               · {{ reviewed(g) }}
             </div>
             </div>
@@ -150,12 +141,11 @@ export class WardrobePage {
   protected readonly q = signal('');
   protected readonly colorId = signal<number | null>(null);
   protected readonly conditionId = signal<number | null>(null);
-  protected readonly status = signal<StatusFilter>('ACTIVE');
   protected readonly onlyBad = signal(false);
   protected readonly onlyDue = signal(false);
   protected readonly sheet = signal(false);
   protected readonly activeFilters = computed(
-    () => [this.colorId(), this.conditionId()].filter((v) => v !== null).length + (this.status() !== 'ACTIVE' ? 1 : 0),
+    () => [this.colorId(), this.conditionId()].filter((v) => v !== null).length,
   );
 
   protected readonly category = computed(() => CATEGORY_TILES.find((c) => c.value === this.cat())?.value ?? null);
@@ -196,7 +186,6 @@ export class WardrobePage {
   protected clear(): void {
     this.colorId.set(null);
     this.conditionId.set(null);
-    this.status.set('ACTIVE');
   }
 
   protected readonly ofType = computed(() => this.all().filter((g) => g.typeId === this.type()));
@@ -206,10 +195,10 @@ export class WardrobePage {
 
   protected readonly shown = computed(() => {
     const q = this.q().trim().toLowerCase();
-    const [c, s, st] = [this.colorId(), this.conditionId(), this.status()];
+    const [c, s] = [this.colorId(), this.conditionId()];
     return this.ofType().filter(
       (g) =>
-        (st === 'ALL' || g.status === st) &&
+        g.status === 'ACTIVE' &&
         (c === null || g.primaryColorId === c || g.secondaryColorId === c) &&
         (s === null || g.conditionId === s) &&
         (!this.onlyBad() || this.isBad(g)) &&

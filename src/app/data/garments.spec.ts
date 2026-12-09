@@ -1,7 +1,7 @@
 import { GarmentInput } from '../api';
 import { saveCatalogItem, removeCatalogItem, listCatalog } from './catalogs';
 import { today } from './doc';
-import { addReview, discardGarment, getGarment, listGarments, reactivateGarment, removeReview, saveGarment, setGarmentPhoto } from './garments';
+import { addReview, deleteGarment, getGarment, listGarments, removeReview, saveGarment, setGarmentPhoto } from './garments';
 import { base, fresh, id } from './test-helpers';
 
 describe('prendas', () => {
@@ -123,24 +123,17 @@ describe('prendas', () => {
     expect(() => addReview(d, 9999, ok)).toThrow('ya no existe');
   });
 
-  it('baja y reactivación: exige fecha y motivo, bloquea cambios y es reversible', () => {
+  it('eliminar borra la prenda con sus revisiones y temporadas y devuelve la foto', () => {
     const d = fresh();
-    const gid = saveGarment(d, base(d));
-    const reasonId = id(d, 'disposal_reason', 'Desgaste');
-    expect(() => discardGarment(d, gid, { discardedOn: '', reasonId })).toThrow('Falta «Fecha de baja»');
-    expect(() => discardGarment(d, gid, { discardedOn: '2026-05-01', reasonId: null })).toThrow('Falta «Motivo»');
-    discardGarment(d, gid, { discardedOn: '2026-05-01', reasonId });
-    const g = getGarment(d, gid);
-    expect([g.status, g.discardedOn, g.disposalReasonName]).toEqual(['DISCARDED', '2026-05-01', 'Desgaste']);
-    expect(() => discardGarment(d, gid, { discardedOn: '2026-05-02', reasonId })).toThrow('ya está de baja');
-    expect(() => saveGarment(d, base(d, { id: gid }))).toThrow('de baja');
-    expect(() => addReview(d, gid, { reviewedOn: '2026-05-02', conditionId: id(d, 'condition', 'Malo'), notes: null })).toThrow('de baja');
-    const rid = (() => { reactivateGarment(d, gid); addReview(d, gid, { reviewedOn: '2026-05-03', conditionId: id(d, 'condition', 'Usado'), notes: null }); const r = getGarment(d, gid).reviews[0].id; discardGarment(d, gid, { discardedOn: '2026-05-04', reasonId }); return r; })();
-    expect(() => removeReview(d, rid)).toThrow('de baja');
-    reactivateGarment(d, gid);
-    const back = getGarment(d, gid);
-    expect([back.status, back.discardedOn, back.disposalReasonId]).toEqual(['ACTIVE', null, null]);
-    expect(() => reactivateGarment(d, gid)).toThrow('no está de baja');
+    const gid = saveGarment(d, base(d, { seasonIds: [id(d, 'season', 'Verano')] }));
+    const other = saveGarment(d, base(d));
+    addReview(d, gid, { reviewedOn: '2026-05-03', conditionId: id(d, 'condition', 'Usado'), notes: null });
+    setGarmentPhoto(d, gid, 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg');
+    expect(deleteGarment(d, gid)).toBe('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg');
+    expect(() => getGarment(d, gid)).toThrow('ya no existe');
+    expect([d.tables.review.length, d.tables.garment_season.length]).toEqual([0, 0]);
+    expect(listGarments(d).map((g) => g.id)).toEqual([other]);
+    expect(() => deleteGarment(d, gid)).toThrow('ya no existe');
   });
 
   it('un valor de catálogo usado por una prenda no se puede borrar', () => {

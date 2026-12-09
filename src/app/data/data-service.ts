@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import type {
-  About, BackupPreview, BackupResult, Bridge, RestoreResult, StorageStatus, CatalogKey, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, GarmentSummary, ReviewInput, Settings,
+  About, BackupPreview, BackupResult, Bridge, RestoreResult, StorageStatus, CatalogKey, CatalogRow, GarmentDetail, GarmentInput, GarmentSummary, ReviewInput, Settings,
   TargetInput, TargetRow,
 } from '../api';
 import { APP_VERSION } from '../version';
@@ -174,11 +174,8 @@ export class DataService implements Bridge {
   saveGarment(item: GarmentInput): Promise<number> {
     return this.write((d) => garments.saveGarment(d, item));
   }
-  discardGarment(id: number, input: DiscardInput): Promise<void> {
-    return this.write((d) => garments.discardGarment(d, id, input));
-  }
-  reactivateGarment(id: number): Promise<void> {
-    return this.write((d) => garments.reactivateGarment(d, id));
+  async deleteGarment(id: number): Promise<void> {
+    await this.dropPhoto(await this.write((d) => garments.deleteGarment(d, id)));
   }
   addReview(garmentId: number, input: ReviewInput): Promise<void> {
     return this.write((d) => garments.addReview(d, garmentId, input));

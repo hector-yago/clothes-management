@@ -52,7 +52,6 @@ export interface GarmentInput {
   acquiredOn: string | null; notes: string | null; seasonIds: number[];
 }
 export interface ReviewInput { reviewedOn: string; conditionId: number | null; notes: string | null; }
-export interface DiscardInput { discardedOn: string; reasonId: number | null; }
 
 export interface TargetRow {
   id: number; typeId: number; typeName: string; subtypeId: number | null; subtypeName: string | null;
@@ -72,8 +71,7 @@ export interface Bridge {
   listGarments(): Promise<GarmentSummary[]>;
   getGarment(id: number): Promise<GarmentDetail>;
   saveGarment(item: GarmentInput): Promise<number>;
-  discardGarment(id: number, input: DiscardInput): Promise<void>;
-  reactivateGarment(id: number): Promise<void>;
+  deleteGarment(id: number): Promise<void>;
   addReview(garmentId: number, input: ReviewInput): Promise<void>;
   removeReview(id: number): Promise<void>;
   listTargets(): Promise<TargetRow[]>;

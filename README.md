@@ -3,7 +3,7 @@
 Gestión de ropa y calzado personal. PWA Angular para iPhone (IndexedDB, sin nube ni servidor). Versión actual: ver `package.json` / `CHANGELOG.md`.
 
 ## Qué hace
-Inventario de prendas con foto, revisiones y baja; objetivos de cantidad y lista de compra; estadísticas filtrables; copia de seguridad ZIP y CSV; tema claro/oscuro; funciona sin conexión.
+Inventario de prendas con foto, revisiones y eliminación definitiva; objetivos de cantidad y lista de compra; estadísticas filtrables; copia de seguridad ZIP y CSV; tema claro/oscuro; funciona sin conexión.
 
 ## Comandos
 | Comando | Qué hace |

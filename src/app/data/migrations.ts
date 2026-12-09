@@ -35,6 +35,19 @@ export const MIGRATIONS: Migration[] = [
       reconcileCatalog(doc, CATALOG_V5);
     },
   },
+  {
+    to: 6,
+    name: 'las prendas dadas de baja se eliminan',
+    up(doc) {
+      const t = doc.tables;
+      const gone = new Set(t.garment.filter((g) => g['status'] === 'DISCARDED').map((g) => g['id']));
+      if (!gone.size) return;
+      t.garment = t.garment.filter((g) => !gone.has(g['id']));
+      t.review = t.review.filter((r) => !gone.has(r['garment_id']));
+      t.garment_season = t.garment_season.filter((r) => !gone.has(r['garment_id']));
+      t.outfit_item = t.outfit_item.filter((r) => !gone.has(r['garment_id']));
+    },
+  },
 ];
 
 /** Renombra (para conservar prendas y objetivos) lo que la migración 5 cambia y funde «Plumas largo» en «Plumas». */

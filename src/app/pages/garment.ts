@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Api, CatalogRow, DiscardInput, GarmentDetail, GarmentInput, ReviewInput, errorMessage } from '../api';
+import { Api, CatalogRow, GarmentDetail, GarmentInput, ReviewInput, errorMessage } from '../api';
 import { conditionStars, conditionStarsLabel, garmentTitle, today } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
@@ -27,7 +27,8 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     label.f { display: block; margin-top: 10px; color: var(--muted); font-size: 13px; }
-    label.f > select, label.f > input, label.f > textarea { display: block; width: 100%; margin-top: 3px; color: var(--text); }
+    label.f > select, label.f > input, label.f > textarea { display: block; width: 100%; box-sizing: border-box; min-width: 0; margin-top: 3px; color: var(--text); }
+    label.f > input[type=date] { -webkit-appearance: none; appearance: none; text-align: left; }
     .seasons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; color: var(--text); }
     .photo { max-width: 260px; margin-bottom: 8px; }
     .tag { padding: 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); font-size: 13px; }
@@ -40,7 +41,6 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     <p><a class="back" routerLink="/armario" [queryParams]="backParams()">← Volver al armario</a></p>
     <h2>
       {{ detail() ? title() : 'Nueva prenda' }}
-      @if (discarded()) { <span class="tag">De baja</span> }
     </h2>
     <div class="cols">
       <div class="card">
@@ -48,11 +48,11 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
           <app-photo [file]="detail()?.photoPath ?? null" [thumb]="false" [preview]="pendingPreview()" alt="Foto de la prenda" />
         </div>
         <div class="row">
-          <button class="btn sm" (click)="pickPhoto()" [disabled]="discarded()">Elegir foto…</button>
-          @if (detail()?.photoPath || pendingPreview()) { <button class="btn sm" (click)="removePhoto()" [disabled]="discarded()">Quitar foto</button> }
+          <button class="btn sm" (click)="pickPhoto()">Elegir foto…</button>
+          @if (detail()?.photoPath || pendingPreview()) { <button class="btn sm" (click)="removePhoto()">Quitar foto</button> }
           <span class="hint">JPG o PNG, hasta 25 MB</span>
         </div>
-        <fieldset [disabled]="discarded()">
+        <fieldset>
           <label class="f">Tipo
             <select [(ngModel)]="model.typeId" (ngModelChange)="onTypeChange()">
               <option [ngValue]="null">Elige…</option>
@@ -112,30 +112,19 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
           </label>
         </fieldset>
         <div class="row savebar">
-          @if (!discarded()) { <button class="btn pri" (click)="save()">Guardar</button> }
-          @if (detail() && !discarded()) { <button class="btn danger" (click)="showDiscard.set(true)">Dar de baja…</button> }
-          @if (discarded()) { <button class="btn" (click)="reactivate()">Reactivar</button> }
+          <button class="btn pri" (click)="save()">Guardar</button>
+          @if (detail()) { <button class="btn danger" (click)="showDelete.set(true)">Eliminar definitivamente…</button> }
         </div>
-        @if (showDiscard()) {
-          <div class="scrim" (click)="showDiscard.set(false)"></div>
-          <div class="panel modal" role="dialog" aria-modal="true" aria-label="Dar de baja">
-            <b>Dar de baja</b>
-            <label class="f">Fecha de baja <input type="date" [max]="todayStr" [(ngModel)]="discard.discardedOn" /></label>
-            <label class="f">Motivo
-              <select [(ngModel)]="discard.reasonId">
-                <option [ngValue]="null">Elige…</option>
-                @for (r of reasons(); track r.id) { <option [ngValue]="r.id">{{ r['name'] }}</option> }
-              </select>
-            </label>
+        @if (showDelete()) {
+          <div class="scrim" (click)="showDelete.set(false)"></div>
+          <div class="panel modal" role="dialog" aria-modal="true" aria-label="Eliminar definitivamente">
+            <b>Eliminar definitivamente</b>
+            <p>Se borrarán la prenda, su foto y sus revisiones. No se puede deshacer.</p>
             <div class="row" style="margin-top: 10px">
-              <button class="btn danger" (click)="confirmDiscard()">Confirmar baja</button>
-              <button class="btn" (click)="showDiscard.set(false)">Cancelar</button>
+              <button class="btn danger" (click)="confirmDelete()">Eliminar</button>
+              <button class="btn" (click)="showDelete.set(false)">Cancelar</button>
             </div>
-            <span class="hint">La prenda no se borra: sale de listados y estadísticas activas y se puede reactivar.</span>
           </div>
-        }
-        @if (discarded()) {
-          <p class="muted">Baja el {{ detail()?.discardedOn }} · {{ detail()?.disposalReasonName }}</p>
         }
       </div>
 
@@ -144,7 +133,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
         @if (!detail()) {
           <p class="muted">Guarda la prenda para poder añadir revisiones.</p>
         } @else {
-          @if (!discarded()) {
+          @if (detail()) {
             <div class="row">
               <input type="date" aria-label="Fecha de revisión" [max]="todayStr" [(ngModel)]="review.reviewedOn" />
               <select aria-label="Estado de la revisión" [(ngModel)]="review.conditionId">
@@ -161,7 +150,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
               @for (r of detail()!.reviews; track r.id) {
                 <tr>
                   <td>{{ r.reviewedOn }}</td><td [attr.aria-label]="starsLabel(rankOf(r.conditionId))">{{ stars(rankOf(r.conditionId)) }}</td><td>{{ r.notes }}</td>
-                  <td>@if (!discarded()) { <button class="btn sm danger" (click)="removeReview(r.id)">Borrar</button> }</td>
+                  <td><button class="btn sm danger" (click)="removeReview(r.id)">Borrar</button></td>
                 </tr>
               } @empty {
                 <tr><td colspan="4" class="muted">Sin revisiones.</td></tr>
@@ -185,14 +174,12 @@ export class GarmentPage {
 
   protected model: GarmentInput = emptyModel();
   protected review: ReviewInput = { reviewedOn: today(), conditionId: null, notes: null };
-  protected discard: DiscardInput = { discardedOn: today(), reasonId: null };
   protected readonly todayStr = today();
   protected readonly detail = signal<GarmentDetail | null>(null);
-  protected readonly showDiscard = signal(false);
+  protected readonly showDelete = signal(false);
   protected readonly pendingPreview = signal<string | null>(null);
   private pendingPhoto: string | null = null;
 
-  protected readonly discarded = computed(() => this.detail()?.status === 'DISCARDED');
   protected readonly title = computed(() => (this.detail() ? garmentTitle(this.detail()!) : ''));
 
   /** Vuelve al nivel del armario donde está el tipo de la prenda. */
@@ -231,7 +218,6 @@ export class GarmentPage {
   protected conditions = () => selectable(this.store.lookups().conditions, this.model.conditionId);
   protected conditionsActive = () => this.store.lookups().conditions.filter((c) => c.active);
   protected formalities = () => selectable(this.store.lookups().formalities, this.model.formalityId);
-  protected reasons = () => this.store.lookups().disposalReasons.filter((r) => r.active);
 
   protected onTypeChange(): void {
     if (!this.subtypes().some((s) => s.id === this.model.subtypeId)) this.model.subtypeId = null;
@@ -290,24 +276,14 @@ export class GarmentPage {
     });
   }
 
-  protected async confirmDiscard(): Promise<void> {
+  protected async confirmDelete(): Promise<void> {
     const d = this.detail();
     if (!d) return;
     await this.run(async () => {
-      await this.api.bridge.discardGarment(d.id, this.discard);
-      this.showDiscard.set(false);
-      await this.load(d.id, true);
-      this.store.notify('Prenda dada de baja.');
-    });
-  }
-
-  protected async reactivate(): Promise<void> {
-    const d = this.detail();
-    if (!d) return;
-    await this.run(async () => {
-      await this.api.bridge.reactivateGarment(d.id);
-      await this.load(d.id, true);
-      this.store.notify('Prenda reactivada.');
+      await this.api.bridge.deleteGarment(d.id);
+      this.showDelete.set(false);
+      this.store.notify('Prenda eliminada.');
+      await this.router.navigate(['/armario'], { queryParams: this.backParams() });
     });
   }
 

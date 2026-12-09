@@ -57,10 +57,6 @@ describe('WardrobePage', () => {
 
   it('filtra por situación, mal estado y búsqueda', async () => {
     const { fixture, cards, cmp } = await render({ cat: 'TOP', tipo: '1' });
-    cmp['status'].set('DISCARDED');
-    fixture.detectChanges();
-    expect(cards()).toEqual(['Camiseta']);
-    cmp['status'].set('ACTIVE');
     cmp['onlyDue'].set(true);
     fixture.detectChanges();
     expect(cards()).toEqual(['Camiseta']);

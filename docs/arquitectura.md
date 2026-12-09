@@ -17,7 +17,7 @@ Pantallas (src/app/pages) ──► Store ──► Api.bridge = DataService ─
 | `src/app/data/data-service.ts` | Implementa `Bridge` sobre un documento JSON; cada operación se aplica a una copia y se guarda de forma atómica |
 | `src/app/data/storage.ts` | `DocStorage`: IndexedDB (documento, fotos como Blob, copias automáticas) o memoria en pruebas |
 | `src/app/data/doc.ts`, `migrations.ts`, `validate.ts` | Documento versionado, migraciones numeradas con fixture, validación de lo importado |
-| `src/app/data/garments.ts`, `targets.ts`, `catalogs.ts` | Reglas de prendas, revisiones, bajas, objetivos y desplegables |
+| `src/app/data/garments.ts`, `targets.ts`, `catalogs.ts` | Reglas de prendas, revisiones, eliminación, objetivos y desplegables |
 | `src/app/data/photos.ts` | Captura, validación (JPG/PNG ≤ 25 MB), reducción a 1600 px y miniatura |
 | `src/app/data/csv.ts`, `zip.ts`, `backup.ts`, `files.ts` | CSV seguro, ZIP propio y estricto, copia/restauración, Web Share o descarga |
 | `src/app/*-utils.ts` | Lógica pura de revisiones, objetivos y estadísticas |

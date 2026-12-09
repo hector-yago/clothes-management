@@ -1,4 +1,4 @@
-import type { DiscardInput, GarmentDetail, GarmentInput, GarmentSummary, Review, ReviewInput } from '../api';
+import type { GarmentDetail, GarmentInput, GarmentSummary, Review, ReviewInput } from '../api';
 import { Doc, Row, TableName, findRow, nextId, nowStamp, today } from './doc';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -120,7 +120,6 @@ export function saveGarment(doc: Doc, input: GarmentInput): number {
   if (!input || typeof input !== 'object') throw new Error('Datos no válidos');
   const isNew = input.id === undefined || input.id === null;
   const old = isNew ? null : mustExist(doc, input.id);
-  if (old && old['status'] === 'DISCARDED') throw new Error('La prenda está de baja: reactívala para editarla');
 
   const typeId = ref(doc, 'garment_type', input.typeId, 'Tipo', { required: true, current: old?.['type_id'] })!;
   const type = findRow(doc, 'garment_type', typeId)!;
@@ -163,7 +162,6 @@ export function saveGarment(doc: Doc, input: GarmentInput): number {
 
 export function addReview(doc: Doc, garmentId: unknown, input: ReviewInput): void {
   const g = mustExist(doc, garmentId);
-  if (g['status'] === 'DISCARDED') throw new Error('La prenda está de baja');
   const reviewedOn = cleanDate(input?.reviewedOn, 'Fecha de revisión', true)!;
   const conditionId = ref(doc, 'condition', input?.conditionId, 'Estado', { required: true })!;
   const notes = cleanText(input?.notes, 'Notas', 300);
@@ -174,23 +172,20 @@ export function removeReview(doc: Doc, reviewId: unknown): void {
   const r = findRow(doc, 'review', reviewId);
   if (!r) throw new Error('La revisión ya no existe');
   const g = mustExist(doc, r['garment_id']);
-  if (g['status'] === 'DISCARDED') throw new Error('La prenda está de baja');
   doc.tables.review = doc.tables.review.filter((x) => x !== r);
   syncCondition(doc, g['id'] as number);
 }
 
-export function discardGarment(doc: Doc, id: unknown, input: DiscardInput): void {
+/** Elimina la prenda para siempre con sus revisiones, temporadas y apariciones en conjuntos. Devuelve su foto para borrarla del almacén. */
+export function deleteGarment(doc: Doc, id: unknown): string | null {
   const g = mustExist(doc, id);
-  if (g['status'] === 'DISCARDED') throw new Error('La prenda ya está de baja');
-  const discardedOn = cleanDate(input?.discardedOn, 'Fecha de baja', true)!;
-  const reasonId = ref(doc, 'disposal_reason', input?.reasonId, 'Motivo', { required: true })!;
-  Object.assign(g, { status: 'DISCARDED', discarded_on: discardedOn, disposal_reason_id: reasonId, updated_at: nowStamp() });
-}
-
-export function reactivateGarment(doc: Doc, id: unknown): void {
-  const g = mustExist(doc, id);
-  if (g['status'] !== 'DISCARDED') throw new Error('La prenda no está de baja');
-  Object.assign(g, { status: 'ACTIVE', discarded_on: null, disposal_reason_id: null, updated_at: nowStamp() });
+  const gid = g['id'];
+  const t = doc.tables;
+  t.review = t.review.filter((r) => r['garment_id'] !== gid);
+  t.garment_season = t.garment_season.filter((r) => r['garment_id'] !== gid);
+  t.outfit_item = t.outfit_item.filter((r) => r['garment_id'] !== gid);
+  t.garment = t.garment.filter((r) => r !== g);
+  return (g['photo_path'] as string | null) ?? null;
 }
 
 /** Fija la foto (o la quita con null) y devuelve la anterior para borrarla del almacén. */

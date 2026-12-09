@@ -39,7 +39,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
 </nav>
 <main>
 <section id="wardrobe" class="on">
-  <div class="row"><input placeholder="Buscar…"><select><option>Tipo: todos</option><option>Camiseta</option></select><select><option>Color: todos</option></select><select><option>Estado: todos</option></select><select><option>Activas</option><option>Baja</option></select><button class="b p">+ Nueva prenda</button></div>
+  <div class="row"><input placeholder="Buscar…"><select><option>Tipo: todos</option><option>Camiseta</option></select><select><option>Color: todos</option></select><select><option>Estado: todos</option></select><button class="b p">+ Nueva prenda</button></div>
   <p class="wa">⚠ 3 prendas pendientes de revisar · 2 en mal estado</p>
   <div class="grid">
     <div class="card"><div class="ph">foto</div><b>Camiseta · cuello redondo</b><br><span class="tag">Azul</span> <span class="tag">M</span> <span class="ok">Bueno</span></div>
@@ -57,12 +57,12 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
       <label>Talla (depende del tipo)</label><select><option>M</option></select>
       <label>Estado</label><select><option>Bueno</option></select>
       <label>Fecha de adquisición</label><input type="date">
-      <div class="row" style="margin-top:12px"><button class="b p">Guardar</button><button class="b d">Dar de baja…</button></div>
+      <div class="row" style="margin-top:12px"><button class="b p">Guardar</button><button class="b d">Eliminar definitivamente…</button></div>
     </div>
     <div class="card"><b>Revisiones</b> <button class="b" style="float:right">+ Revisión</button>
       <table><tr><th>Fecha</th><th>Estado</th><th>Notas</th></tr>
       <tr><td>2026-09-01</td><td>Bueno</td><td>—</td></tr><tr><td>2026-03-10</td><td>Nuevo</td><td>—</td></tr></table>
-      <p class="er" style="margin-top:16px">Baja: pide fecha y motivo (Desgaste, Talla, Regalo, Donación…). La prenda sale de listados y estadísticas activas; se puede reactivar.</p>
+      <p class="er" style="margin-top:16px">Eliminar definitivamente: pide confirmación y borra la prenda con su foto y sus revisiones.</p>
     </div>
   </div>
 </section>
@@ -93,7 +93,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
   </div>
 </section>
 <section id="admin">
-  <div class="row"><button class="b p">Tipos</button><button class="b">Subtipos</button><button class="b">Colores</button><button class="b">Tallas</button><button class="b">Estados</button><button class="b">Motivos de baja</button><button class="b">Temporadas</button><button class="b">Formalidad</button></div>
+  <div class="row"><button class="b p">Tipos</button><button class="b">Subtipos</button><button class="b">Colores</button><button class="b">Tallas</button><button class="b">Estados</button><button class="b">Temporadas</button><button class="b">Formalidad</button></div>
   <div class="card"><table><tr><th>Nombre</th><th>Categoría</th><th>Sistema de tallas</th><th>En uso</th><th>Activo</th></tr>
   <tr><td>Camiseta</td><td>Parte superior</td><td>Letras</td><td>14</td><td>✔</td></tr>
   <tr><td>Zapatos</td><td>Calzado</td><td>Calzado EU</td><td>3</td><td>✔</td></tr></table>
