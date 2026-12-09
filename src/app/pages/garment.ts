@@ -32,6 +32,8 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     .photo { max-width: 260px; margin-bottom: 8px; }
     .tag { padding: 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); font-size: 13px; }
     .panel { border: 1px solid var(--danger); border-radius: 10px; padding: 12px; margin-top: 12px; }
+    .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.45); z-index: 10; }
+    .modal { position: fixed; z-index: 11; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(92vw, 420px); max-height: 85dvh; overflow-y: auto; margin: 0; background: var(--surface); }
     .hint { font-size: 12px; color: var(--muted); }
   `,
   template: `
@@ -115,7 +117,8 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
           @if (discarded()) { <button class="btn" (click)="reactivate()">Reactivar</button> }
         </div>
         @if (showDiscard()) {
-          <div class="panel">
+          <div class="scrim" (click)="showDiscard.set(false)"></div>
+          <div class="panel modal" role="dialog" aria-modal="true" aria-label="Dar de baja">
             <b>Dar de baja</b>
             <label class="f">Fecha de baja <input type="date" [max]="todayStr" [(ngModel)]="discard.discardedOn" /></label>
             <label class="f">Motivo

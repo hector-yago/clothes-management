@@ -141,6 +141,19 @@ describe('GarmentPage', () => {
     expect(bridge['setPhoto']).not.toHaveBeenCalled();
   });
 
+  it('«Dar de baja…» abre un modal y Cancelar lo cierra', async () => {
+    const { fixture, el } = await render(detail({ id: 5 }));
+    expect(el.querySelector('[role="dialog"]')).toBeNull();
+    const open = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Dar de baja')) as HTMLButtonElement;
+    open.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role="dialog"][aria-modal="true"]')).not.toBeNull();
+    expect(el.querySelector('.scrim')).not.toBeNull();
+    (el.querySelector('.scrim') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role="dialog"]')).toBeNull();
+  });
+
   it('baja: pide motivo y recarga como prenda de baja', async () => {
     const d = detail({ id: 5 });
     const { fixture, el, cmp } = await render(d);
