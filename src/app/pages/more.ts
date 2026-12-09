@@ -12,7 +12,6 @@ import { Store } from '../store';
   template: `
     <h2>Más</h2>
     <ul>
-      <li><a routerLink="/administracion">Administración de desplegables</a></li>
       <li><a routerLink="/ajustes">Ajustes y copias</a></li>
     </ul>
     <p class="muted">Versión {{ store.about()?.appVersion }}</p>

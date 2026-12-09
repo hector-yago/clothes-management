@@ -6,7 +6,7 @@
 
 ## Decisiones vigentes (origen: conversación inicial 2026-11-10; ADR 0002, 2026-12-09)
 - PWA Angular en GitHub Pages; datos solo en el dispositivo (IndexedDB, documento JSON versionado, migraciones numeradas con fixture); sin backend ni red.
-- Catálogos (tipos, subtipos, colores, tallas, estados, motivos de baja, temporadas, formalidad) administrables: se desactivan, no se borran si están en uso.
+- Catálogos (tipos, subtipos, colores, tallas, estados, motivos de baja, temporadas, formalidad) fijos en la app (sin pantalla de administración; los cambia quien mantiene el código, vía `src/app/data/seed.ts` y migración); se desactivan, no se borran si están en uso.
 - Baja = `DISCARDED` con fecha y motivo, reversible; prenda de baja solo lectura. Estado actual = última revisión; cambiarlo desde la ficha registra una revisión de hoy.
 - Fotos JPG/PNG ≤ 25 MB, reducidas a 1600 px + miniatura, como Blob; `blob:` en `img-src`.
 - Objetivos por tipo (subtipo opcional); «tengo» = activas utilizables; semáforo `WARN_RATIO` (`src/app/targets-utils.ts`); lista de compra copiable/compartible y CSV.

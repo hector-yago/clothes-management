@@ -4,10 +4,10 @@ Aplicación para llevar el control de tu ropa y calzado: qué tienes, en qué es
 
 ## Primeros pasos
 1. Instala la app en la pantalla de inicio (ver [instalar-iphone.md](instalar-iphone.md)).
-2. La primera vez ya trae tipos, subtipos, colores, tallas y estados habituales. Puedes cambiarlos en **Más → Administración**.
+2. La primera vez ya trae tipos, subtipos, colores, tallas y estados habituales.
 3. En **Armario**, pulsa el botón **+** y rellena la ficha. Casi todo son desplegables.
 
-Abajo hay cuatro pestañas: **Armario**, **Objetivos**, **Estadísticas** y **Más** (Administración, Ajustes y versión de la app). El tema claro/oscuro/sistema se cambia en **Ajustes**. Cuando hay una versión nueva aparece un aviso con el botón **Actualizar**.
+Abajo hay cuatro pestañas: **Armario**, **Objetivos**, **Estadísticas** y **Más** (Ajustes y versión de la app). El tema claro/oscuro/sistema se cambia en **Ajustes**. Cuando hay una versión nueva aparece un aviso con el botón **Actualizar**.
 
 ## Armario
 Muestra tus prendas en tarjetas con miniatura. Busca arriba y pulsa **Filtros** para abrir la hoja inferior con tipo, color, estado y situación (activas / de baja / todas). Dos avisos con contador:
@@ -26,9 +26,6 @@ Indica cuántas prendas de cada tipo (o subtipo) deberías tener. «Tengo» cuen
 ## Estadísticas
 Los filtros se abren en una hoja inferior: situación, tipo, subtipo, color, estado, talla, temporada y año de adquisición; todo lo de la pantalla se recalcula con ellos. Gráficas por tipo, color principal, estado y año, y una tabla detallada exportable a CSV. **Tablas** muestra los mismos datos sin gráficas.
 
-## Administración
-Edita los desplegables: tipos, subtipos, colores, tallas, estados, motivos de baja, temporadas y formalidad. Un valor que ya se usa no se puede borrar, solo **desactivar** (deja de ofrecerse pero las prendas que lo tienen lo conservan).
-
 ## Copia de seguridad
 Tus datos solo existen en este iPhone: si borras la app o los datos del navegador, se pierden. En **Más → Ajustes**:
 - **Crear copia…** guarda datos y fotos en un ZIP y lo comparte a Archivos o iCloud (o lo descarga). La app avisa si pasan más de 14 días sin exportar.
@@ -41,7 +38,6 @@ En el almacenamiento del navegador de este dispositivo (IndexedDB); nada sale de
 ## Problemas frecuentes
 | Problema | Qué hacer |
 |---|---|
-| «No se puede borrar: está en uso» | Desactívalo en Administración, o cambia las prendas que lo usan. |
 | No puedo editar una prenda | Está de baja: pulsa **Reactivar**. |
 | «La foto debe ser JPG o PNG» | Convierte la imagen; otros formatos no se admiten. |
 | «La copia es de una versión más reciente» | Actualiza Armario (aviso de versión nueva) y vuelve a restaurarla. |
