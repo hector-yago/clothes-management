@@ -18,7 +18,12 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
   selector: 'app-garment',
   imports: [FormsModule, RouterLink, Photo],
   styles: `
-    .cols { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+    .cols { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } }
+    .savebar { position: sticky; bottom: 0; background: var(--surface); padding: 10px 0; margin-top: 14px; border-top: 1px solid var(--border); }
+    .seasons label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+    input[type='checkbox'] { width: 22px; height: 22px; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     label.f { display: block; margin-top: 10px; color: var(--muted); font-size: 13px; }
@@ -30,7 +35,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     .hint { font-size: 12px; color: var(--muted); }
   `,
   template: `
-    <p><a routerLink="/armario">← Volver al armario</a></p>
+    <p><a class="back" routerLink="/armario">← Volver al armario</a></p>
     <h2>
       {{ detail() ? title() : 'Nueva prenda' }}
       @if (discarded()) { <span class="tag">De baja</span> }
@@ -104,10 +109,10 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
             <input type="date" [max]="todayStr" [(ngModel)]="model.acquiredOn" />
           </label>
           <label class="f">Notas
-            <textarea rows="3" maxlength="500" [(ngModel)]="model.notes"></textarea>
+            <textarea rows="3" maxlength="500" enterkeyhint="done" [(ngModel)]="model.notes"></textarea>
           </label>
         </fieldset>
-        <div class="row" style="margin-top: 14px">
+        <div class="row savebar">
           @if (!discarded()) { <button class="btn pri" (click)="save()">Guardar</button> }
           @if (detail() && !discarded()) { <button class="btn danger" (click)="showDiscard.set(true)">Dar de baja…</button> }
           @if (discarded()) { <button class="btn" (click)="reactivate()">Reactivar</button> }
@@ -146,7 +151,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
                 <option [ngValue]="null">Estado…</option>
                 @for (c of conditionsActive(); track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
               </select>
-              <input type="text" aria-label="Notas de la revisión" placeholder="Notas" maxlength="300" [(ngModel)]="review.notes" />
+              <input type="text" enterkeyhint="done" autocapitalize="sentences" aria-label="Notas de la revisión" placeholder="Notas" maxlength="300" [(ngModel)]="review.notes" />
               <button class="btn sm pri" (click)="addReview()">+ Revisión</button>
             </div>
           }

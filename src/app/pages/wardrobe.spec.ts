@@ -66,4 +66,17 @@ describe('WardrobePage', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('No hay prendas con estos filtros');
   });
+
+  it('los filtros viven en una hoja inferior y hay botón flotante de alta', async () => {
+    const { fixture, el, cmp } = await render();
+    expect(el.querySelector('.sheet')).toBeNull();
+    expect(el.querySelector('a.fab')?.getAttribute('href')).toBe('/armario/nueva');
+    (el.querySelector('.search button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('.sheet')).not.toBeNull();
+    cmp['typeId'].set(1);
+    fixture.detectChanges();
+    expect(el.querySelector('.search button')?.textContent).toContain('Filtros (1)');
+    expect(el.querySelector('.sheet .btn.pri')?.textContent).toContain('Ver 2 prendas');
+  });
 });
