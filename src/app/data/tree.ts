@@ -1,0 +1,24 @@
+import type { Category } from '../api';
+
+/** Un tipo de prenda del catálogo con sus subtipos, en el orden en que se muestran. */
+export interface TypeDef { name: string; category: Category; sizeSystem: 'LETTER' | 'NUMERIC_EU' | 'SHOE_EU' | 'ONE'; subtypes?: string[] }
+
+/**
+ * Catálogo de tipos y subtipos de la versión de datos 3 (migración 3). Es una copia fija: un cambio posterior
+ * del catálogo añade otra constante y otra migración, no se edita esta una vez publicada.
+ */
+export const CATALOG_V3: TypeDef[] = [
+  { name: 'Camiseta', category: 'TOP', sizeSystem: 'LETTER', subtypes: ['Manga corta', 'Manga larga', 'Tirantes', 'Cuello redondo', 'Cuello pico', 'Polo'] },
+  { name: 'Camisa', category: 'TOP', sizeSystem: 'LETTER', subtypes: ['Manga corta', 'Manga larga'] },
+  { name: 'Jersey', category: 'TOP', sizeSystem: 'LETTER', subtypes: ['Cuello redondo', 'Cuello pico', 'Cuello alto', 'Cárdigan'] },
+  { name: 'Sudadera', category: 'TOP', sizeSystem: 'LETTER', subtypes: ['Con capucha', 'Sin capucha'] },
+  { name: 'Vaquero', category: 'BOTTOM', sizeSystem: 'NUMERIC_EU', subtypes: ['Recto', 'Ajustado', 'Holgado', 'Corto'] },
+  { name: 'Pantalón', category: 'BOTTOM', sizeSystem: 'NUMERIC_EU', subtypes: ['Chino', 'De vestir', 'Deportivo', 'Corto'] },
+  { name: 'Calcetines', category: 'UNDERWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Invisibles', 'Tobilleros', 'Clásicos', 'Gruesos'] },
+  { name: 'Calzoncillos', category: 'UNDERWEAR', sizeSystem: 'LETTER', subtypes: ['Boxers', 'Brief'] },
+  { name: 'Chaqueta', category: 'OUTERWEAR', sizeSystem: 'LETTER', subtypes: ['Cazadora', 'Abrigo', 'Chubasquero', 'Chaleco'] },
+  { name: 'Zapatos', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU', subtypes: ['De vestir', 'Mocasín', 'Bota'] },
+  { name: 'Zapatillas', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Deportivas', 'Casual', 'Running'] },
+  { name: 'Sandalias', category: 'FOOTWEAR', sizeSystem: 'SHOE_EU', subtypes: ['Chancla', 'Sandalia'] },
+  { name: 'Complemento', category: 'ACCESSORY', sizeSystem: 'ONE', subtypes: ['Cinturón', 'Gorra', 'Bufanda', 'Guantes'] },
+];

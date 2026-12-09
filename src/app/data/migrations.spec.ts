@@ -47,6 +47,60 @@ describe('migraciones', () => {
   });
 });
 
+describe('migración 3: catálogo por categorías', () => {
+  const v2 = () => {
+    const d = newDoc();
+    d.version = 2;
+    const g = d.tables.garment_type;
+    g.find((r) => r['name'] === 'Calcetines')!['id'] = 7;
+    d.tables.garment_type = [
+      { id: 7, name: 'Calcetines', category: 'UNDERWEAR', size_system: 'SHOE_EU', active: 1, sort: 7 },
+      { id: 8, name: 'Ropa interior', category: 'UNDERWEAR', size_system: 'LETTER', active: 1, sort: 8 },
+      { id: 20, name: 'Camiseta', category: 'TOP', size_system: 'LETTER', active: 1, sort: 1 },
+    ];
+    d.tables.garment_subtype = [
+      { id: 24, type_id: 7, name: 'Tobilleros', active: 1, sort: 2 },
+      { id: 23, type_id: 7, name: 'Cortos', active: 1, sort: 1 },
+      { id: 27, type_id: 8, name: 'Calzoncillo', active: 1, sort: 1 },
+    ];
+    d.tables.garment = [{ id: 1, type_id: 7, subtype_id: 23, status: 'ACTIVE' }];
+    d.tables.target = [{ id: 1, type_id: 8, subtype_id: null, desired_qty: 3 }];
+    return d;
+  };
+  const under = (d: ReturnType<typeof newDoc>) => d.tables.garment_type.filter((t) => t['category'] === 'UNDERWEAR');
+
+  it('crea los tipos nuevos, reutiliza los existentes y mantiene lo que está en uso desactivado', () => {
+    const { doc } = migrateDoc(v2());
+    const names = under(doc).filter((t) => t['active'] === 1).map((t) => t['name']);
+    expect(names).toEqual(['Calcetines', 'Calzoncillos']);
+    const socks = doc.tables.garment_type.find((t) => t['name'] === 'Calcetines')!;
+    expect(socks['id']).toBe(7); // reutilizado: la prenda sigue enlazada
+    const subs = (id: unknown) => doc.tables.garment_subtype.filter((s) => s['type_id'] === id && s['active'] === 1).sort((a, b) => Number(a['sort']) - Number(b['sort'])).map((s) => s['name']);
+    expect(subs(7)).toEqual(['Invisibles', 'Tobilleros', 'Clásicos', 'Gruesos']);
+    expect(doc.tables.garment_subtype.find((s) => s['id'] === 23)!['active']).toBe(0); // «Cortos» en uso: se desactiva
+    expect(doc.tables.garment_subtype.find((s) => s['id'] === 24)!['active']).toBe(1);
+    const old = doc.tables.garment_type.find((t) => t['id'] === 8)!;
+    expect(old['active']).toBe(0); // «Ropa interior» con objetivo: se desactiva, no se borra
+  });
+
+  it('lo que nadie usa se borra y repetir la migración no duplica nada', () => {
+    const d = v2();
+    d.tables.target = [];
+    const { doc } = migrateDoc(d);
+    expect(doc.tables.garment_type.some((t) => t['id'] === 8)).toBe(false);
+    expect(doc.tables.garment_subtype.some((s) => s['id'] === 27)).toBe(false);
+    const again = structuredClone(doc);
+    again.version = 2;
+    expect(migrateDoc(again).doc.tables.garment_type).toEqual(doc.tables.garment_type);
+  });
+
+  it('el documento nuevo y el migrado tienen los mismos tipos activos', () => {
+    const { doc } = migrateDoc(v2());
+    const key = (d: ReturnType<typeof newDoc>) => d.tables.garment_type.filter((t) => t['category'] === 'UNDERWEAR' && t['active'] === 1).map((t) => t['name']).sort();
+    expect(key(doc)).toEqual(key(newDoc()));
+  });
+});
+
 describe('DataService con un documento antiguo', () => {
   it('migra al abrir, guarda y deja una copia automática del original', async () => {
     const storage = new MemoryStorage();

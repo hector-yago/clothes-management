@@ -1,4 +1,5 @@
-import { DOC_VERSION, Doc, TABLES, nowStamp } from './doc';
+import { DOC_VERSION, Doc, Row, TABLES, nextId, nowStamp } from './doc';
+import { CATALOG_V3, TypeDef } from './tree';
 
 /**
  * Migraciones numeradas del documento guardado. Cada cambio de forma del documento añade una entrada
@@ -16,7 +17,63 @@ export const MIGRATIONS: Migration[] = [
       doc.meta['createdAt'] ??= nowStamp();
     },
   },
+  {
+    to: 3,
+    name: 'catálogo de tipos y subtipos por categoría',
+    up(doc) { reconcileCatalog(doc, CATALOG_V3); },
+  },
 ];
+
+const norm = (s: unknown) => String(s ?? '').trim().toLowerCase();
+
+/**
+ * Lleva los tipos y subtipos del documento al catálogo dado: reutiliza por nombre (misma categoría / mismo tipo) para
+ * conservar prendas y objetivos, crea lo que falta, y lo que ya no está se borra si nadie lo usa o se desactiva si lo usa.
+ * Solo toca las categorías que aparecen en el catálogo.
+ */
+export function reconcileCatalog(doc: Doc, catalog: TypeDef[]): void {
+  const t = doc.tables;
+  t.garment_type ??= []; t.garment_subtype ??= []; t.garment ??= []; t.target ??= [];
+  const typeUsed = (id: unknown) => t.garment.some((g) => g['type_id'] === id) || t.target.some((x) => x['type_id'] === id);
+  const subUsed = (id: unknown) => t.garment.some((g) => g['subtype_id'] === id) || t.target.some((x) => x['subtype_id'] === id);
+  const categories = new Set<string>(catalog.map((d) => d.category));
+  const keepTypes = new Set<unknown>();
+  const keepSubs = new Set<unknown>();
+
+  catalog.forEach((def, i) => {
+    let row = t.garment_type.find((r) => r['category'] === def.category && norm(r['name']) === norm(def.name));
+    if (!row) {
+      row = { id: nextId(doc, 'garment_type'), name: def.name, category: def.category, size_system: def.sizeSystem, active: 1, sort: i + 1 };
+      t.garment_type.push(row);
+    }
+    const typeId = row['id'];
+    row['active'] = 1;
+    row['sort'] = i + 1;
+    if (!t.garment.some((g) => g['type_id'] === typeId)) row['size_system'] = def.sizeSystem;
+    keepTypes.add(typeId);
+    (def.subtypes ?? []).forEach((name, j) => {
+      let sub = t.garment_subtype.find((r) => r['type_id'] === typeId && norm(r['name']) === norm(name));
+      if (!sub) {
+        sub = { id: nextId(doc, 'garment_subtype'), type_id: typeId as number, name, active: 1, sort: j + 1 };
+        t.garment_subtype.push(sub);
+      }
+      sub['active'] = 1;
+      sub['sort'] = j + 1;
+      keepSubs.add(sub['id']);
+    });
+  });
+
+  const inScope = (r: Row) => {
+    const type = t.garment_type.find((x) => x['id'] === r['type_id']);
+    return !!type && categories.has(String(type['category']));
+  };
+  const staleSubs = t.garment_subtype.filter((s) => !keepSubs.has(s['id']) && inScope(s));
+  for (const s of staleSubs) if (subUsed(s['id'])) s['active'] = 0;
+  t.garment_subtype = t.garment_subtype.filter((s) => !staleSubs.includes(s) || subUsed(s['id']));
+  const staleTypes = t.garment_type.filter((r) => categories.has(String(r['category'])) && !keepTypes.has(r['id']));
+  for (const ty of staleTypes) if (typeUsed(ty['id']) || t.garment_subtype.some((s) => s['type_id'] === ty['id'])) ty['active'] = 0;
+  t.garment_type = t.garment_type.filter((r) => !staleTypes.includes(r) || r['active'] === 0);
+}
 
 export class DocFormatError extends Error {}
 

@@ -43,7 +43,7 @@ describe('objetivos', () => {
     target(d, 'Calcetines', 10);
     target(d, 'Calcetines', 6, 'Tobilleros');
     garment(d, { type: 'Calcetines', subtype: 'Tobilleros' });
-    garment(d, { type: 'Calcetines', subtype: 'Largos' });
+    garment(d, { type: 'Calcetines', subtype: 'Clásicos' });
     garment(d, { type: 'Calcetines' });
     expect(row(d, 'Calcetines').have).toBe(3);
     expect(row(d, 'Calcetines', 'Tobilleros').have).toBe(1);
