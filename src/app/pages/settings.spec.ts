@@ -4,7 +4,7 @@ import { Store } from '../store';
 import { stubMatchMedia } from '../testing';
 import { SettingsPage } from './settings';
 
-type Internals = { createBackup(): Promise<void>; restoreBackup(): Promise<void>; setTheme(t: string): Promise<void>; lastBackup(): string };
+type Internals = { createBackup(): Promise<void>; exportForPwa(): Promise<void>; restoreBackup(): Promise<void>; setTheme(t: string): Promise<void>; lastBackup(): string };
 
 describe('SettingsPage', () => {
   let bridge: Record<string, ReturnType<typeof vi.fn>>;
@@ -18,6 +18,7 @@ describe('SettingsPage', () => {
       listCatalog: vi.fn(async () => []),
       setSettings: vi.fn(async (p: object) => ({ theme: 'dark', ...p })),
       createBackup: vi.fn(async () => ({ path: 'x.zip', photos: 4, bytes: 3 * 1024 * 1024, createdAt: '2026-11-10T10:00:00.000Z' })),
+      exportForPwa: vi.fn(async () => ({ path: 'e.zip', photos: 6, bytes: 2 * 1024 * 1024, createdAt: '2026-12-09T10:00:00.000Z' })),
       restoreBackup: vi.fn(async () => ({ photos: 2, createdAt: '2026-11-01T10:00:00.000Z', safetyCopy: 'b.zip' })),
     };
     TestBed.configureTestingModule({ providers: [{ provide: Api, useValue: { available: true, bridge } }] });
@@ -67,6 +68,16 @@ describe('SettingsPage', () => {
     bridge['createBackup'].mockResolvedValueOnce(null);
     store.message.set(null);
     await cmp.createBackup();
+    expect(store.message()).toBeNull();
+  });
+
+  it('exportar para la versión móvil: avisa con el resumen; cancelar no hace nada', async () => {
+    const { cmp, store } = await render();
+    await cmp.exportForPwa();
+    expect(store.message()?.text).toBe('Exportación guardada: 6 ficheros de fotos, 2 MB.');
+    bridge['exportForPwa'].mockResolvedValueOnce(null);
+    store.message.set(null);
+    await cmp.exportForPwa();
     expect(store.message()).toBeNull();
   });
 

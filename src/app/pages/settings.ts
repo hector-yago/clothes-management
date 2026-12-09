@@ -44,6 +44,12 @@ const mb = (bytes: number) => (bytes / (1024 * 1024)).toLocaleString('es-ES', { 
       </p>
     </div>
 
+    <h2 class="sec">Pasar los datos a la versión móvil</h2>
+    <div class="card">
+      <p>Genera un fichero con todos tus datos y fotos para importarlos en Armario para iPhone.</p>
+      <button class="btn" [disabled]="busy()" (click)="exportForPwa()">Exportar para la versión móvil…</button>
+    </div>
+
     <h2 class="sec">Acerca de</h2>
     <dl>
       <dt>Versión de la app</dt><dd>{{ store.about()?.appVersion }}</dd>
@@ -74,6 +80,13 @@ export class SettingsPage {
       if (!r) return;
       await this.store.reload();
       this.store.notify(`Copia guardada: ${r.photos} ficheros de fotos, ${mb(r.bytes)} MB.`);
+    });
+  }
+
+  protected async exportForPwa(): Promise<void> {
+    await this.run(async () => {
+      const r = await this.api.bridge.exportForPwa();
+      if (r) this.store.notify(`Exportación guardada: ${r.photos} ficheros de fotos, ${mb(r.bytes)} MB.`);
     });
   }
 

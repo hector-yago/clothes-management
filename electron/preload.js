@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('api', {
   saveCsv: call('csv:save'),
   createBackup: call('backup:create'),
   restoreBackup: call('backup:restore'),
+  exportForPwa: call('export:pwa'),
   pickPhoto: call('photo:pick'),
   previewPhoto: call('photo:preview'),
   getPhoto: call('photo:get'),

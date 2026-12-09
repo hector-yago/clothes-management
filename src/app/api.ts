@@ -70,6 +70,7 @@ interface Bridge {
   exportShoppingCsv(): Promise<{ path: string; count: number } | null>;
   createBackup(): Promise<BackupResult | null>;
   restoreBackup(): Promise<RestoreResult | null>;
+  exportForPwa(): Promise<BackupResult | null>;
   saveCsv(defaultName: string, header: string[], rows: (string | number)[][]): Promise<{ path: string; count: number } | null>;
   pickPhoto(): Promise<string | null>;
   previewPhoto(srcPath: string): Promise<string>;

@@ -8,6 +8,7 @@ const t_ = require('./targets');
 const csv = require('./csv');
 const backup = require('./backup');
 const photos = require('./photos');
+const pwaExport = require('./export');
 
 // Carpeta de datos fija, independiente del nombre del producto empaquetado.
 app.setPath('userData', path.join(app.getPath('appData'), 'clothes-management'));
@@ -101,6 +102,16 @@ function registerIpc() {
     const res = backup.createBackup(db, dataDir, r.filePath, { appVersion: app.getVersion() });
     db_.setMeta(db, 'last_backup_at', res.info.createdAt);
     return { path: res.path, photos: res.photos, bytes: res.bytes, createdAt: res.info.createdAt };
+  });
+  h('export:pwa', async () => {
+    const r = await dialog.showSaveDialog({
+      title: 'Exportar para la PWA',
+      defaultPath: `armario-exportacion-${g_.today()}.zip`,
+      filters: [{ name: 'Exportación (ZIP)', extensions: ['zip'] }],
+    });
+    if (r.canceled || !r.filePath) return null;
+    const res = pwaExport.writeExport(db, dataDir, r.filePath, { appVersion: app.getVersion() });
+    return { path: res.path, photos: res.photos, bytes: res.bytes, createdAt: res.exportedAt };
   });
   h('backup:restore', async () => {
     const r = await dialog.showOpenDialog({
