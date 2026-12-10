@@ -38,7 +38,7 @@ describe('WardrobePage', () => {
 
   it('la primera pantalla son las categorías con su número de prendas activas', async () => {
     const { el, tiles } = await render();
-    expect(el.querySelector('h2')?.textContent).toBe('Mi armario');
+    expect(el.querySelector('h2')?.textContent).toBe('Mi armario (3)');
     expect(tiles()).toContain('Parte de arriba 2 prendas');
     expect(tiles()).toContain('Calzado 1 prenda');
     expect(el.querySelector('a.fab')).toBeNull();

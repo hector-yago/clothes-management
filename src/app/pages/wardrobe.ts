@@ -54,7 +54,7 @@ import { CATEGORY_TILES } from './targets';
     .back { display: inline-flex; align-items: center; min-height: 44px; margin-right: 8px; }
   `,
   template: `
-    <h2>Mi armario</h2>
+    <h2>Mi armario ({{ total() }})</h2>
     @if (!category()) {
       <div class="cats">
         @for (c of tiles(); track c.value) {
@@ -223,6 +223,9 @@ export class WardrobePage {
       count: this.typeRows().filter((t) => t.category === c.value).reduce((n, t) => n + t.count, 0),
     })),
   );
+
+  /** Prendas activas del armario, para el título. */
+  protected readonly total = computed(() => this.tiles().reduce((n, c) => n + c.count, 0));
 
   protected clear(): void {
     this.colorId.set(null);
