@@ -79,5 +79,8 @@ export const CATALOG_V8: TypeDef[] = CATALOG_V7.flatMap((t): TypeDef[] => {
   return [t];
 });
 
+/** Catálogo de la versión de datos 10 (migración 10): subtipo «Polar» en «Capa intermedia». */
+export const CATALOG_V10: TypeDef[] = CATALOG_V8.map((t) => (t.category === 'OUTERWEAR' && t.name === 'Capa intermedia' ? { ...t, subtypes: [...(t.subtypes ?? []), 'Polar'] } : t));
+
 /** Catálogo vigente: el de la última migración. */
-export const CATALOG: TypeDef[] = CATALOG_V8;
+export const CATALOG: TypeDef[] = CATALOG_V10;

@@ -300,3 +300,19 @@ describe('migración 9: colores pedidos por objetivo', () => {
     expect(doc.tables.target).toEqual([{ id: 1, type_id: 1, subtype_id: null, desired_qty: 3, colors: '' }]);
   });
 });
+
+describe('migración 10: subtipo polar en capa intermedia', () => {
+  it('añade «Polar» sin tocar prendas ni objetivos existentes', () => {
+    const d = newDoc();
+    d.version = 9;
+    const capa = d.tables.garment_type.find((t) => t['name'] === 'Capa intermedia')!['id'] as number;
+    d.tables.garment_subtype = d.tables.garment_subtype.filter((s) => s['name'] !== 'Polar');
+    const cardigan = d.tables.garment_subtype.find((s) => s['type_id'] === capa && s['name'] === 'Cárdigan')!['id'] as number;
+    d.tables.garment = [{ id: 1, type_id: capa, subtype_id: cardigan, status: 'ACTIVE' }];
+    d.tables.target = [{ id: 1, type_id: capa, subtype_id: cardigan, desired_qty: 2, colors: '' }];
+    const { doc } = migrateDoc(d);
+    expect(doc.tables.garment_subtype.filter((s) => s['type_id'] === capa).map((s) => s['name'])).toContain('Polar');
+    expect(doc.tables.garment.map((g) => g['subtype_id'])).toEqual([cardigan]);
+    expect(doc.tables.target.map((x) => [x['subtype_id'], x['desired_qty']])).toEqual([[cardigan, 2]]);
+  });
+});
