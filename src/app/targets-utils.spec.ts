@@ -46,6 +46,15 @@ describe('targets-utils', () => {
     expect(plan.missing.map((m) => m.colorId)).toEqual([3]);
   });
 
+  it('planType: con sobrantes y sin color, es necesaria la de más estrellas y luego la adquirida más recientemente', () => {
+    const polo = (id: number, color: number, rank: number, on: string) => summary({ id, primaryColorId: color, conditionRank: rank, acquiredOn: on, subtypeId: null });
+    expect([...planType([row({ desiredQty: 1 })], [polo(1, 1, 3, '2026-05-01'), polo(2, 2, 1, '2025-01-01')]).needed]).toEqual([2]);
+    expect([...planType([row({ desiredQty: 1 })], [polo(1, 1, 2, '2025-01-01'), polo(2, 2, 2, '2026-05-01')]).needed]).toEqual([2]);
+    // con un color pedido que no existe en el armario, el hueco sigue faltando
+    const colors = [{ colorId: 9, name: 'verde', hex: '#0f0', covered: false }];
+    expect(planType([row({ desiredQty: 1, colors })], [polo(1, 1, 1, '2026-05-01')]).missing.length).toBe(1);
+  });
+
   it('planType: sin color, las mejores prendas ocupan los huecos y las no utilizables no cuentan', () => {
     const garments = [summary({ id: 1, conditionRank: 3 }), summary({ id: 2, conditionRank: 1 }), summary({ id: 3, conditionUsable: false, conditionRank: 1 })];
     const plan = planType([row({ desiredQty: 2 })], garments);
