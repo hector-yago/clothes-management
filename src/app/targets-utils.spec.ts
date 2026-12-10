@@ -1,6 +1,6 @@
 import { TargetRow } from './api';
 import { summary } from './testing';
-import { haveTone, light, planType, shoppingText, targetName, toBuy } from './targets-utils';
+import { buyList, haveTone, light, planType, shoppingText, targetName, toBuy } from './targets-utils';
 
 const row = (o: Partial<TargetRow>): TargetRow => ({
   id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 10, have: 8, unusable: 0, missing: 2, colors: [], ...o,
@@ -34,6 +34,24 @@ describe('targets-utils', () => {
     expect(toBuy(rows).map((r) => r.id)).toEqual([1, 2]);
     expect(shoppingText(rows)).toBe('- Camiseta: 2\n- Calcetines · Tobilleros: 4');
     expect(shoppingText([rows[2]])).toBe('');
+  });
+
+  it('buyList: falta, sustituir y no reemplazable combinables', () => {
+    const rows = [row({ desiredQty: 3, subtypeId: 10, subtypeName: 'Polo' })];
+    const g = (id: number, rank: number, color: number, sub = 10) => summary({ id, typeId: 1, subtypeId: sub, primaryColorId: color, conditionRank: rank, acquiredOn: '2026-01-01' });
+    const none = { falta: false, sustituir: false, noReemplazable: false };
+    // 3 huecos: una prenda de 5★ (rango 1), una de 2★ (rango 4) y una de 1★ (rango 5)
+    const garments = [g(1, 1, 1), g(2, 4, 1), g(3, 5, 1)];
+    const falta = buyList(rows, garments, { ...none, falta: true });
+    expect(falta).toEqual([]); // los tres huecos están ocupados
+    const sust = buyList(rows, garments, { ...none, sustituir: true });
+    expect(sust.map((i) => i.kind)).toEqual(['sustituir', 'sustituir']); // 2★ y 1★ ocupan hueco
+    // hay un sustituto de más de 2★ en el mismo subtipo: «no reemplazable» las quita
+    expect(buyList(rows, garments, { ...none, sustituir: true, noReemplazable: true })).toEqual([]);
+    // un subtipo sin sustituto sigue en la lista
+    const solo = [g(2, 4, 1), g(3, 5, 1)];
+    expect(buyList(rows, solo, { falta: true, sustituir: true, noReemplazable: true }).map((i) => i.kind)).toEqual(['falta', 'sustituir', 'sustituir']);
+    expect(buyList(rows, solo, none)).toEqual([]);
   });
 
   it('planType: 3 negros y 1 azul con objetivo negro, azul y verde', () => {

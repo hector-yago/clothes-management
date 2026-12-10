@@ -31,6 +31,7 @@ describe('TargetsPage', () => {
       storageStatus: vi.fn(async () => ({ persisted: true, usage: 1048576, quota: 104857600, nearLimit: false })),
       listCatalog: vi.fn(async (k: keyof typeof LOOKUPS) => LOOKUPS[k]),
       listTargets: vi.fn(async () => rows),
+      listGarments: vi.fn(async () => []),
       addTarget: vi.fn(async () => 9),
       setTargetQty: vi.fn(async () => undefined),
       setTargetColors: vi.fn(async () => undefined),
@@ -102,7 +103,7 @@ describe('TargetsPage', () => {
   it('sin objetivos o sin faltas muestra los avisos correspondientes', async () => {
     expect((await render([])).el.textContent).toContain('Define objetivos para ver qué comprar');
     TestBed.resetTestingModule();
-    expect((await render([row({ missing: 0, have: 10 })])).el.textContent).toContain('No te falta nada');
+    expect((await render([row({ desiredQty: 0, missing: 0, have: 0 })])).el.textContent).toContain('No hay nada que comprar');
   });
 
   it('+ crea el objetivo si no existía y − o editar lo cambian; recarga también al fallar', async () => {

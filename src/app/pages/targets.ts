@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { Api, Category, TargetRow, errorMessage } from '../api';
+import { Api, Category, GarmentSummary, TargetRow, errorMessage } from '../api';
 import { Store } from '../store';
 import { SVG_ICON, typeIcon } from '../type-icons';
-import { haveTone, targetName, toBuy } from '../targets-utils';
+import { buyList, buyName, haveTone, targetName } from '../targets-utils';
 
 /** Una línea editable: un subtipo, o un tipo sin subtipos (o el objetivo general de un tipo con subtipos). */
 export interface TargetEntry { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null; }
@@ -50,6 +50,10 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
     .cat .lbl { font-weight: 600; }
     .cat .sum { color: var(--muted); font-size: 13px; }
     ul { margin: 8px 0; padding-left: 20px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .chip { min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+    .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme='dark'] .chip.on { color: #0b1020; }
     .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border); vertical-align: -1px; margin: 0 2px 0 6px; }
     .colbtn { min-height: 44px; min-width: 44px; background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; }
     .colors { padding: 6px 14px 12px 40px; display: flex; flex-direction: column; gap: 8px; }
@@ -137,13 +141,18 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
     @if (!category()) {
     <div class="card">
       <h3 style="margin-top: 0">Lista de compra</h3>
-      @if (buy().length) {
-        <p>Te faltan <b>{{ totalMissing() }}</b> prendas en {{ buy().length }} {{ buy().length === 1 ? 'concepto' : 'conceptos' }}:</p>
+      <div class="chips" role="group" aria-label="Filtros de la lista de compra">
+        <button type="button" class="chip" [class.on]="fFalta()" [attr.aria-pressed]="fFalta()" (click)="fFalta.set(!fFalta())">Falta</button>
+        <button type="button" class="chip" [class.on]="fSustituir()" [attr.aria-pressed]="fSustituir()" (click)="fSustituir.set(!fSustituir())">Sustituir</button>
+        <button type="button" class="chip" [class.on]="fNoReemplazable()" [attr.aria-pressed]="fNoReemplazable()" (click)="fNoReemplazable.set(!fNoReemplazable())">No reemplazable</button>
+      </div>
+      @if (items().length) {
+        <p><b>{{ items().length }}</b> {{ items().length === 1 ? 'prenda' : 'prendas' }} en la lista:</p>
         <ul>
-          @for (r of buy(); track r.id) { <li>{{ name(r) }}: <b>{{ r.missing }}</b>@if (missingColors(r); as mc) { ({{ mc }}) }</li> }
+          @for (i of items(); track $index) { <li>{{ buyName(i) }}@if (i.colorName) { ({{ i.colorName }}) } · <span class="muted">{{ i.kind === 'falta' ? 'Falta' : 'Sustituir' }}</span></li> }
         </ul>
       } @else {
-        <p class="muted">{{ rows().length ? 'No te falta nada: todos los objetivos están cubiertos.' : 'Define objetivos para ver qué comprar.' }}</p>
+        <p class="muted">{{ rows().length ? 'No hay nada que comprar con estos filtros.' : 'Define objetivos para ver qué comprar.' }}</p>
       }
     </div>
     }
@@ -156,8 +165,14 @@ export class TargetsPage {
   protected readonly rows = signal<TargetRow[]>([]);
   protected readonly busy = signal(false);
   private readonly open = signal<ReadonlySet<number>>(new Set());
-  protected readonly buy = computed(() => toBuy(this.rows()));
-  protected readonly totalMissing = computed(() => this.buy().reduce((n, r) => n + r.missing, 0));
+  private readonly garments = signal<GarmentSummary[]>([]);
+  protected readonly fFalta = signal(true);
+  protected readonly fSustituir = signal(false);
+  protected readonly fNoReemplazable = signal(false);
+  protected readonly items = computed(() =>
+    buyList(this.rows(), this.garments(), { falta: this.fFalta(), sustituir: this.fSustituir(), noReemplazable: this.fNoReemplazable() }),
+  );
+  protected readonly buyName = buyName;
   protected readonly name = targetName;
   protected readonly tone = haveTone;
   private readonly sanitizer = inject(DomSanitizer);
@@ -239,10 +254,6 @@ export class TargetsPage {
     const ids = (e.row?.colors ?? []).map((c) => c.colorId);
     return ids.length < this.qty(e) ? [...ids, 0] : ids;
   }
-  /** Colores pedidos que aún no tienes, para la lista de compra. */
-  protected missingColors(r: TargetRow): string {
-    return r.colors.filter((c) => !c.covered).map((c) => c.name).join(', ');
-  }
   protected async setColor(e: TargetEntry, index: number, colorId: number): Promise<void> {
     if (!e.row) return;
     const ids = e.row.colors.map((c) => c.colorId);
@@ -271,7 +282,9 @@ export class TargetsPage {
   }
 
   private async load(): Promise<void> {
-    this.rows.set(await this.api.bridge.listTargets());
+    const [rows, garments] = await Promise.all([this.api.bridge.listTargets(), this.api.bridge.listGarments()]);
+    this.rows.set(rows);
+    this.garments.set(garments);
   }
 
   private async run(fn: () => Promise<void>): Promise<void> {

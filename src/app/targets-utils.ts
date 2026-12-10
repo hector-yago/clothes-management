@@ -67,3 +67,40 @@ export function planType(rows: TargetRow[], garments: GarmentSummary[]): TypePla
   }
   return { needed, missing };
 }
+export interface BuyFilters { falta: boolean; sustituir: boolean; noReemplazable: boolean; }
+export interface BuyItem { kind: 'falta' | 'sustituir'; typeId: number; typeName: string; subtypeId: number | null; subtypeName: string | null; colorName: string | null; }
+
+/** Rango de estado a partir del cual una prenda tiene 2 estrellas o menos (6 − rango ≤ 2). */
+const WEAK_RANK = 4;
+
+/**
+ * Lista de compra ajustada. «Falta»: huecos de objetivo sin prenda. «Sustituir»: prendas necesarias con 2 estrellas o menos.
+ * «No reemplazable»: quita los que ya tienen un sustituto de más de 2 estrellas en el mismo subtipo (cualquier color;
+ * si el hueco no tiene subtipo, cualquier prenda del tipo).
+ */
+export function buyList(rows: TargetRow[], garments: GarmentSummary[], f: BuyFilters): BuyItem[] {
+  const out: BuyItem[] = [];
+  const typeIds = [...new Set(rows.map((r) => r.typeId))];
+  for (const typeId of typeIds) {
+    const ofType = garments.filter((g) => g.typeId === typeId);
+    const plan = planType(rows.filter((r) => r.typeId === typeId), ofType);
+    const typeName = rows.find((r) => r.typeId === typeId)!.typeName;
+    const subName = (id: number | null) => rows.find((r) => r.typeId === typeId && r.subtypeId === id)?.subtypeName ?? ofType.find((g) => g.subtypeId === id)?.subtypeName ?? null;
+    const items: BuyItem[] = [];
+    if (f.falta) for (const m of plan.missing) items.push({ kind: 'falta', typeId, typeName, subtypeId: m.subtypeId, subtypeName: m.subtypeName, colorName: m.colorName });
+    if (f.sustituir) {
+      for (const g of ofType) {
+        if (g.status === 'ACTIVE' && plan.needed.has(g.id) && g.conditionRank >= WEAK_RANK) {
+          items.push({ kind: 'sustituir', typeId, typeName, subtypeId: g.subtypeId, subtypeName: subName(g.subtypeId), colorName: g.primaryColorName });
+        }
+      }
+    }
+    const replaced = (i: BuyItem) => ofType.some((g) => g.status === 'ACTIVE' && g.conditionUsable && g.conditionRank < WEAK_RANK && (i.subtypeId === null || g.subtypeId === i.subtypeId));
+    out.push(...(f.noReemplazable ? items.filter((i) => !replaced(i)) : items));
+  }
+  return out;
+}
+
+export function buyName(i: Pick<BuyItem, 'typeName' | 'subtypeName'>): string {
+  return i.subtypeName ? `${i.typeName} · ${i.subtypeName}` : i.typeName;
+}
