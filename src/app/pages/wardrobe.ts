@@ -50,7 +50,7 @@ import { CATEGORY_TILES } from './targets';
     .split-h { margin: 6px 0 0; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); }
     .missing-h { margin: 16px 0 4px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); }
     .card.missing { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border-color: var(--danger); }
-    .pending { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 8px 0 16px; text-decoration: none; }
+    .pending { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 8px 0 8px; text-decoration: none; }
     .back { display: inline-flex; align-items: center; min-height: 44px; margin-right: 8px; }
   `,
   template: `
@@ -66,6 +66,7 @@ import { CATEGORY_TILES } from './targets';
         }
       </div>
       <a class="btn pending" routerLink="/armario/pendientes">Ver prendas pendientes de revisar</a>
+      <a class="btn pending" routerLink="/armario/deshechar">Ver prendas a deshechar</a>
     } @else if (type() === null) {
       <p><a class="back" routerLink="/armario">← Categorías</a><b>{{ categoryLabel() }}</b></p>
       <div class="cats">
