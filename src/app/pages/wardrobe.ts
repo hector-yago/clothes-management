@@ -43,7 +43,7 @@ import { CATEGORY_TILES } from './targets';
     .cat .sum { color: var(--muted); font-size: 13px; }
     .tag { font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 8px; border: 1px solid var(--border); }
     .tag.need { color: var(--ok, #1a7f37); border-color: currentColor; }
-    .tag.spare { color: var(--muted); }
+    .tag.spare { color: var(--danger); border-color: currentColor; }
     .missing-h { margin: 16px 0 4px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); }
     .card.missing { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border-color: var(--danger); }
     .pending { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 8px 0 16px; text-decoration: none; }
