@@ -249,11 +249,10 @@ export class GarmentPage {
       if (this.model.id === null) {
         if (this.pendingPhoto) await this.api.bridge.setPhoto(id, this.pendingPhoto);
         this.store.notify('Prenda creada.');
-        await this.router.navigate(['/armario', id]);
       } else {
-        await this.load(id, true);
         this.store.notify('Guardado.');
       }
+      await this.router.navigate(['/armario'], { queryParams: this.backParams() });
     });
   }
 

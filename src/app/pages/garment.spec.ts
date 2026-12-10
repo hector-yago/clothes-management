@@ -89,7 +89,7 @@ describe('GarmentPage', () => {
     await cmp.save();
     expect(bridge['saveGarment']).toHaveBeenCalledWith(expect.objectContaining({ id: null, typeId: 1, seasonIds: [60] }));
     expect(bridge['setPhoto']).toHaveBeenCalledWith(7, 'foto-pendiente-1');
-    expect(router.navigate).toHaveBeenCalledWith(['/armario', 7]);
+    expect(router.navigate).toHaveBeenCalledWith(['/armario'], expect.anything());
   });
 
   it('muestra los errores del servidor sin navegar', async () => {
