@@ -1,4 +1,4 @@
-import { addMonths, colorLabel, garmentTitle, needsReview, today, conditionStars, conditionStarsLabel } from './garment-utils';
+import { actionTag, addMonths, colorLabel, garmentTitle, needsReview, today, conditionStars, conditionStarsLabel } from './garment-utils';
 
 describe('garment-utils', () => {
   it('addMonths ajusta fin de mes y cruza años', () => {
@@ -45,5 +45,17 @@ describe('garment-utils', () => {
     expect(conditionStars(3)).toBe('★★★☆☆');
     expect(conditionStars(5)).toBe('★☆☆☆☆');
     expect(conditionStarsLabel(1)).toBe('5 de 5 estrellas');
+  });
+
+  it('actionTag: Tirar, Donar y Sustituir según estrellas, categoría y necesidad', () => {
+    const g = (stars: number, typeCategory = 'TOP') => ({ status: 'ACTIVE' as const, conditionRank: 6 - stars, typeCategory: typeCategory as never });
+    expect(actionTag(g(1), true)).toBe('Tirar');
+    expect(actionTag(g(2, 'UNDERWEAR'), true)).toBe('Tirar');
+    expect(actionTag(g(3, 'UNDERWEAR'), false)).toBeNull();
+    expect(actionTag(g(2), false)).toBe('Donar');
+    expect(actionTag(g(2), true)).toBe('Sustituir');
+    expect(actionTag(g(2), null)).toBeNull();
+    expect(actionTag(g(4), false)).toBeNull();
+    expect(actionTag({ ...g(1), status: 'DISCARDED' as never }, false)).toBeNull();
   });
 });

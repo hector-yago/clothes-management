@@ -59,3 +59,24 @@ export function pendingReview(g: ReviewFields, now = today()): boolean {
   const c = new Date(y, m - 1, d - PENDING_DAYS);
   return reference < `${c.getFullYear()}-${pad(c.getMonth() + 1)}-${pad(c.getDate())}`;
 }
+
+export type ActionTag = 'Tirar' | 'Donar' | 'Sustituir';
+
+/** Estrellas (1–5) de un rango de estado. */
+export function starCount(rank: number): number {
+  return Math.min(5, Math.max(1, 6 - Math.round(rank)));
+}
+
+/**
+ * Etiqueta de acción según estrellas: 1★ → Tirar; ropa interior ≤ 2★ → Tirar; resto con 2★ → Donar si no es
+ * necesaria o Sustituir si lo es. `needed` es null si el tipo no tiene objetivos (no se sabe: no hay Donar/Sustituir).
+ */
+export function actionTag(g: Pick<GarmentSummary, 'status' | 'conditionRank' | 'typeCategory'>, needed: boolean | null): ActionTag | null {
+  if (g.status !== 'ACTIVE') return null;
+  const stars = starCount(g.conditionRank);
+  if (stars === 1) return 'Tirar';
+  if (stars !== 2) return null;
+  if (g.typeCategory === 'UNDERWEAR') return 'Tirar';
+  if (needed === null) return null;
+  return needed ? 'Sustituir' : 'Donar';
+}
