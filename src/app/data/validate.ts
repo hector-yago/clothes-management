@@ -87,4 +87,9 @@ export function validateDoc(doc: Doc): void {
   });
   check('review', (r) => (typeof r['reviewed_on'] === 'string' && DATE.test(r['reviewed_on']) ? null : 'fecha de revisión no válida'));
   check('target', (r) => (Number.isInteger(r['desired_qty']) && (r['desired_qty'] as number) >= 0 && (r['desired_qty'] as number) <= 999 ? null : 'cantidad no válida'));
+  check('target', (r) => {
+    const raw = r['colors'];
+    if (raw === undefined || raw === null || raw === '') return null;
+    return String(raw).split(',').every((v) => ids.color.has(Number(v))) ? null : 'colors apunta a un color que no existe';
+  });
 }

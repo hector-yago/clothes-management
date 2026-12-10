@@ -50,6 +50,10 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
     .cat .lbl { font-weight: 600; }
     .cat .sum { color: var(--muted); font-size: 13px; }
     ul { margin: 8px 0; padding-left: 20px; }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border); vertical-align: -1px; margin: 0 2px 0 6px; }
+    .colbtn { min-height: 44px; min-width: 44px; background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; }
+    .colors { padding: 6px 14px 12px 40px; display: flex; flex-direction: column; gap: 8px; }
+    .colors select { min-height: 44px; font: inherit; max-width: 100%; }
   `,
   template: `
     <h2>Prendas deseadas</h2>
@@ -79,9 +83,10 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
         @if (g.leaf) {
           @let e = g.entries[0];
           <div class="line">
-            <span class="name"><span class="tico" aria-hidden="true" [innerHTML]="ico(g.icon)"></span><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
+            <span class="name"><span class="tico" aria-hidden="true" [innerHTML]="ico(g.icon)"></span><b>{{ g.name }}</b> @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> } @if (e.row) { @for (c of e.row.colors; track $index) { <span class="swatch" [style.background]="c.hex" [attr.title]="c.name + (c.covered ? '' : ' (te falta)')"></span> } }</span>
             <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
           </div>
+          <ng-container *ngTemplateOutlet="colorsPanel; context: { e: e }" />
         } @else {
           <button class="head" type="button" [attr.aria-expanded]="isOpen(g.typeId)" (click)="toggle(g.typeId)">
             <span class="chev" aria-hidden="true">{{ isOpen(g.typeId) ? '▾' : '▸' }}</span>
@@ -91,9 +96,10 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
           @if (isOpen(g.typeId)) {
             @for (e of g.entries; track e.key) {
               <div class="line">
-                <span class="name sub">{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> }</span>
+                <span class="name sub">{{ e.name }} @if (e.row) { <span class="muted">· <span [class]="tone(e.row.have, e.row.desiredQty)">tengo <b>{{ e.row.have }}</b></span></span> } @if (e.row) { @for (c of e.row.colors; track $index) { <span class="swatch" [style.background]="c.hex" [attr.title]="c.name + (c.covered ? '' : ' (te falta)')"></span> } }</span>
                 <ng-container *ngTemplateOutlet="stepper; context: { e: e }" />
               </div>
+              <ng-container *ngTemplateOutlet="colorsPanel; context: { e: e }" />
             }
           }
         }
@@ -102,8 +108,26 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
       @if (category()) { <p class="muted">No hay tipos de prenda en esta categoría.</p> }
     }
 
+    <ng-template #colorsPanel let-e="e">
+      @if (e.row && isColorsOpen(e.key)) {
+        <div class="colors">
+          @for (c of colorSlots(e); track $index) {
+            <label>Prenda {{ $index + 1 }}:
+              <select [attr.aria-label]="'Color de la prenda ' + ($index + 1) + ' de ' + e.name" (change)="setColor(e, $index, +$any($event.target).value)">
+                <option value="0" [selected]="c === 0">{{ c === 0 ? 'Añadir color…' : 'Cualquier color' }}</option>
+                @for (k of colorOptions(); track k.id) { <option [value]="k.id" [selected]="k.id === c">{{ k.name }}</option> }
+              </select>
+            </label>
+          }
+        </div>
+      }
+    </ng-template>
+
     <ng-template #stepper let-e="e">
       <span class="stepper">
+        @if (e.row && qty(e) > 0) {
+          <button type="button" class="colbtn" [attr.aria-expanded]="isColorsOpen(e.key)" [attr.aria-label]="'Colores de ' + e.name" (click)="toggleColors(e.key)">🎨</button>
+        }
         <button type="button" [attr.aria-label]="'Quitar una de ' + e.name" [disabled]="qty(e) <= 0 || busy()" (click)="step(e, -1)">−</button>
         <input type="number" inputmode="numeric" min="0" max="999" [attr.aria-label]="'Objetivo de ' + e.name" [value]="qty(e)" (change)="setQty(e, $any($event.target).valueAsNumber)" />
         <button type="button" [attr.aria-label]="'Añadir una de ' + e.name" [disabled]="qty(e) >= 999 || busy()" (click)="step(e, 1)">+</button>
@@ -116,7 +140,7 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
       @if (buy().length) {
         <p>Te faltan <b>{{ totalMissing() }}</b> prendas en {{ buy().length }} {{ buy().length === 1 ? 'concepto' : 'conceptos' }}:</p>
         <ul>
-          @for (r of buy(); track r.id) { <li>{{ name(r) }}: <b>{{ r.missing }}</b></li> }
+          @for (r of buy(); track r.id) { <li>{{ name(r) }}: <b>{{ r.missing }}</b>@if (missingColors(r); as mc) { ({{ mc }}) }</li> }
         </ul>
       } @else {
         <p class="muted">{{ rows().length ? 'No te falta nada: todos los objetivos están cubiertos.' : 'Define objetivos para ver qué comprar.' }}</p>
@@ -201,6 +225,34 @@ export class TargetsPage {
   }
 
   protected qty = (e: TargetEntry) => e.row?.desiredQty ?? 0;
+
+  private readonly colorsOpen = signal<ReadonlySet<string>>(new Set());
+  protected isColorsOpen = (key: string) => this.colorsOpen().has(key);
+  protected toggleColors(key: string): void {
+    const s = new Set(this.colorsOpen());
+    if (!s.delete(key)) s.add(key);
+    this.colorsOpen.set(s);
+  }
+  protected readonly colorOptions = computed(() => this.store.lookups().colors.filter((c) => c.active).map((c) => ({ id: c.id as number, name: String(c['name']) })));
+  /** Un selector por color ya pedido más uno vacío para añadir otro (mientras queden prendas sin color). */
+  protected colorSlots(e: TargetEntry): number[] {
+    const ids = (e.row?.colors ?? []).map((c) => c.colorId);
+    return ids.length < this.qty(e) ? [...ids, 0] : ids;
+  }
+  /** Colores pedidos que aún no tienes, para la lista de compra. */
+  protected missingColors(r: TargetRow): string {
+    return r.colors.filter((c) => !c.covered).map((c) => c.name).join(', ');
+  }
+  protected async setColor(e: TargetEntry, index: number, colorId: number): Promise<void> {
+    if (!e.row) return;
+    const ids = e.row.colors.map((c) => c.colorId);
+    if (colorId === 0) ids.splice(index, 1);
+    else ids[index] = colorId;
+    const id = e.row.id;
+    await this.run(async () => {
+      try { await this.api.bridge.setTargetColors(id, ids); } finally { await this.load(); }
+    });
+  }
 
   protected async step(e: TargetEntry, delta: number): Promise<void> {
     await this.setQty(e, this.qty(e) + delta);

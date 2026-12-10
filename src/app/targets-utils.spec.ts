@@ -2,7 +2,7 @@ import { TargetRow } from './api';
 import { haveTone, light, shoppingText, targetName, toBuy } from './targets-utils';
 
 const row = (o: Partial<TargetRow>): TargetRow => ({
-  id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 10, have: 8, unusable: 0, missing: 2, ...o,
+  id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 10, have: 8, unusable: 0, missing: 2, colors: [], ...o,
 });
 
 describe('targets-utils', () => {

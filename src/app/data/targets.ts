@@ -1,4 +1,4 @@
-import type { TargetInput, TargetRow } from '../api';
+import type { TargetColor, TargetInput, TargetRow } from '../api';
 import { Doc, Row, findRow, nextId } from './doc';
 
 /**
@@ -6,15 +6,21 @@ import { Doc, Row, findRow, nextId } from './doc';
  * «Tengo» = prendas ACTIVAS con estado utilizable. Un objetivo de tipo cuenta todas las del tipo;
  * uno de subtipo, solo las de ese subtipo. Las de mal estado (no utilizables) se informan aparte.
  */
-function counts(doc: Doc, x: Row): { have: number; unusable: number } {
+function counts(doc: Doc, x: Row): { have: number; unusable: number; usableColors: unknown[] } {
   let have = 0, unusable = 0;
+  const usableColors: unknown[] = [];
   for (const g of doc.tables.garment) {
     if (g['status'] !== 'ACTIVE' || g['type_id'] !== x['type_id']) continue;
     if (x['subtype_id'] !== null && g['subtype_id'] !== x['subtype_id']) continue;
-    if (findRow(doc, 'condition', g['condition_id'])!['usable']) have++;
+    if (findRow(doc, 'condition', g['condition_id'])!['usable']) { have++; usableColors.push(g['primary_color_id']); }
     else unusable++;
   }
-  return { have, unusable };
+  return { have, unusable, usableColors };
+}
+
+/** Colores pedidos de un objetivo (`colors`: ids separados por comas, uno por prenda deseada). */
+export function parseColors(raw: unknown): number[] {
+  return String(raw ?? '').split(',').filter((v) => v !== '').map(Number);
 }
 
 const order = (doc: Doc, x: Row): [number, string, number, number, string] => {
@@ -32,11 +38,18 @@ export function listTargets(doc: Doc): TargetRow[] {
     .map((x) => {
       const t = findRow(doc, 'garment_type', x['type_id'])!;
       const s = x['subtype_id'] === null ? null : findRow(doc, 'garment_subtype', x['subtype_id'])!;
-      const { have, unusable } = counts(doc, x);
+      const { have, unusable, usableColors } = counts(doc, x);
       const desiredQty = x['desired_qty'] as number;
+      const free = [...usableColors];
+      const colors: TargetColor[] = parseColors(x['colors']).slice(0, desiredQty).map((colorId) => {
+        const c = findRow(doc, 'color', colorId);
+        const i = free.indexOf(colorId);
+        if (i >= 0) free.splice(i, 1);
+        return { colorId, name: c ? String(c['name']) : '?', hex: c ? String(c['hex']) : '#9aa1ae', covered: i >= 0 };
+      });
       return {
         id: x['id'] as number, typeId: x['type_id'] as number, typeName: String(t['name']), subtypeId: s ? (s['id'] as number) : null,
-        subtypeName: s ? String(s['name']) : null, desiredQty, have, unusable, missing: Math.max(0, desiredQty - have),
+        subtypeName: s ? String(s['name']) : null, desiredQty, have, unusable, missing: Math.max(0, desiredQty - have), colors,
       };
     });
 }
@@ -68,7 +81,7 @@ export function addTarget(doc: Doc, input: TargetInput): number {
     throw new Error('Ya hay un objetivo para ese tipo y subtipo');
   }
   const id = nextId(doc, 'target');
-  doc.tables.target.push({ id, type_id: typeId, subtype_id: subtypeId, desired_qty: qty });
+  doc.tables.target.push({ id, type_id: typeId, subtype_id: subtypeId, desired_qty: qty, colors: '' });
   return id;
 }
 
@@ -83,4 +96,18 @@ export function removeTarget(doc: Doc, id: unknown): void {
   const x = findRow(doc, 'target', id);
   if (!x) throw new Error('El objetivo ya no existe');
   doc.tables.target = doc.tables.target.filter((r) => r !== x);
+}
+
+/** Fija los colores pedidos (uno por prenda deseada, como mucho tantos como la cantidad objetivo). */
+export function setTargetColors(doc: Doc, id: unknown, colorIds: unknown): void {
+  const x = findRow(doc, 'target', id);
+  if (!x) throw new Error('El objetivo ya no existe');
+  if (!Array.isArray(colorIds)) throw new Error('Datos no válidos');
+  if (colorIds.length > (x['desired_qty'] as number)) throw new Error('Hay más colores que prendas deseadas');
+  const ids = colorIds.map((c) => {
+    const row = findRow(doc, 'color', c);
+    if (!row) throw new Error('«Color» no existe');
+    return row['id'] as number;
+  });
+  x['colors'] = ids.join(',');
 }

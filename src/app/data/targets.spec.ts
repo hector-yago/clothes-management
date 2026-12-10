@@ -1,7 +1,7 @@
 import { saveCatalogItem, listCatalog, removeCatalogItem } from './catalogs';
 import { Doc } from './doc';
 import { addReview, deleteGarment, saveGarment } from './garments';
-import { addTarget, listTargets, removeTarget, setTargetQty } from './targets';
+import { addTarget, listTargets, removeTarget, setTargetColors, setTargetQty } from './targets';
 import { base, fresh, id } from './test-helpers';
 
 function garment(d: Doc, { type = 'Camiseta', subtype = null as string | null, cond = 'Bueno' } = {}): number {
@@ -114,5 +114,30 @@ describe('objetivos', () => {
     const t = saveCatalogItem(d, 'types', { name: 'Bufanda lana', category: 'ACCESSORY', sizeSystem: 'ONE' });
     addTarget(d, { typeId: t, subtypeId: null, desiredQty: 2 });
     expect(() => removeCatalogItem(d, 'types', t)).toThrow('en uso');
+  });
+});
+
+describe('colores por objetivo', () => {
+  it('guarda un color por prenda y marca cuáles cubren las prendas que tienes', () => {
+    const d = fresh();
+    const t = target(d, 'Camiseta', 3);
+    const [blanco, negro, azul] = ['Blanco', 'Negro', 'Azul'].map((n) => id(d, 'color', n));
+    garment(d); // la prenda de prueba (base) tiene un color principal fijo
+    const own = d.tables.garment[0]['primary_color_id'] as number;
+    setTargetColors(d, t, [blanco, negro, azul]);
+    const r = row(d, 'Camiseta');
+    expect(r.colors.map((c) => c.name)).toEqual(['Blanco', 'Negro', 'Azul']);
+    expect(r.colors.map((c) => c.covered)).toEqual([blanco, negro, azul].map((c) => c === own));
+  });
+
+  it('rechaza más colores que prendas, colores inexistentes y objetivos ausentes', () => {
+    const d = fresh();
+    const t = target(d, 'Camiseta', 1);
+    const blanco = id(d, 'color', 'Blanco');
+    expect(() => setTargetColors(d, t, [blanco, blanco])).toThrow('más colores');
+    expect(() => setTargetColors(d, t, [9999])).toThrow('no existe');
+    expect(() => setTargetColors(d, 9999, [])).toThrow('ya no existe');
+    setTargetColors(d, t, []);
+    expect(row(d, 'Camiseta').colors).toEqual([]);
   });
 });

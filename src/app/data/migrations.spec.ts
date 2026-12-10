@@ -290,3 +290,13 @@ describe('migración 8: camiseta técnica, pantalón de vestir y chubasquero', (
     expect(doc.tables.target.map((x) => [x['type_id'], x['subtype_id'], x['desired_qty']])).toEqual([[largo, chino, 3]]);
   });
 });
+
+describe('migración 9: colores pedidos por objetivo', () => {
+  it('añade la columna colors vacía a los objetivos existentes', () => {
+    const d = newDoc();
+    d.version = 8;
+    d.tables.target = [{ id: 1, type_id: 1, subtype_id: null, desired_qty: 3 }];
+    const { doc } = migrateDoc(d);
+    expect(doc.tables.target).toEqual([{ id: 1, type_id: 1, subtype_id: null, desired_qty: 3, colors: '' }]);
+  });
+});

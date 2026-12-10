@@ -78,6 +78,11 @@ export const MIGRATIONS: Migration[] = [
     name: 'camiseta técnica, pantalón de vestir y chubasquero',
     up(doc) { reconcileCatalog(doc, CATALOG_V8); },
   },
+  {
+    to: 9,
+    name: 'colores pedidos por objetivo',
+    up(doc) { for (const x of doc.tables.target ?? []) x['colors'] ??= ''; },
+  },
 ];
 
 /** Renombra (para conservar prendas y objetivos) lo que la migración 5 cambia y funde «Plumas largo» en «Plumas». */

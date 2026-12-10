@@ -10,7 +10,7 @@ export const TABLES = [
 export type TableName = (typeof TABLES)[number];
 
 /** Versión del documento guardado en IndexedDB. Cada cambio de forma exige una migración nueva (migrations.ts). */
-export const DOC_VERSION = 8;
+export const DOC_VERSION = 9;
 
 /** Documento completo de la aplicación: se guarda entero (JSON) y las fotos aparte como Blob. */
 export interface Doc {

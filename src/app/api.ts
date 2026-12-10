@@ -55,8 +55,10 @@ export interface ReviewInput { reviewedOn: string; conditionId: number | null; n
 
 export interface TargetRow {
   id: number; typeId: number; typeName: string; subtypeId: number | null; subtypeName: string | null;
-  desiredQty: number; have: number; unusable: number; missing: number;
+  desiredQty: number; have: number; unusable: number; missing: number; colors: TargetColor[];
 }
+/** Color pedido para una de las prendas del objetivo; `covered` si hay una prenda utilizable de ese color principal. */
+export interface TargetColor { colorId: number; name: string; hex: string; covered: boolean; }
 export interface TargetInput { typeId: number | null; subtypeId: number | null; desiredQty: number | null; }
 
 export interface Bridge {
@@ -77,6 +79,7 @@ export interface Bridge {
   listTargets(): Promise<TargetRow[]>;
   addTarget(item: TargetInput): Promise<number>;
   setTargetQty(id: number, qty: number): Promise<void>;
+  setTargetColors(id: number, colorIds: number[]): Promise<void>;
   removeTarget(id: number): Promise<void>;
   exportShoppingCsv(): Promise<{ path: string; count: number } | null>;
   createBackup(): Promise<BackupResult | null>;

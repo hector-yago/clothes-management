@@ -4,7 +4,7 @@ import { LOOKUPS, stubMatchMedia } from '../testing';
 import { TargetsPage } from './targets';
 
 const row = (o: Partial<TargetRow>): TargetRow => ({
-  id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 10, have: 8, unusable: 1, missing: 2, ...o,
+  id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 10, have: 8, unusable: 1, missing: 2, colors: [], ...o,
 });
 
 type Entry = { key: string; typeId: number; subtypeId: number | null; name: string; row: TargetRow | null };
@@ -33,6 +33,7 @@ describe('TargetsPage', () => {
       listTargets: vi.fn(async () => rows),
       addTarget: vi.fn(async () => 9),
       setTargetQty: vi.fn(async () => undefined),
+      setTargetColors: vi.fn(async () => undefined),
       removeTarget: vi.fn(async () => undefined),
       exportShoppingCsv: vi.fn(async () => ({ path: 'x.csv', count: 2 })),
     };

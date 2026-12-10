@@ -193,6 +193,9 @@ export class DataService implements Bridge {
   setTargetQty(id: number, qty: number): Promise<void> {
     return this.write((d) => targets.setTargetQty(d, id, qty));
   }
+  setTargetColors(id: number, colorIds: number[]): Promise<void> {
+    return this.write((d) => targets.setTargetColors(d, id, colorIds));
+  }
   removeTarget(id: number): Promise<void> {
     return this.write((d) => targets.removeTarget(d, id));
   }
