@@ -1,5 +1,6 @@
 import { TargetRow } from './api';
-import { haveTone, light, shoppingText, targetName, toBuy } from './targets-utils';
+import { summary } from './testing';
+import { haveTone, light, planType, shoppingText, targetName, toBuy } from './targets-utils';
 
 const row = (o: Partial<TargetRow>): TargetRow => ({
   id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 10, have: 8, unusable: 0, missing: 2, colors: [], ...o,
@@ -33,5 +34,22 @@ describe('targets-utils', () => {
     expect(toBuy(rows).map((r) => r.id)).toEqual([1, 2]);
     expect(shoppingText(rows)).toBe('- Camiseta: 2\n- Calcetines · Tobilleros: 4');
     expect(shoppingText([rows[2]])).toBe('');
+  });
+
+  it('planType: 3 negros y 1 azul con objetivo negro, azul y verde', () => {
+    const g = (id: number, color: number, rank: number, created: string) =>
+      summary({ id, primaryColorId: color, conditionRank: rank, acquiredOn: created, subtypeId: null });
+    const garments = [g(1, 1, 2, '2026-01-01'), g(2, 1, 1, '2026-02-01'), g(3, 1, 1, '2026-03-01'), g(4, 2, 2, '2026-01-01')];
+    const colors = [1, 2, 3].map((colorId) => ({ colorId, name: `c${colorId}`, hex: '#000', covered: false }));
+    const plan = planType([row({ desiredQty: 3, colors })], garments);
+    expect([...plan.needed].sort()).toEqual([3, 4]); // el negro con más estrellas y más reciente, y el azul
+    expect(plan.missing.map((m) => m.colorId)).toEqual([3]);
+  });
+
+  it('planType: sin color, las mejores prendas ocupan los huecos y las no utilizables no cuentan', () => {
+    const garments = [summary({ id: 1, conditionRank: 3 }), summary({ id: 2, conditionRank: 1 }), summary({ id: 3, conditionUsable: false, conditionRank: 1 })];
+    const plan = planType([row({ desiredQty: 2 })], garments);
+    expect([...plan.needed].sort()).toEqual([1, 2]);
+    expect(plan.missing).toEqual([]);
   });
 });

@@ -171,6 +171,9 @@ export class GarmentPage {
   readonly id = input<string | undefined>();
   /** Tipo con el que se abre el alta («?tipo=3»), para que la prenda nueva ya lo traiga elegido. */
   readonly tipo = input<string | undefined>();
+  /** Subtipo y color principal con los que se abre el alta desde un hueco de los objetivos (?subtipo=5&color=2). */
+  readonly subtipo = input<string | undefined>();
+  readonly color = input<string | undefined>();
 
   protected model: GarmentInput = emptyModel();
   protected review: ReviewInput = { reviewedOn: today(), conditionId: null, notes: null };
@@ -195,6 +198,9 @@ export class GarmentPage {
         const t = Number(this.tipo());
         if (this.model.id === null && this.model.typeId === null && Number.isInteger(t) && this.store.lookups().types.some((x) => x.id === t && x.active)) {
           this.model.typeId = t;
+          const st = Number(this.subtipo()), co = Number(this.color());
+          if (this.subtipo() && this.subtypes().some((s) => s.id === st)) this.model.subtypeId = st;
+          if (this.color() && this.colors(null).some((x) => x.id === co)) this.model.primaryColorId = co;
           this.onTypeChange();
         }
         return;

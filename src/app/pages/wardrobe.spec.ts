@@ -20,7 +20,10 @@ describe('WardrobePage', () => {
       getSettings: async () => ({ theme: 'light' }),
       listCatalog: async (k: keyof typeof LOOKUPS) => (k === 'types' ? types : LOOKUPS[k]),
       listGarments: vi.fn(async () => garments),
-      listTargets: async () => [{ typeId: 1, desiredQty: 2 }, { typeId: 1, desiredQty: 1 }],
+      listTargets: async () => [
+        { id: 1, typeId: 1, typeName: 'Camiseta', subtypeId: null, subtypeName: null, desiredQty: 2, have: 2, unusable: 0, missing: 0, colors: [] },
+        { id: 2, typeId: 1, typeName: 'Camiseta', subtypeId: 10, subtypeName: 'Polo', desiredQty: 1, have: 1, unusable: 0, missing: 0, colors: [{ colorId: 99, name: 'Verde', hex: '#0a0', covered: false }] },
+      ],
     };
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Api, useValue: { available: true, bridge } }] });
     const fixture = TestBed.createComponent(WardrobePage);
@@ -28,7 +31,7 @@ describe('WardrobePage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const cards = () => [...el.querySelectorAll('a.card b')].map((b) => b.textContent?.trim());
+    const cards = () => [...el.querySelectorAll('a.card:not(.missing) b')].map((b) => b.textContent?.trim());
     const tiles = () => [...el.querySelectorAll('a.cat')].map((a) => ['.lbl', '.sum'].map((c) => a.querySelector(c)?.textContent?.trim()).join(' '));
     return { fixture, el, cards, tiles, cmp: fixture.componentInstance as unknown as Record<string, { set(v: unknown): void }> };
   }
@@ -92,5 +95,14 @@ describe('WardrobePage', () => {
     fixture.detectChanges();
     expect(el.querySelector('.search button')?.textContent).toContain('Filtros (1)');
     expect(el.querySelector('.sheet .btn.pri')?.textContent).toContain('Ver 1 prendas');
+  });
+
+  it('marca qué prendas son necesarias y muestra lo que falta con el alta prerrellenada', async () => {
+    const { el } = await render({ cat: 'TOP', tipo: '1' });
+    expect([...el.querySelectorAll('a.card:not(.missing) .tag')].map((t) => t.textContent?.trim())).toEqual(['Necesaria', 'Necesaria']);
+    const missing = el.querySelector('a.card.missing');
+    expect(missing?.textContent).toContain('Camiseta · Polo');
+    expect(missing?.textContent).toContain('Verde');
+    expect(missing?.getAttribute('href')).toBe('/armario/nueva?tipo=1&subtipo=10&color=99');
   });
 });

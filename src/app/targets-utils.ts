@@ -1,4 +1,4 @@
-import { TargetRow } from './api';
+import { GarmentSummary, TargetRow } from './api';
 
 export type Light = 'ok' | 'warn' | 'bad';
 
@@ -30,4 +30,40 @@ export function toBuy(rows: TargetRow[]): TargetRow[] {
 /** Lista de compra en texto plano, lista para pegar en un mensaje o nota. */
 export function shoppingText(rows: TargetRow[]): string {
   return toBuy(rows).map((r) => `- ${targetName(r)}: ${r.missing}`).join('\n');
+}
+
+
+/** Prenda deseada que aún no se tiene: se muestra como hueco a comprar, con lo que ya se sabe de ella. */
+export interface MissingSlot { subtypeId: number | null; subtypeName: string | null; colorId: number | null; colorName: string | null; colorHex: string | null; }
+export interface TypePlan { needed: Set<number>; missing: MissingSlot[]; }
+
+/** Primero las de más estrellas (menor rango) y, a igualdad, la más reciente. */
+function byValue(a: GarmentSummary, b: GarmentSummary): number {
+  const date = (g: GarmentSummary) => g.acquiredOn ?? g.createdAt.slice(0, 10);
+  return a.conditionRank - b.conditionRank || date(b).localeCompare(date(a)) || b.id - a.id;
+}
+
+/**
+ * Reparte las prendas utilizables de un tipo entre los huecos de sus objetivos (uno por prenda deseada, con
+ * su color y subtipo si los tiene). Los huecos más concretos eligen primero; cada uno toma la mejor prenda libre.
+ * Las prendas que quedan sin hueco no son necesarias; los huecos sin prenda son lo que falta.
+ */
+export function planType(rows: TargetRow[], garments: GarmentSummary[]): TypePlan {
+  const free = garments.filter((g) => g.status === 'ACTIVE' && g.conditionUsable).sort(byValue);
+  const slots = rows.flatMap((r) =>
+    Array.from({ length: r.desiredQty }, (_, i): MissingSlot => {
+      const c = r.colors[i] ?? null;
+      return { subtypeId: r.subtypeId, subtypeName: r.subtypeName, colorId: c?.colorId ?? null, colorName: c?.name ?? null, colorHex: c?.hex ?? null };
+    }),
+  );
+  const rank = (s: MissingSlot) => (s.subtypeId !== null ? 0 : 2) + (s.colorId !== null ? 0 : 1);
+  slots.sort((a, b) => rank(a) - rank(b));
+  const needed = new Set<number>();
+  const missing: MissingSlot[] = [];
+  for (const s of slots) {
+    const i = free.findIndex((g) => (s.subtypeId === null || g.subtypeId === s.subtypeId) && (s.colorId === null || g.primaryColorId === s.colorId));
+    if (i < 0) missing.push(s);
+    else needed.add(free.splice(i, 1)[0].id);
+  }
+  return { needed, missing };
 }

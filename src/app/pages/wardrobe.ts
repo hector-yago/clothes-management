@@ -2,10 +2,11 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { Api, Category, GarmentSummary, errorMessage } from '../api';
+import { Api, Category, GarmentSummary, TargetRow, errorMessage } from '../api';
 import { colorLabel, conditionStars, conditionStarsLabel, garmentTitle, needsReview } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
+import { planType } from '../targets-utils';
 import { typeIcon } from '../type-icons';
 import { CATEGORY_TILES } from './targets';
 
@@ -40,6 +41,11 @@ import { CATEGORY_TILES } from './targets';
     .cat .ico { font-size: 28px; line-height: 1; }
     .cat .lbl { font-weight: 600; }
     .cat .sum { color: var(--muted); font-size: 13px; }
+    .tag { font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 8px; border: 1px solid var(--border); }
+    .tag.need { color: var(--ok, #1a7f37); border-color: currentColor; }
+    .tag.spare { color: var(--muted); }
+    .missing-h { margin: 16px 0 4px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); }
+    .card.missing { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border-color: var(--danger); }
     .pending { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 8px 0 16px; text-decoration: none; }
     .back { display: inline-flex; align-items: center; min-height: 44px; margin-right: 8px; }
   `,
@@ -111,6 +117,9 @@ import { CATEGORY_TILES } from './targets';
             <app-photo [file]="g.photoPath" [alt]="title(g)" />
             <div class="info">
             <b>{{ title(g) }}</b>
+            @if (hasTargets() && g.conditionUsable) {
+              @if (plan().needed.has(g.id)) { <span class="tag need">Necesaria</span> } @else { <span class="tag spare">No necesaria</span> }
+            }
             <div class="meta">
               <span class="sw" [style.background]="g.primaryColorHex"></span>{{ color(g) }}
               @if (g.sizeName) { · {{ g.sizeName }} }
@@ -126,6 +135,22 @@ import { CATEGORY_TILES } from './targets';
           <p class="muted">No hay prendas con estos filtros.</p>
         }
       </div>
+      @if (plan().missing.length) {
+        <p class="missing-h">Te faltan (según tus objetivos)</p>
+        <div class="grid">
+          @for (m of plan().missing; track $index) {
+            <a class="card missing" routerLink="/armario/nueva" [queryParams]="{ tipo: type(), subtipo: m.subtypeId, color: m.colorId }">
+              <div class="info">
+                <b>{{ typeName() }}{{ m.subtypeName ? ' · ' + m.subtypeName : '' }}</b>
+                <div class="meta">
+                  @if (m.colorName) { <span class="sw" [style.background]="m.colorHex"></span>{{ m.colorName }} · }
+                  Falta · toca para añadirla al comprarla
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+      }
       <a class="fab" routerLink="/armario/nueva" [queryParams]="{ tipo: type() }" aria-label="Añadir prenda">+</a>
     }
   `,
@@ -141,7 +166,12 @@ export class WardrobePage {
 
   protected readonly all = signal<GarmentSummary[]>([]);
   /** Prendas objetivo por tipo (suma de todas las filas de objetivo del tipo, con o sin subtipo). */
-  private readonly targetByType = signal<Map<number, number>>(new Map());
+  private readonly targets = signal<TargetRow[]>([]);
+  private readonly targetByType = computed(() => {
+    const byType = new Map<number, number>();
+    for (const r of this.targets()) byType.set(r.typeId, (byType.get(r.typeId) ?? 0) + r.desiredQty);
+    return byType;
+  });
   protected readonly q = signal('');
   protected readonly colorId = signal<number | null>(null);
   protected readonly conditionId = signal<number | null>(null);
@@ -193,6 +223,12 @@ export class WardrobePage {
 
   protected readonly ofType = computed(() => this.all().filter((g) => g.typeId === this.type()));
 
+  protected readonly hasTargets = computed(() => (this.targetByType().get(this.type() ?? -1) ?? 0) > 0);
+  /** Qué prendas del tipo hacen falta para cumplir los objetivos y qué prendas deseadas faltan. */
+  protected readonly plan = computed(() =>
+    planType(this.targets().filter((r) => r.typeId === this.type()), this.ofType()),
+  );
+
   protected readonly shown = computed(() => {
     const q = this.q().trim().toLowerCase();
     const [c, s] = [this.colorId(), this.conditionId()];
@@ -224,9 +260,7 @@ export class WardrobePage {
     try {
       const [garments, targets] = await Promise.all([this.api.bridge.listGarments(), this.api.bridge.listTargets()]);
       this.all.set(garments);
-      const byType = new Map<number, number>();
-      for (const r of targets) byType.set(r.typeId, (byType.get(r.typeId) ?? 0) + r.desiredQty);
-      this.targetByType.set(byType);
+      this.targets.set(targets);
     } catch (e) {
       this.store.notify(errorMessage(e), true);
     }
