@@ -45,8 +45,7 @@ function byValue(a: GarmentSummary, b: GarmentSummary): number {
 
 /**
  * Reparte las prendas utilizables de un tipo entre los huecos de sus objetivos (uno por prenda deseada, con
- * su color y subtipo si los tiene). Los huecos más concretos eligen primero; cada uno toma la mejor prenda libre
- * (una prenda sin subtipo vale para cualquier subtipo; solo se descartan las de otro subtipo).
+ * su color y subtipo si los tiene). Los huecos más concretos eligen primero; cada uno toma la mejor prenda libre.
  * Las prendas que quedan sin hueco no son necesarias; los huecos sin prenda son lo que falta.
  */
 export function planType(rows: TargetRow[], garments: GarmentSummary[]): TypePlan {
@@ -62,7 +61,7 @@ export function planType(rows: TargetRow[], garments: GarmentSummary[]): TypePla
   const needed = new Set<number>();
   const missing: MissingSlot[] = [];
   for (const s of slots) {
-    const i = free.findIndex((g) => (s.subtypeId === null || g.subtypeId === null || g.subtypeId === s.subtypeId) && (s.colorId === null || g.primaryColorId === s.colorId));
+    const i = free.findIndex((g) => (s.subtypeId === null || g.subtypeId === s.subtypeId) && (s.colorId === null || g.primaryColorId === s.colorId));
     if (i < 0) missing.push(s);
     else needed.add(free.splice(i, 1)[0].id);
   }
