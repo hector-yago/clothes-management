@@ -20,6 +20,7 @@ describe('WardrobePage', () => {
       getSettings: async () => ({ theme: 'light' }),
       listCatalog: async (k: keyof typeof LOOKUPS) => (k === 'types' ? types : LOOKUPS[k]),
       listGarments: vi.fn(async () => garments),
+      listTargets: async () => [{ typeId: 1, desiredQty: 2 }, { typeId: 1, desiredQty: 1 }],
     };
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Api, useValue: { available: true, bridge } }] });
     const fixture = TestBed.createComponent(WardrobePage);
@@ -42,8 +43,10 @@ describe('WardrobePage', () => {
   });
 
   it('dentro de una categoría salen sus tipos', async () => {
-    const { tiles } = await render({ cat: 'TOP' });
+    const { el, tiles } = await render({ cat: 'TOP' });
     expect(tiles()).toEqual(['Camiseta 2 prendas', 'Cinturón 0 prendas']);
+    const badges = [...el.querySelectorAll('a.cat .tgt')].map((b) => b.textContent?.trim());
+    expect(badges).toEqual(['◎ 3']);
   });
 
   it('dentro de un tipo salen sus prendas activas', async () => {

@@ -35,6 +35,8 @@ import { CATEGORY_TILES } from './targets';
     .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 8px; }
     @media (min-width: 600px) { .cats { grid-template-columns: repeat(4, 1fr); } }
     .cat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 96px; padding: 10px 6px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font: inherit; text-decoration: none; }
+    .cat { position: relative; }
+    .cat .tgt { position: absolute; top: 6px; right: 6px; min-width: 24px; padding: 2px 6px; border-radius: 12px; background: var(--border); color: var(--text); font-size: 12px; font-weight: 600; line-height: 1.4; }
     .cat .ico { font-size: 28px; line-height: 1; }
     .cat .lbl { font-weight: 600; }
     .cat .sum { color: var(--muted); font-size: 13px; }
@@ -62,6 +64,7 @@ import { CATEGORY_TILES } from './targets';
             <span class="ico" aria-hidden="true" [innerHTML]="ico(t.icon)"></span>
             <span class="lbl">{{ t.name }}</span>
             <span class="sum">{{ count(t.count) }}</span>
+            @if (t.target > 0) { <span class="tgt" [attr.aria-label]="'Objetivo: ' + t.target" title="Objetivo">◎ {{ t.target }}</span> }
           </a>
         } @empty {
           <p class="muted">No hay tipos de prenda en esta categoría.</p>
@@ -137,6 +140,8 @@ export class WardrobePage {
   readonly tipo = input<string | undefined>();
 
   protected readonly all = signal<GarmentSummary[]>([]);
+  /** Prendas objetivo por tipo (suma de todas las filas de objetivo del tipo, con o sin subtipo). */
+  private readonly targetByType = signal<Map<number, number>>(new Map());
   protected readonly q = signal('');
   protected readonly colorId = signal<number | null>(null);
   protected readonly conditionId = signal<number | null>(null);
@@ -168,7 +173,7 @@ export class WardrobePage {
         const name = String(t['name']);
         const category = (t['category'] as Category) ?? 'OTHER';
         const count = all.filter((g) => g.typeId === id && g.status === 'ACTIVE').length;
-        return { id, name, category, icon: typeIcon(name, category), count, show: t.active || all.some((g) => g.typeId === id) };
+        return { id, name, category, icon: typeIcon(name, category), count, target: this.targetByType().get(id) ?? 0, show: t.active || all.some((g) => g.typeId === id) };
       })
       .filter((t) => t.show);
   });
@@ -217,7 +222,11 @@ export class WardrobePage {
 
   private async load(): Promise<void> {
     try {
-      this.all.set(await this.api.bridge.listGarments());
+      const [garments, targets] = await Promise.all([this.api.bridge.listGarments(), this.api.bridge.listTargets()]);
+      this.all.set(garments);
+      const byType = new Map<number, number>();
+      for (const r of targets) byType.set(r.typeId, (byType.get(r.typeId) ?? 0) + r.desiredQty);
+      this.targetByType.set(byType);
     } catch (e) {
       this.store.notify(errorMessage(e), true);
     }
