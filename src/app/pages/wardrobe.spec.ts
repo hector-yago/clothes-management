@@ -105,4 +105,24 @@ describe('WardrobePage', () => {
     expect(missing?.textContent).toContain('Verde');
     expect(missing?.getAttribute('href')).toBe('/armario/nueva?tipo=1&subtipo=10&color=99');
   });
+
+  it('ordena las necesarias primero, separa las no necesarias y muestra la fecha de adquisición', async () => {
+    const extra = [
+      summary({ id: 5, typeId: 1, typeName: 'Camiseta', subtypeId: null, conditionRank: 4, acquiredOn: '2025-03-07' }),
+      summary({ id: 6, typeId: 1, typeName: 'Camiseta', subtypeId: null, conditionRank: 4, acquiredOn: '2025-03-08' }),
+    ];
+    garments.push(...extra);
+    try {
+      const { el } = await render({ cat: 'TOP', tipo: '1' });
+      const tags = [...el.querySelectorAll('a.card:not(.missing) .tag')].map((t) => t.textContent?.trim());
+      expect(tags).toEqual([...tags].sort((x, y) => (x === 'Necesaria' ? 0 : 1) - (y === 'Necesaria' ? 0 : 1)));
+      expect(tags).toContain('No necesaria');
+      expect(el.querySelectorAll('.split-h').length).toBe(1);
+      const kinds = [...el.querySelectorAll('.grid > .split-h, .grid > a.card:not(.missing)')].map((n) => (n.classList.contains('split-h') ? '|' : n.querySelector('.tag')?.textContent?.trim()));
+      expect(kinds.indexOf('|')).toBe(kinds.indexOf('No necesaria') - 1);
+      expect(el.textContent).toContain('Adquirida 07/03/2025');
+    } finally {
+      garments.splice(garments.length - extra.length, extra.length);
+    }
+  });
 });

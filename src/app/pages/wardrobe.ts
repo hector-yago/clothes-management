@@ -44,6 +44,7 @@ import { CATEGORY_TILES } from './targets';
     .tag { font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 8px; border: 1px solid var(--border); }
     .tag.need { color: var(--ok, #1a7f37); border-color: currentColor; }
     .tag.spare { color: var(--danger); border-color: currentColor; }
+    .split-h { margin: 6px 0 0; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); }
     .missing-h { margin: 16px 0 4px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 13px; color: var(--muted); }
     .card.missing { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); border-color: var(--danger); }
     .pending { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 8px 0 16px; text-decoration: none; }
@@ -113,6 +114,7 @@ import { CATEGORY_TILES } from './targets';
       }
       <div class="grid">
         @for (g of shown(); track g.id) {
+          @if (g.id === firstSpareId()) { <p class="split-h">No necesarias</p> }
           <a class="card" [routerLink]="['/armario', g.id]">
             <app-photo [file]="g.photoPath" [alt]="title(g)" />
             <div class="info">
@@ -129,6 +131,7 @@ import { CATEGORY_TILES } from './targets';
               @if (due(g)) { · <span class="warn">Revisar</span> }
               · {{ reviewed(g) }}
             </div>
+            @if (g.acquiredOn) { <div class="meta">Adquirida {{ acquired(g) }}</div> }
             </div>
           </a>
         } @empty {
@@ -240,9 +243,22 @@ export class WardrobePage {
         (s === null || g.conditionId === s) &&
         (!q || `${garmentTitle(g)} ${colorLabel(g)} ${g.notes ?? ''}`.toLowerCase().includes(q)),
     );
-    if (sort === 'recent') return list;
-    const sign = sort === 'best' ? 1 : -1; // rango 1 = mejor estado; el orden es estable y mantiene «más recientes» como desempate
-    return [...list].sort((a, b) => sign * (a.conditionRank - b.conditionRank));
+    let out = list;
+    if (sort !== 'recent') {
+      const sign = sort === 'best' ? 1 : -1; // rango 1 = mejor estado; el orden es estable y mantiene «más recientes» como desempate
+      out = [...list].sort((a, b) => sign * (a.conditionRank - b.conditionRank));
+    }
+    if (!this.hasTargets()) return out;
+    const needed = this.plan().needed; // necesarias primero; el orden elegido se mantiene dentro de cada grupo
+    return [...out.filter((g) => needed.has(g.id)), ...out.filter((g) => !needed.has(g.id))];
+  });
+
+  /** Primera prenda no necesaria de la lista (donde va el separador); null si no hay separador que poner. */
+  protected readonly firstSpareId = computed(() => {
+    if (!this.hasTargets()) return null;
+    const needed = this.plan().needed;
+    const list = this.shown();
+    return list.some((g) => needed.has(g.id)) ? (list.find((g) => !needed.has(g.id))?.id ?? null) : null;
   });
 
   constructor() {
@@ -251,6 +267,7 @@ export class WardrobePage {
 
   protected title = garmentTitle;
   protected color = colorLabel;
+  protected acquired = (g: GarmentSummary) => (g.acquiredOn ?? '').split('-').reverse().join('/');
   protected reviewed = (g: GarmentSummary) => (g.lastReviewOn ? `Revisada ${g.lastReviewOn.split('-').reverse().join('/')}` : 'Sin revisiones');
   protected stars = (rank: unknown) => conditionStars(Number(rank));
   protected starsLabel = (rank: unknown) => conditionStarsLabel(Number(rank));
