@@ -55,6 +55,13 @@ describe('targets-utils', () => {
     expect(planType([row({ desiredQty: 1, colors })], [polo(1, 1, 1, '2026-05-01')]).missing.length).toBe(1);
   });
 
+  it('planType: hueco con subtipo, las prendas sin subtipo compiten por estrellas y las de otro subtipo no', () => {
+    const p = (id: number, subtypeId: number | null, rank: number) => summary({ id, subtypeId, conditionRank: rank, primaryColorId: id });
+    const garments = [p(1, 10, 4), p(2, null, 2), p(3, null, 3), p(4, 11, 1), p(5, 10, 3)];
+    const plan = planType([row({ desiredQty: 3, subtypeId: 10, subtypeName: 'Manga corta' })], garments);
+    expect([...plan.needed].sort()).toEqual([2, 3, 5]);
+  });
+
   it('planType: sin color, las mejores prendas ocupan los huecos y las no utilizables no cuentan', () => {
     const garments = [summary({ id: 1, conditionRank: 3 }), summary({ id: 2, conditionRank: 1 }), summary({ id: 3, conditionUsable: false, conditionRank: 1 })];
     const plan = planType([row({ desiredQty: 2 })], garments);
