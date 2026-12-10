@@ -55,7 +55,7 @@ for (const scheme of ['light', 'dark']) {
   await page.getByRole('button', { name: 'Guardar' }).tap();
   await page.waitForSelector('.banner:has-text("Prenda creada")');
   check(`[${scheme}] alta de prenda`, true);
-  const backHref = await page.locator('a.back').getAttribute('href');
+  const backHref = page.url(); // al guardar se vuelve a la lista del tipo
 
   // Pestañas: sin desbordes y con captura
   for (const [label, hash] of [['Armario', 'armario'], ['Objetivos', 'objetivos'], ['Estadísticas', 'estadisticas'], ['Ajustes', 'ajustes']]) {
