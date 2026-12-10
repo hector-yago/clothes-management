@@ -87,7 +87,7 @@ describe('TargetsPage', () => {
 
   it('la pantalla inicial muestra las categorías y al elegir una aparecen sus tipos; «Prendas deseadas» es el título', async () => {
     const { fixture, el, cmp } = await render([]);
-    expect(el.querySelector('h2')!.textContent).toBe('Prendas deseadas');
+    expect(el.querySelector('h2')!.textContent).toBe('Prendas deseadas (0)');
     expect(el.textContent).not.toContain('Cuántas prendas quieres');
     const tiles = [...el.querySelectorAll('.cat .lbl')].map((x) => x.textContent);
     expect(tiles).toEqual(['Parte de arriba', 'Prendas de abrigo', 'Ropa interior', 'Calzado', 'Complementos', 'Partes de abajo', 'Pijamas', 'Deportiva', 'Otros']);

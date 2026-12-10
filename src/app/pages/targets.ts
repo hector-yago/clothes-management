@@ -60,7 +60,7 @@ export const CATEGORY_TILES: { value: Category; label: string; icon: string }[] 
     .colors select { min-height: 44px; font: inherit; max-width: 100%; }
   `,
   template: `
-    <h2>Prendas deseadas</h2>
+    <h2>Prendas deseadas ({{ totalDesired() }})</h2>
     @if (!category()) {
       <div class="cats">
         @for (c of tiles(); track c.value) {
@@ -219,6 +219,9 @@ export class TargetsPage {
       return { ...c, desired: gs.reduce((n, g) => n + g.desired, 0), have: gs.reduce((n, g) => n + g.have, 0) };
     });
   });
+
+  /** Prendas que quiero en total, para el título. */
+  protected readonly totalDesired = computed(() => this.rows().reduce((n, r) => n + r.desiredQty, 0));
 
   constructor() {
     void this.load();
