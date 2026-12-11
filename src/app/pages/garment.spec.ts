@@ -136,6 +136,13 @@ describe('GarmentPage', () => {
     expect(bridge['removePhoto']).not.toHaveBeenCalled();
     await cmp.save();
     expect(bridge['setPhoto']).not.toHaveBeenCalled();
+    expect(bridge['saveGarment']).not.toHaveBeenCalled(); // la foto es obligatoria
+  });
+
+  it('una prenda existente sin foto tampoco se guarda hasta que tenga una', async () => {
+    const { cmp } = await render(detail({ id: 5, photoPath: null }));
+    await cmp.save();
+    expect(bridge['saveGarment']).not.toHaveBeenCalled();
   });
 
   it('«Todo el año» marca todas las temporadas y es coherente con las estaciones', async () => {

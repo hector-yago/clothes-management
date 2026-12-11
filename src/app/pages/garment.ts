@@ -48,12 +48,12 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
           <app-photo [file]="detail()?.photoPath ?? null" [thumb]="false" [preview]="pendingPreview()" alt="Foto de la prenda" />
         </div>
         <div class="row">
-          <button class="btn sm" (click)="pickPhoto()">Elegir foto…</button>
-          @if (detail()?.photoPath || pendingPreview()) { <button class="btn sm" (click)="removePhoto()">Quitar foto</button> }
-          <span class="hint">JPG o PNG, hasta 25 MB</span>
+          <button class="btn sm" (click)="pickPhoto()">{{ detail()?.photoPath || pendingPreview() ? 'Cambiar foto…' : 'Elegir foto… *' }}</button>
+          @if (!detail() && pendingPreview()) { <button class="btn sm" (click)="removePhoto()">Quitar foto</button> }
+          <span class="hint">Foto obligatoria (*) · JPG o PNG, hasta 25 MB</span>
         </div>
         <fieldset>
-          <label class="f">Tipo
+          <label class="f">Tipo *
             <select [(ngModel)]="model.typeId" (ngModelChange)="onTypeChange()">
               <option [ngValue]="null">Elige…</option>
               @for (t of types(); track t.id) { <option [ngValue]="t.id">{{ t['name'] }}</option> }
@@ -65,7 +65,14 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
               @for (s of subtypes(); track s.id) { <option [ngValue]="s.id">{{ s['name'] }}</option> }
             </select>
           </label>
-          <label class="f">Color principal
+          <label class="f">Estado *
+            <select [(ngModel)]="model.conditionId">
+              <option [ngValue]="null">Elige…</option>
+              @for (c of conditions(); track c.id) { <option [ngValue]="c.id">{{ stars(c['rank']) }}</option> }
+            </select>
+            @if (detail()) { <span class="hint">Cambiarlo aquí registra una revisión con la fecha de hoy.</span> }
+          </label>
+          <label class="f">Color principal *
             <select [(ngModel)]="model.primaryColorId">
               <option [ngValue]="null">Elige…</option>
               @for (c of colors(model.primaryColorId); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
@@ -82,13 +89,6 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
               <option [ngValue]="null">—</option>
               @for (s of sizes(); track s.id) { <option [ngValue]="s.id">{{ s['name'] }}</option> }
             </select>
-          </label>
-          <label class="f">Estado
-            <select [(ngModel)]="model.conditionId">
-              <option [ngValue]="null">Elige…</option>
-              @for (c of conditions(); track c.id) { <option [ngValue]="c.id">{{ stars(c['rank']) }}</option> }
-            </select>
-            @if (detail()) { <span class="hint">Cambiarlo aquí registra una revisión con la fecha de hoy.</span> }
           </label>
           <label class="f">Formalidad
             <select [(ngModel)]="model.formalityId">
@@ -251,6 +251,7 @@ export class GarmentPage {
   // ----- Acciones -----
   protected async save(): Promise<void> {
     await this.run(async () => {
+      if (!this.detail()?.photoPath && !this.pendingPhoto) throw new Error('La foto es obligatoria: elige una antes de guardar');
       const id = await this.api.bridge.saveGarment(this.model);
       if (this.model.id === null) {
         if (this.pendingPhoto) await this.api.bridge.setPhoto(id, this.pendingPhoto);

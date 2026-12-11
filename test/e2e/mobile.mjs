@@ -51,6 +51,13 @@ for (const scheme of ['light', 'dark']) {
     if (opts.length) await sel.selectOption(opts[0]);
   };
   await pick('Tipo'); await pick('Color principal'); await pick('Estado');
+  // Foto obligatoria: PNG de 1×1 por el selector de ficheros del navegador.
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: /Elegir foto/ }).tap()]);
+  await chooser.setFiles({
+    name: 'prenda.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'),
+  });
+  await page.waitForSelector('app-photo img');
   await page.screenshot({ path: join(OUT, `ficha-${scheme}.png`) });
   await page.getByRole('button', { name: 'Guardar' }).tap();
   await page.waitForSelector('.banner:has-text("Prenda creada")');

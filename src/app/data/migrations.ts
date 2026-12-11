@@ -119,6 +119,26 @@ export const MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    to: 13,
+    name: 'Verde oscuro y claro en vez de botella y menta; sin Burdeos ni Mostaza',
+    up(doc) {
+      const colors = doc.tables.color ?? [];
+      for (const [from, to, hex] of [['Verde botella', 'Verde oscuro', '#1f6b3f'], ['Verde menta', 'Verde claro', '#8fd9a8']]) {
+        const c = colors.find((r) => norm(r['name']) === norm(from));
+        if (c && !colors.some((r) => norm(r['name']) === norm(to))) { c['name'] = to; c['hex'] = hex; }
+      }
+      // Lo que ya no está en el catálogo se borra si nadie lo usa (prendas u objetivos) y se desactiva si lo usa.
+      const inTargets = (id: unknown) => (doc.tables.target ?? []).some((x) => String(x['colors'] ?? '').split(',').includes(String(id)));
+      const inGarments = (id: unknown) => (doc.tables.garment ?? []).some((g) => g['primary_color_id'] === id || g['secondary_color_id'] === id);
+      for (const name of ['Burdeos', 'Mostaza']) {
+        const c = colors.find((r) => norm(r['name']) === norm(name));
+        if (!c) continue;
+        if (inGarments(c['id']) || inTargets(c['id'])) c['active'] = 0;
+        else doc.tables.color = doc.tables.color.filter((r) => r !== c);
+      }
+    },
+  },
 ];
 
 /** Renombra (para conservar prendas y objetivos) lo que la migración 5 cambia y funde «Plumas largo» en «Plumas». */
