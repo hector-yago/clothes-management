@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Api, Category, GarmentSummary, TargetRow, errorMessage } from '../api';
-import { actionTag, colorLabel, conditionStars, conditionStarsLabel, garmentTitle, needsReview } from '../garment-utils';
+import { actionTag, colorLabel, conditionStars, conditionStarsLabel, garmentTitle, needsReview, pastLifespan } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
 import { planType } from '../targets-utils';
@@ -44,6 +44,7 @@ import { CATEGORY_TILES } from './targets';
     .tag { font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 8px; border: 1px solid var(--border); }
     .tag.need { color: var(--ok, #1a7f37); border-color: currentColor; }
     .tag.spare { color: var(--danger); border-color: currentColor; }
+    .tag.vida { color: var(--warn); border-color: currentColor; }
     .tag.tirar { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--surface)); }
     .tag.donar { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
     .tag.sustituir { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
@@ -130,6 +131,7 @@ import { CATEGORY_TILES } from './targets';
               <span class="sw" [style.background]="g.primaryColorHex"></span>{{ color(g) }}
               @if (g.sizeName) { · {{ g.sizeName }} }
             </div>
+            @if (pastLife(g)) { <span class="tag vida" title="Supera la vida útil habitual de este tipo de prenda">Fin de vida</span> }
             @if (action(g); as a) { <span class="tag" [class.tirar]="a === 'Tirar'" [class.donar]="a === 'Donar'" [class.sustituir]="a === 'Sustituir'">{{ a }}</span> }
             <div class="meta">
               <span [class.bad]="!g.conditionUsable" [attr.aria-label]="starsLabel(g.conditionRank)">{{ stars(g.conditionRank) }}</span>
@@ -279,7 +281,8 @@ export class WardrobePage {
   protected reviewed = (g: GarmentSummary) => (g.lastReviewOn ? `Revisada ${g.lastReviewOn.split('-').reverse().join('/')}` : 'Sin revisiones');
   protected stars = (rank: unknown) => conditionStars(Number(rank));
   protected starsLabel = (rank: unknown) => conditionStarsLabel(Number(rank));
-  protected action = (g: GarmentSummary) => actionTag(g, this.hasTargets() ? this.plan().needed.has(g.id) : null);
+  protected pastLife = (g: GarmentSummary) => pastLifespan(g);
+  protected action =(g: GarmentSummary) => actionTag(g, this.hasTargets() ? this.plan().needed.has(g.id) : null);
   protected due = (g: GarmentSummary) => needsReview(g);
 
   private async load(): Promise<void> {

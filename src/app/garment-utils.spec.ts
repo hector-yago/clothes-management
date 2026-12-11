@@ -1,4 +1,4 @@
-import { actionTag, addMonths, colorLabel, garmentTitle, needsReview, today, conditionStars, conditionStarsLabel } from './garment-utils';
+import { actionTag, addMonths, colorLabel, garmentTitle, needsReview, pastLifespan, today, conditionStars, conditionStarsLabel } from './garment-utils';
 
 describe('garment-utils', () => {
   it('addMonths ajusta fin de mes y cruza años', () => {
@@ -45,6 +45,21 @@ describe('garment-utils', () => {
     expect(conditionStars(3)).toBe('★★★☆☆');
     expect(conditionStars(5)).toBe('★☆☆☆☆');
     expect(conditionStarsLabel(1)).toBe('5 de 5 estrellas');
+  });
+
+  it('pastLifespan: compara la antigüedad con la vida útil del tipo, con el subtipo por delante', () => {
+    const g = (acquiredOn: string | null, typeName: string, typeCategory: string, subtypeName: string | null = null) =>
+      ({ status: 'ACTIVE' as const, acquiredOn, typeName, typeCategory: typeCategory as never, subtypeName });
+    expect(pastLifespan(g('2022-12-10', 'Camiseta', 'TOP'), '2026-12-11')).toBe(true);
+    expect(pastLifespan(g('2022-12-11', 'Camiseta', 'TOP'), '2026-12-11')).toBe(false);
+    expect(pastLifespan(g('2023-06-01', 'Camiseta', 'TOP', 'Tirantes / interior'), '2026-12-11')).toBe(true);
+    expect(pastLifespan(g('2015-01-01', 'Cazadora', 'OUTERWEAR', 'Vaquera'), '2026-12-11')).toBe(false);
+    expect(pastLifespan(g('2019-01-01', 'Pantalón corto', 'SPORT'), '2026-12-11')).toBe(true);
+    expect(pastLifespan(g('2019-01-01', 'Pantalón corto', 'BOTTOM'), '2026-12-11')).toBe(true);
+    expect(pastLifespan(g('2021-01-01', 'Pantalón corto', 'BOTTOM'), '2026-12-11')).toBe(false);
+    expect(pastLifespan(g(null, 'Camiseta', 'TOP'), '2026-12-11')).toBe(false);
+    expect(pastLifespan(g('2000-01-01', 'Inventado', 'TOP'), '2026-12-11')).toBe(false);
+    expect(pastLifespan({ ...g('2000-01-01', 'Camiseta', 'TOP'), status: 'DISCARDED' as never }, '2026-12-11')).toBe(false);
   });
 
   it('actionTag: Tirar, Donar y Sustituir según estrellas, categoría y necesidad', () => {

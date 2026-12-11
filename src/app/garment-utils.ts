@@ -74,7 +74,41 @@ export function pendingReview(g: ReviewFields, now = today()): boolean {
   return reference < `${c.getFullYear()}-${pad(c.getMonth() + 1)}-${pad(c.getDate())}`;
 }
 
-export type ActionTag = 'Tirar' | 'Donar' | 'Sustituir';
+/**
+ * Vida útil de referencia en años (el extremo alto de la horquilla razonable de uso normal), por «CATEGORÍA|Tipo»
+ * y, si el subtipo cambia la cifra, «CATEGORÍA|Tipo|Subtipo». Un tipo ausente no tiene aviso.
+ */
+export const LIFESPAN_YEARS: Record<string, number> = {
+  'TOP|Camiseta': 4, 'TOP|Camiseta|Tirantes / interior': 2, 'TOP|Polo': 5, 'TOP|Camisa': 8, 'TOP|Camisa|Vestir': 7,
+  'TOP|Jersey': 8, 'TOP|Sudadera': 6,
+  'OUTERWEAR|Capa intermedia': 10, 'OUTERWEAR|Capa intermedia|Cárdigan': 7, 'OUTERWEAR|Capa intermedia|Sobrecamisa': 7, 'OUTERWEAR|Capa intermedia|Polar': 8,
+  'OUTERWEAR|Cazadora': 20, 'OUTERWEAR|Cazadora|Vaquera': 15, 'OUTERWEAR|Cazadora|Bomber': 8, 'OUTERWEAR|Cazadora|Técnica / cortavientos': 7, 'OUTERWEAR|Cazadora|Chubasquero': 6,
+  'OUTERWEAR|Abrigo': 15, 'OUTERWEAR|Abrigo|Trenca': 10, 'OUTERWEAR|Abrigo|Parka': 10, 'OUTERWEAR|Acolchado / plumas': 10,
+  'UNDERWEAR|Calcetines': 4, 'UNDERWEAR|Calcetines|Invisibles': 2, 'UNDERWEAR|Calcetines|Tobilleros': 2, 'UNDERWEAR|Calcetines|Clásicos': 3, 'UNDERWEAR|Calzoncillos': 3,
+  'FOOTWEAR|Zapatillas': 4, 'FOOTWEAR|Zapatillas|Deporte': 3, 'FOOTWEAR|Zapatos': 10, 'FOOTWEAR|Botas': 8, 'FOOTWEAR|Sandalias': 5, 'FOOTWEAR|Chanclas': 3,
+  'ACCESSORY|Cinturones': 10, 'ACCESSORY|Corbatas': 15, 'ACCESSORY|Pañuelos': 10, 'ACCESSORY|Guantes': 6, 'ACCESSORY|Bragas': 4, 'ACCESSORY|Gorros': 8,
+  'ACCESSORY|Gorras': 6, 'ACCESSORY|Mochilas': 10, 'ACCESSORY|Gafas de sol': 6, 'ACCESSORY|Relojes': 25,
+  'BOTTOM|Pantalón corto': 6, 'BOTTOM|Pantalón largo': 10, 'BOTTOM|Pantalón largo|Vaquero largo': 8, 'BOTTOM|Pantalón largo|Pantalón chino': 6,
+  'PAJAMAS|Pijama corto': 4, 'PAJAMAS|Pijama entretiempo': 4, 'PAJAMAS|Pijama largo fino': 4, 'PAJAMAS|Pijama largo grueso': 4,
+  'SPORT|Chándal': 5, 'SPORT|Bañadores': 3, 'SPORT|Pantalón corto': 4, 'SPORT|Camiseta técnica': 4,
+};
+
+type LifespanFields = Pick<GarmentSummary, 'status' | 'acquiredOn' | 'typeCategory' | 'typeName' | 'subtypeName'>;
+
+/** Años de vida útil de referencia de la prenda (el subtipo manda sobre el tipo); null si no hay cifra. */
+export function lifespanYears(g: Pick<LifespanFields, 'typeCategory' | 'typeName' | 'subtypeName'>): number | null {
+  const base = `${g.typeCategory}|${g.typeName}`;
+  return (g.subtypeName ? LIFESPAN_YEARS[`${base}|${g.subtypeName}`] : undefined) ?? LIFESPAN_YEARS[base] ?? null;
+}
+
+/** Prenda activa con fecha de adquisición cuya antigüedad supera la vida útil de su tipo (o subtipo). */
+export function pastLifespan(g: LifespanFields, now = today()): boolean {
+  if (g.status !== 'ACTIVE' || !g.acquiredOn) return false;
+  const years = lifespanYears(g);
+  return years !== null && g.acquiredOn < addMonths(now, -12 * years);
+}
+
+export type ActionTag ='Tirar' | 'Donar' | 'Sustituir';
 
 /** Estrellas (1–5) de un rango de estado. */
 export function starCount(rank: number): number {
