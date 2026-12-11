@@ -34,6 +34,7 @@ describe('pendientes de revisar', () => {
       getSettings: async () => ({ theme: 'light' }),
       listCatalog: async (k: keyof typeof LOOKUPS) => LOOKUPS[k],
       listGarments: async () => garments,
+      listTargets: async () => [],
     };
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Api, useValue: { available: true, bridge } }] });
     const fixture = TestBed.createComponent(PendingPage);

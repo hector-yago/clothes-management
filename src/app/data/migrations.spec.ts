@@ -111,7 +111,7 @@ describe('migración 11: colores agrupados', () => {
     const azul = doc.tables.color.find((c) => c['name'] === 'Azul')!;
     const kids = doc.tables.color.filter((c) => c['parent_id'] === azul['id']).map((c) => c['name']);
     expect(kids).toEqual(['Azul marino', 'Azul vaquero', 'Azul claro']);
-    expect(doc.tables.color.filter((c) => c['parent_id'] === null).length).toBe(doc.tables.color.length - 6); // + los 3 de Verde (migración 12)
+    expect(doc.tables.color.filter((c) => c['parent_id'] === null).length).toBe(doc.tables.color.length - 7); // + los 4 de Verde (migraciones 12 a 14)
   });
 });
 
@@ -119,11 +119,11 @@ describe('migraciones 12 y 13: subcolores de Verde', () => {
   it('añade oliva, oscuro y claro bajo Verde y no los duplica', () => {
     const d = newDoc();
     d.version = 11;
-    d.tables.color = d.tables.color.filter((c) => !String(c['name']).startsWith('Verde '));
+    d.tables.color = d.tables.color.filter((c) => !String(c['name']).startsWith('Verde ') && c['name'] !== 'Turquesa');
     const { doc } = migrateDoc(d);
     const verde = doc.tables.color.find((c) => c['name'] === 'Verde')!;
     const kids = doc.tables.color.filter((c) => c['parent_id'] === verde['id']).map((c) => c['name']);
-    expect(kids).toEqual(['Verde oliva', 'Verde oscuro', 'Verde claro']);
+    expect(kids).toEqual(['Verde oliva', 'Verde oscuro', 'Verde claro', 'Turquesa']);
     expect(new Set(doc.tables.color.map((c) => c['id'])).size).toBe(doc.tables.color.length);
     const again = structuredClone(doc); again.version = 12;
     expect(migrateDoc(again).doc.tables.color.length).toBe(doc.tables.color.length);
@@ -142,6 +142,19 @@ describe('migración 13: sin Burdeos ni Mostaza', () => {
     d.tables.target = [{ id: 1, type_id: 1, subtype_id: null, desired_qty: 1, colors: '17' }];
     const { doc } = migrateDoc(d);
     expect(doc.tables.color.filter((c) => ['Burdeos', 'Mostaza'].includes(String(c['name']))).map((c) => c['active'])).toEqual([0, 0]);
+  });
+});
+
+describe('migración 14: Turquesa bajo Verde', () => {
+  it('lo añade bajo Verde y no lo duplica', () => {
+    const d = newDoc();
+    d.version = 13;
+    d.tables.color = d.tables.color.filter((c) => c['name'] !== 'Turquesa');
+    const { doc } = migrateDoc(d);
+    const verde = doc.tables.color.find((c) => c['name'] === 'Verde')!;
+    expect(doc.tables.color.filter((c) => c['parent_id'] === verde['id']).map((c) => c['name'])).toEqual(['Verde oliva', 'Verde oscuro', 'Verde claro', 'Turquesa']);
+    const again = structuredClone(doc); again.version = 13;
+    expect(migrateDoc(again).doc.tables.color.length).toBe(doc.tables.color.length);
   });
 });
 

@@ -139,6 +139,21 @@ export const MIGRATIONS: Migration[] = [
       }
     },
   },
+  {
+    to: 14,
+    name: 'subcolor Turquesa bajo Verde',
+    up(doc) {
+      const colors = doc.tables.color ?? [];
+      const verde = colors.find((c) => norm(c['name']) === 'verde');
+      if (!verde) return;
+      const old = colors.find((r) => norm(r['name']) === 'turquesa');
+      if (old) { old['parent_id'] ??= verde['id']; return; }
+      colors.push({
+        id: nextId(doc, 'color'), name: 'Turquesa', hex: '#1c9a9a', family: 'COOL', is_pattern: 0, parent_id: verde['id'] as number,
+        active: 1, sort: Math.max(0, ...colors.map((r) => Number(r['sort']))) + 1,
+      });
+    },
+  },
 ];
 
 /** Renombra (para conservar prendas y objetivos) lo que la migración 5 cambia y funde «Plumas largo» en «Plumas». */

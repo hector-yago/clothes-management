@@ -108,6 +108,11 @@ export function pastLifespan(g: LifespanFields, now = today()): boolean {
   return years !== null && g.acquiredOn < addMonths(now, -12 * years);
 }
 
+/** Mal estado: 1 o 2 estrellas, o prenda que ha superado su vida útil. */
+export function badCondition(g: LifespanFields, now = today()): boolean {
+  return starCount(g.conditionRank) <= 2 || pastLifespan(g, now);
+}
+
 export type ActionTag ='Tirar' | 'Donar' | 'Sustituir';
 
 /** Estrellas (1–5) de un rango de estado. */

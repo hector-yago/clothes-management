@@ -1,4 +1,4 @@
-import { actionTag, addMonths, colorLabel, garmentTitle, needsReview, pastLifespan, today, conditionStars, conditionStarsLabel } from './garment-utils';
+import { actionTag, addMonths, colorLabel, garmentTitle, badCondition, needsReview, pastLifespan, today, conditionStars, conditionStarsLabel } from './garment-utils';
 
 describe('garment-utils', () => {
   it('addMonths ajusta fin de mes y cruza años', () => {
@@ -45,6 +45,15 @@ describe('garment-utils', () => {
     expect(conditionStars(3)).toBe('★★★☆☆');
     expect(conditionStars(5)).toBe('★☆☆☆☆');
     expect(conditionStarsLabel(1)).toBe('5 de 5 estrellas');
+  });
+
+  it('badCondition: 1 o 2 estrellas, o fin de vida', () => {
+    const g = (acquiredOn: string | null, stars: number) => ({ status: 'ACTIVE' as const, acquiredOn, typeName: 'Camiseta', typeCategory: 'TOP' as never, subtypeName: null, conditionRank: 6 - stars });
+    expect(badCondition(g('2026-01-01', 1), '2026-12-11')).toBe(true);
+    expect(badCondition(g('2026-01-01', 2), '2026-12-11')).toBe(true);
+    expect(badCondition(g('2026-01-01', 3), '2026-12-11')).toBe(false);
+    expect(badCondition(g('2000-01-01', 3), '2026-12-11')).toBe(true);
+    expect(badCondition(g('2000-01-01', 5), '2026-12-11')).toBe(false);
   });
 
   it('pastLifespan: compara la antigüedad con la vida útil del tipo, con el subtipo por delante', () => {

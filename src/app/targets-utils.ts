@@ -67,6 +67,16 @@ export function planType(rows: TargetRow[], garments: GarmentSummary[]): TypePla
   }
   return { needed, missing };
 }
+/** Ids de las prendas necesarias en los tipos que tienen objetivos (el resto no se evalúa). */
+export function neededIds(rows: TargetRow[], garments: GarmentSummary[]): { types: Set<number>; needed: Set<number> } {
+  const types = new Set(rows.filter((r) => r.desiredQty > 0).map((r) => r.typeId));
+  const needed = new Set<number>();
+  for (const t of types) {
+    for (const id of planType(rows.filter((r) => r.typeId === t), garments.filter((g) => g.typeId === t)).needed) needed.add(id);
+  }
+  return { types, needed };
+}
+
 export interface BuyFilters { falta: boolean; sustituir: boolean; noReemplazable: boolean; }
 export interface BuyItem { kind: 'falta' | 'sustituir'; typeId: number; typeName: string; subtypeId: number | null; subtypeName: string | null; colorName: string | null; }
 

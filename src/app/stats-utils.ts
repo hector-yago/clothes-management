@@ -1,5 +1,5 @@
 import { GarmentSummary } from './api';
-import { conditionStars, needsReview } from './garment-utils';
+import { badCondition, conditionStars, needsReview } from './garment-utils';
 
 export type StatusFilter = 'ACTIVE' | 'DISCARDED' | 'ALL';
 
@@ -105,8 +105,8 @@ export function kpis(list: GarmentSummary[], now?: string): Kpis {
   const active = list.filter((g) => g.status === 'ACTIVE');
   return {
     total: list.length,
-    usable: list.filter((g) => g.conditionUsable).length,
-    unusable: list.filter((g) => !g.conditionUsable).length,
+    usable: list.filter((g) => !badCondition(g, now)).length,
+    unusable: list.filter((g) => badCondition(g, now)).length,
     due: active.filter((g) => needsReview(g, now)).length,
   };
 }
@@ -121,7 +121,7 @@ export function detailRows(list: GarmentSummary[]): DetailRow[] {
     const key = `${g.typeName}\u0000${subtype}`;
     const r = map.get(key) ?? { type: g.typeName, subtype, total: 0, usable: 0, unusable: 0 };
     r.total++;
-    if (g.conditionUsable) r.usable++;
+    if (!badCondition(g)) r.usable++;
     else r.unusable++;
     map.set(key, r);
   }

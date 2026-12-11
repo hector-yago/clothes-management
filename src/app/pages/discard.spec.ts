@@ -5,6 +5,25 @@ import { LOOKUPS, stubMatchMedia, summary } from '../testing';
 import { DiscardPage } from './discard';
 
 describe('prendas a deshechar', () => {
+  it('incluye también las que superan su vida útil (menos las de 5 estrellas)', async () => {
+    stubMatchMedia();
+    const old = { acquiredOn: '2000-01-01', typeName: 'Camiseta', subtypeName: null, typeCategory: 'TOP' as const };
+    const garments = [
+      summary({ id: 1, ...old, conditionRank: 2 }),
+      summary({ id: 2, ...old, conditionRank: 1 }),
+      summary({ id: 3, ...old, typeName: 'Inventado', conditionRank: 2 }),
+      summary({ id: 4, ...old, conditionRank: 2, status: 'DISCARDED' }),
+    ];
+    const bridge = { about: async () => null, getSettings: async () => ({ theme: 'light' }), listCatalog: async (k: keyof typeof LOOKUPS) => LOOKUPS[k], listGarments: async () => garments, listTargets: async () => [] };
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Api, useValue: { available: true, bridge } }] });
+    const fixture = TestBed.createComponent(DiscardPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const cards = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a.card')];
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('Fin de vida');
+  });
+
   it('lista las activas con 2 estrellas o menos, las peores primero', async () => {
     stubMatchMedia();
     const garments = [
@@ -18,6 +37,7 @@ describe('prendas a deshechar', () => {
       getSettings: async () => ({ theme: 'light' }),
       listCatalog: async (k: keyof typeof LOOKUPS) => LOOKUPS[k],
       listGarments: async () => garments,
+      listTargets: async () => [],
     };
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: Api, useValue: { available: true, bridge } }] });
     const fixture = TestBed.createComponent(DiscardPage);

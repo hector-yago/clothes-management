@@ -1,9 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api, GarmentSummary, errorMessage } from '../api';
-import { colorLabel, garmentTitle, pendingReview } from '../garment-utils';
+import { Api, GarmentSummary, TargetRow, errorMessage } from '../api';
+import { actionTag, colorLabel, garmentTitle, pastLifespan, pendingReview } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
+import { neededIds } from '../targets-utils';
 
 @Component({
   selector: 'app-pending',
@@ -14,6 +15,14 @@ import { Store } from '../store';
     .card app-photo { width: 84px; flex: none; }
     .info { min-width: 0; flex: 1; }
     .card b { display: block; }
+    .tag { font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 8px; border: 1px solid var(--border); margin-right: 4px; }
+    .tag.need { color: var(--ok, #1a7f37); border-color: currentColor; }
+    .tag.spare { color: var(--danger); border-color: currentColor; }
+    .tag.vida { color: var(--warn); border-color: currentColor; }
+    .tag.tirar { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--surface)); }
+    .tag.donar { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+    .tag.sustituir { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
+    .tags { margin-top: 4px; }
     .meta { margin-top: 4px; font-size: 13px; color: var(--muted); }
     .back { display: inline-flex; align-items: center; min-height: 44px; margin-right: 8px; }
     @media (hover: hover) { .card:hover { border-color: var(--accent); } }
@@ -29,6 +38,11 @@ import { Store } from '../store';
             <b>{{ title(g) }}</b>
             <div class="meta">{{ color(g) }}@if (g.sizeName) { · {{ g.sizeName }} }</div>
             <div class="meta">{{ last(g) }}</div>
+            <div class="tags">
+              @if (rated(g)) { @if (needed().needed.has(g.id)) { <span class="tag need">Necesaria</span> } @else { <span class="tag spare">No necesaria</span> } }
+              @if (pastLife(g)) { <span class="tag vida" title="Supera la vida útil habitual de este tipo de prenda">Fin de vida</span> }
+              @if (action(g); as a) { <span class="tag" [class.tirar]="a === 'Tirar'" [class.donar]="a === 'Donar'" [class.sustituir]="a === 'Sustituir'">{{ a }}</span> }
+            </div>
           </div>
         </a>
       } @empty {
@@ -48,6 +62,11 @@ export class PendingPage {
       .filter((g) => pendingReview(g))
       .sort((a, b) => (a.lastReviewOn ?? '').localeCompare(b.lastReviewOn ?? '')),
   );
+  private readonly targets = signal<TargetRow[]>([]);
+  private readonly needed = computed(() => neededIds(this.targets(), this.all()));
+  protected rated = (g: GarmentSummary) => this.needed().types.has(g.typeId) && g.conditionUsable;
+  protected pastLife = (g: GarmentSummary) => pastLifespan(g);
+  protected action = (g: GarmentSummary) => actionTag(g, this.needed().types.has(g.typeId) ? this.needed().needed.has(g.id) : null);
   protected title = garmentTitle;
   protected color = colorLabel;
   protected last = (g: GarmentSummary) => (g.lastReviewOn ? `Última revisión ${g.lastReviewOn.split('-').reverse().join('/')}` : 'Sin revisiones');
@@ -58,7 +77,9 @@ export class PendingPage {
 
   private async load(): Promise<void> {
     try {
-      this.all.set(await this.api.bridge.listGarments());
+      const [garments, targets] = await Promise.all([this.api.bridge.listGarments(), this.api.bridge.listTargets()]);
+      this.all.set(garments);
+      this.targets.set(targets);
     } catch (e) {
       this.store.notify(errorMessage(e), true);
     }
