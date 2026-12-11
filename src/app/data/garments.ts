@@ -132,7 +132,7 @@ export function saveGarment(doc: Doc, input: GarmentInput): number {
   if (sizeId && findRow(doc, 'size', sizeId)!['size_system'] !== type['size_system']) throw new Error('La talla no corresponde al sistema de tallas del tipo');
   const conditionId = ref(doc, 'condition', input.conditionId, 'Estado', { required: true, current: old?.['condition_id'] })!;
   const formalityId = ref(doc, 'formality', input.formalityId, 'Formalidad', { current: old?.['formality_id'] });
-  const acquiredOn = cleanDate(input.acquiredOn, 'Fecha de adquisición');
+  const acquiredOn = cleanDate(input.acquiredOn, 'Fecha de adquisición', true);
   const notes = cleanText(input.notes, 'Notas', 500);
   const seasonIds = [...new Set((Array.isArray(input.seasonIds) ? input.seasonIds : []).map(Number))];
   for (const s of seasonIds) ref(doc, 'season', s, 'Temporada', { required: true, current: s });

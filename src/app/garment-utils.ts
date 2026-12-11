@@ -93,7 +93,7 @@ export const LIFESPAN_YEARS: Record<string, number> = {
   'SPORT|Chándal': 5, 'SPORT|Bañadores': 3, 'SPORT|Pantalón corto': 4, 'SPORT|Camiseta técnica': 4,
 };
 
-type LifespanFields = Pick<GarmentSummary, 'status' | 'acquiredOn' | 'typeCategory' | 'typeName' | 'subtypeName'>;
+type LifespanFields = Pick<GarmentSummary, 'status' | 'acquiredOn' | 'typeCategory' | 'typeName' | 'subtypeName' | 'conditionRank'>;
 
 /** Años de vida útil de referencia de la prenda (el subtipo manda sobre el tipo); null si no hay cifra. */
 export function lifespanYears(g: Pick<LifespanFields, 'typeCategory' | 'typeName' | 'subtypeName'>): number | null {
@@ -101,9 +101,9 @@ export function lifespanYears(g: Pick<LifespanFields, 'typeCategory' | 'typeName
   return (g.subtypeName ? LIFESPAN_YEARS[`${base}|${g.subtypeName}`] : undefined) ?? LIFESPAN_YEARS[base] ?? null;
 }
 
-/** Prenda activa con fecha de adquisición cuya antigüedad supera la vida útil de su tipo (o subtipo). */
+/** Prenda activa con fecha de adquisición cuya antigüedad supera la vida útil de su tipo (o subtipo); nunca en las de 5 ★ (a menudo sin estrenar). */
 export function pastLifespan(g: LifespanFields, now = today()): boolean {
-  if (g.status !== 'ACTIVE' || !g.acquiredOn) return false;
+  if (g.status !== 'ACTIVE' || !g.acquiredOn || starCount(g.conditionRank) === 5) return false;
   const years = lifespanYears(g);
   return years !== null && g.acquiredOn < addMonths(now, -12 * years);
 }

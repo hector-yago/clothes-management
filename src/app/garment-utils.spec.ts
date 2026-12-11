@@ -48,8 +48,8 @@ describe('garment-utils', () => {
   });
 
   it('pastLifespan: compara la antigüedad con la vida útil del tipo, con el subtipo por delante', () => {
-    const g = (acquiredOn: string | null, typeName: string, typeCategory: string, subtypeName: string | null = null) =>
-      ({ status: 'ACTIVE' as const, acquiredOn, typeName, typeCategory: typeCategory as never, subtypeName });
+    const g = (acquiredOn: string | null, typeName: string, typeCategory: string, subtypeName: string | null = null, stars = 3) =>
+      ({ status: 'ACTIVE' as const, acquiredOn, typeName, typeCategory: typeCategory as never, subtypeName, conditionRank: 6 - stars });
     expect(pastLifespan(g('2022-12-10', 'Camiseta', 'TOP'), '2026-12-11')).toBe(true);
     expect(pastLifespan(g('2022-12-11', 'Camiseta', 'TOP'), '2026-12-11')).toBe(false);
     expect(pastLifespan(g('2023-06-01', 'Camiseta', 'TOP', 'Tirantes / interior'), '2026-12-11')).toBe(true);
@@ -57,6 +57,8 @@ describe('garment-utils', () => {
     expect(pastLifespan(g('2019-01-01', 'Pantalón corto', 'SPORT'), '2026-12-11')).toBe(true);
     expect(pastLifespan(g('2019-01-01', 'Pantalón corto', 'BOTTOM'), '2026-12-11')).toBe(true);
     expect(pastLifespan(g('2021-01-01', 'Pantalón corto', 'BOTTOM'), '2026-12-11')).toBe(false);
+    expect(pastLifespan(g('2000-01-01', 'Camiseta', 'TOP', null, 5), '2026-12-11')).toBe(false);
+    expect(pastLifespan(g('2000-01-01', 'Camiseta', 'TOP', null, 4), '2026-12-11')).toBe(true);
     expect(pastLifespan(g(null, 'Camiseta', 'TOP'), '2026-12-11')).toBe(false);
     expect(pastLifespan(g('2000-01-01', 'Inventado', 'TOP'), '2026-12-11')).toBe(false);
     expect(pastLifespan({ ...g('2000-01-01', 'Camiseta', 'TOP'), status: 'DISCARDED' as never }, '2026-12-11')).toBe(false);

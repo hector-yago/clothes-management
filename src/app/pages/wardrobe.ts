@@ -127,11 +127,11 @@ import { CATEGORY_TILES } from './targets';
             @if (hasTargets() && g.conditionUsable) {
               @if (plan().needed.has(g.id)) { <span class="tag need">Necesaria</span> } @else { <span class="tag spare">No necesaria</span> }
             }
+            @if (pastLife(g)) { <span class="tag vida" title="Supera la vida útil habitual de este tipo de prenda">Fin de vida</span> }
             <div class="meta">
               <span class="sw" [style.background]="g.primaryColorHex"></span>{{ color(g) }}
               @if (g.sizeName) { · {{ g.sizeName }} }
             </div>
-            @if (pastLife(g)) { <span class="tag vida" title="Supera la vida útil habitual de este tipo de prenda">Fin de vida</span> }
             @if (action(g); as a) { <span class="tag" [class.tirar]="a === 'Tirar'" [class.donar]="a === 'Donar'" [class.sustituir]="a === 'Sustituir'">{{ a }}</span> }
             <div class="meta">
               <span [class.bad]="!g.conditionUsable" [attr.aria-label]="starsLabel(g.conditionRank)">{{ stars(g.conditionRank) }}</span>

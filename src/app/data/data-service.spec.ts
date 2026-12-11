@@ -125,7 +125,7 @@ describe('DataService: fotos', () => {
     const { s, storage } = service();
     const base = {
       id: null, typeId: 1, subtypeId: null, primaryColorId: 7, secondaryColorId: null, sizeId: 3, conditionId: 2,
-      formalityId: null, acquiredOn: null, notes: null, seasonIds: [],
+      formalityId: null, acquiredOn: '2026-01-15', notes: null, seasonIds: [],
     };
     const gid = await s.saveGarment(base);
     let next: Blob | null = new Blob([JPG], { type: 'image/jpeg' });

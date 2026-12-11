@@ -2,13 +2,13 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, CatalogRow, GarmentDetail, GarmentInput, ReviewInput, errorMessage } from '../api';
-import { colorTree, conditionStars, conditionStarsLabel, garmentTitle, today } from '../garment-utils';
+import { colorTree, conditionStars, conditionStarsLabel, garmentTitle, pastLifespan, today } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
 
 const emptyModel = (): GarmentInput => ({
   id: null, typeId: null, subtypeId: null, primaryColorId: null, secondaryColorId: null, sizeId: null,
-  conditionId: null, formalityId: null, acquiredOn: null, notes: null, seasonIds: [],
+  conditionId: null, formalityId: null, acquiredOn: today(), notes: null, seasonIds: [],
 });
 
 /** Activos, más el valor actualmente elegido aunque esté desactivado. */
@@ -31,7 +31,8 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     label.f > input[type=date] { -webkit-appearance: none; appearance: none; text-align: left; }
     .seasons { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; color: var(--text); }
     .photo { max-width: 260px; margin-bottom: 8px; }
-    .tag { padding: 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); font-size: 13px; }
+    .tag { padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; vertical-align: middle; }
+    .tag.vida { border: 1px solid currentColor; color: var(--warn); }
     .panel { border: 1px solid var(--danger); border-radius: 10px; padding: 12px; margin-top: 12px; }
     .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.45); z-index: 10; }
     .modal { position: fixed; z-index: 11; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(92vw, 420px); max-height: 85dvh; overflow-y: auto; margin: 0; background: var(--surface); }
@@ -41,6 +42,7 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
     <p><a class="back" routerLink="/armario" [queryParams]="backParams()">← Volver al armario</a></p>
     <h2>
       {{ detail() ? title() : 'Nueva prenda' }}
+      @if (pastLife()) { <span class="tag vida" title="Supera la vida útil habitual de este tipo de prenda">Fin de vida</span> }
     </h2>
     <div class="cols">
       <div class="card">
@@ -104,8 +106,8 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
               }
             </div>
           </div>
-          <label class="f">Fecha de adquisición
-            <input type="date" [max]="todayStr" [(ngModel)]="model.acquiredOn" />
+          <label class="f">Fecha de adquisición *
+            <input type="date" required [max]="todayStr" [(ngModel)]="model.acquiredOn" />
           </label>
           <label class="f">Notas
             <textarea rows="3" maxlength="500" enterkeyhint="done" [(ngModel)]="model.notes"></textarea>
@@ -183,6 +185,7 @@ export class GarmentPage {
   protected readonly pendingPreview = signal<string | null>(null);
   private pendingPhoto: string | null = null;
 
+  protected readonly pastLife = computed(() => { const d = this.detail(); return !!d && pastLifespan(d); });
   protected readonly title = computed(() => (this.detail() ? garmentTitle(this.detail()!) : ''));
 
   /** Vuelve al nivel del armario donde está el tipo de la prenda. */
