@@ -28,6 +28,9 @@ export const SEED: Record<string, Row[]> = {
     { id: 20, name: "A cuadros", hex: "#9aa1ae", family: null, is_pattern: 1, parent_id: null, active: 1, sort: 20 },
     { id: 21, name: "Estampado", hex: "#9aa1ae", family: null, is_pattern: 1, parent_id: null, active: 1, sort: 21 },
     { id: 22, name: "Multicolor", hex: "#9aa1ae", family: null, is_pattern: 1, parent_id: null, active: 1, sort: 22 },
+    { id: 23, name: "Verde oliva", hex: "#6b7a2f", family: "COOL", is_pattern: 0, parent_id: 9, active: 1, sort: 23 },
+    { id: 24, name: "Verde botella", hex: "#0f4d33", family: "COOL", is_pattern: 0, parent_id: 9, active: 1, sort: 24 },
+    { id: 25, name: "Verde menta", hex: "#9be3c0", family: "COOL", is_pattern: 0, parent_id: 9, active: 1, sort: 25 },
   ],
   size: [
     { id: 1, size_system: "LETTER", name: "XS", active: 1, sort: 1 },

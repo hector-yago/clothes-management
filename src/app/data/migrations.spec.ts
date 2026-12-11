@@ -111,7 +111,22 @@ describe('migración 11: colores agrupados', () => {
     const azul = doc.tables.color.find((c) => c['name'] === 'Azul')!;
     const kids = doc.tables.color.filter((c) => c['parent_id'] === azul['id']).map((c) => c['name']);
     expect(kids).toEqual(['Azul marino', 'Azul vaquero', 'Azul claro']);
-    expect(doc.tables.color.filter((c) => c['parent_id'] === null).length).toBe(doc.tables.color.length - 3);
+    expect(doc.tables.color.filter((c) => c['parent_id'] === null).length).toBe(doc.tables.color.length - 6); // + los 3 de Verde (migración 12)
+  });
+});
+
+describe('migración 12: subcolores de Verde', () => {
+  it('añade oliva, botella y menta bajo Verde y no los duplica', () => {
+    const d = newDoc();
+    d.version = 11;
+    d.tables.color = d.tables.color.filter((c) => !String(c['name']).startsWith('Verde '));
+    const { doc } = migrateDoc(d);
+    const verde = doc.tables.color.find((c) => c['name'] === 'Verde')!;
+    const kids = doc.tables.color.filter((c) => c['parent_id'] === verde['id']).map((c) => c['name']);
+    expect(kids).toEqual(['Verde oliva', 'Verde botella', 'Verde menta']);
+    expect(new Set(doc.tables.color.map((c) => c['id'])).size).toBe(doc.tables.color.length);
+    const again = structuredClone(doc); again.version = 11;
+    expect(migrateDoc(again).doc.tables.color.length).toBe(doc.tables.color.length);
   });
 });
 
