@@ -88,6 +88,20 @@ export const MIGRATIONS: Migration[] = [
     name: 'subtipo polar en capa intermedia',
     up(doc) { reconcileCatalog(doc, CATALOG_V10); },
   },
+  {
+    to: 11,
+    name: 'colores agrupados: marino, vaquero y claro dentro de Azul',
+    up(doc) {
+      const colors = doc.tables.color ?? [];
+      for (const c of colors) c['parent_id'] ??= null;
+      const azul = colors.find((c) => norm(c['name']) === 'azul');
+      if (!azul) return;
+      for (const name of ['Azul marino', 'Azul vaquero', 'Azul claro']) {
+        const c = colors.find((r) => norm(r['name']) === norm(name));
+        if (c) c['parent_id'] = azul['id'];
+      }
+    },
+  },
 ];
 
 /** Renombra (para conservar prendas y objetivos) lo que la migración 5 cambia y funde «Plumas largo» en «Plumas». */

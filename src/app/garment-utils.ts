@@ -37,6 +37,20 @@ export function colorLabel(g: Pick<GarmentSummary, 'primaryColorName' | 'seconda
   return g.secondaryColorName ? `${g.primaryColorName} / ${g.secondaryColorName}` : g.primaryColorName;
 }
 
+/** Colores en dos niveles para los selectores: cada color agrupador seguido de sus subcolores (con sangría). */
+export function colorTree(rows: { id: number | null; active: boolean; [k: string]: unknown }[], keep: (r: { id: number | null; active: boolean }) => boolean = (r) => r.active): { id: number; name: string }[] {
+  const shown = rows.filter(keep);
+  const ids = new Set(shown.map((r) => r.id));
+  const parentOf = (r: { [k: string]: unknown }) => (ids.has(r['parentId'] as number) ? (r['parentId'] as number) : null);
+  const out: { id: number; name: string }[] = [];
+  for (const r of shown) {
+    if (parentOf(r) !== null) continue;
+    out.push({ id: r.id as number, name: String(r['name']) });
+    for (const k of shown) if (parentOf(k) === r.id) out.push({ id: k.id as number, name: '   ' + String(k['name']) });
+  }
+  return out;
+}
+
 /** Estados en escala de estrellas: rango 1 («Nuevo») = 5 ★ … rango 5 («Malo») = 1 ★. */
 export function conditionStars(rank: number): string {
   const n = Math.min(5, Math.max(1, 6 - Math.round(rank)));

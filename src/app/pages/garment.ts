@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, CatalogRow, GarmentDetail, GarmentInput, ReviewInput, errorMessage } from '../api';
-import { conditionStars, conditionStarsLabel, garmentTitle, today } from '../garment-utils';
+import { colorTree, conditionStars, conditionStarsLabel, garmentTitle, today } from '../garment-utils';
 import { Photo } from '../photo';
 import { Store } from '../store';
 
@@ -68,13 +68,13 @@ const selectable = (rows: CatalogRow[], current: number | null) => rows.filter((
           <label class="f">Color principal
             <select [(ngModel)]="model.primaryColorId">
               <option [ngValue]="null">Elige…</option>
-              @for (c of colors(model.primaryColorId); track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
+              @for (c of colors(model.primaryColorId); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
             </select>
           </label>
           <label class="f">Color secundario (opcional)
             <select [(ngModel)]="model.secondaryColorId">
               <option [ngValue]="null">—</option>
-              @for (c of colors(model.secondaryColorId); track c.id) { <option [ngValue]="c.id">{{ c['name'] }}</option> }
+              @for (c of colors(model.secondaryColorId); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
             </select>
           </label>
           <label class="f">Talla
@@ -217,7 +217,7 @@ export class GarmentPage {
     const system = this.store.lookups().types.find((t) => t.id === this.model.typeId)?.['sizeSystem'];
     return selectable(this.store.lookups().sizes, this.model.sizeId).filter((s) => s['sizeSystem'] === system);
   };
-  protected colors = (current: number | null) => selectable(this.store.lookups().colors, current);
+  protected colors = (current: number | null) => colorTree(this.store.lookups().colors, (r) => r.active || r.id === current);
   protected stars = (rank: unknown) => conditionStars(Number(rank));
   protected starsLabel = (rank: unknown) => conditionStarsLabel(Number(rank));
   protected rankOf = (id: number) => this.store.lookups().conditions.find((c) => c.id === id)?.['rank'] ?? 5;

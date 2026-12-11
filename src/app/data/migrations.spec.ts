@@ -102,6 +102,19 @@ describe('migración 3: catálogo por categorías', () => {
   });
 });
 
+describe('migración 11: colores agrupados', () => {
+  it('cuelga marino, vaquero y claro de Azul sin tocar prendas ni ids', () => {
+    const d = newDoc();
+    d.version = 10;
+    for (const c of d.tables.color) delete c['parent_id'];
+    const { doc } = migrateDoc(d);
+    const azul = doc.tables.color.find((c) => c['name'] === 'Azul')!;
+    const kids = doc.tables.color.filter((c) => c['parent_id'] === azul['id']).map((c) => c['name']);
+    expect(kids).toEqual(['Azul marino', 'Azul vaquero', 'Azul claro']);
+    expect(doc.tables.color.filter((c) => c['parent_id'] === null).length).toBe(doc.tables.color.length - 3);
+  });
+});
+
 describe('DataService con un documento antiguo', () => {
   it('migra al abrir, guarda y deja una copia automática del original', async () => {
     const storage = new MemoryStorage();

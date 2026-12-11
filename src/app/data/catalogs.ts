@@ -52,6 +52,7 @@ const CATALOGS: Record<CatalogKey, Spec> = {
     fields: [
       NAME,
       field('hex', 'color', 'Color', { required: true }),
+      field('parentId', 'ref', 'Color agrupador', { refTable: 'color' }),
       field('family', 'enum', 'Familia', { values: FAMILIES }),
       field('isPattern', 'bool', 'Es patrón'),
       SORT,

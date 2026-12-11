@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Api, Category, GarmentSummary, TargetRow, errorMessage } from '../api';
+import { colorTree } from '../garment-utils';
 import { Store } from '../store';
 import { SVG_ICON, typeIcon } from '../type-icons';
 import { buyList, buyName, haveTone, targetName } from '../targets-utils';
@@ -251,7 +252,7 @@ export class TargetsPage {
     if (!s.delete(key)) s.add(key);
     this.colorsOpen.set(s);
   }
-  protected readonly colorOptions = computed(() => this.store.lookups().colors.filter((c) => c.active).map((c) => ({ id: c.id as number, name: String(c['name']) })));
+  protected readonly colorOptions = computed(() => colorTree(this.store.lookups().colors));
   /** Un selector por color ya pedido más uno vacío para añadir otro (mientras queden prendas sin color). */
   protected colorSlots(e: TargetEntry): number[] {
     const ids = (e.row?.colors ?? []).map((c) => c.colorId);

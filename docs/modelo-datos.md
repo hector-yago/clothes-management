@@ -24,7 +24,7 @@ erDiagram
 |---|---|
 | `garment_type` | id, name, category (TOP/BOTTOM/FOOTWEAR/UNDERWEAR/OUTERWEAR/ACCESSORY/OTHER), size_system (LETTER/NUMERIC_EU/SHOE_EU/ONE), active, sort |
 | `garment_subtype` | id, type_id, name, active, sort |
-| `color` | id, name, hex, family (NEUTRAL/WARM/COOL/EARTH), is_pattern, active, sort |
+| `color` | id, name, hex, family (NEUTRAL/WARM/COOL/EARTH), is_pattern, parent_id (color agrupador: Azul agrupa marino, vaquero y claro; un objetivo de Azul cuenta también sus subcolores), active, sort |
 | `size` | id, size_system, name, active, sort |
 | `condition` | id, name, rank (mayor = peor), usable, active |
 | `disposal_reason` | id, name, active, sort |

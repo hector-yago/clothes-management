@@ -6,7 +6,7 @@ export const DOC_V1_FIXTURE: Doc = {
   meta: { theme: 'dark' },
   tables: {
     garment_type: [{ id: 1, name: 'Camiseta', category: 'TOP', size_system: 'LETTER', active: 1, sort: 1 }],
-    color: [{ id: 1, name: 'Azul', hex: '#2f6fdd', family: 'COOL', is_pattern: 0, active: 1, sort: 1 }],
+    color: [{ id: 1, name: 'Azul', hex: '#2f6fdd', family: 'COOL', is_pattern: 0, parent_id: null, active: 1, sort: 1 }],
     condition: [{ id: 1, name: 'Bueno', rank: 2, usable: 1, active: 1 }],
     garment: [{
       id: 1, type_id: 1, subtype_id: null, primary_color_id: 1, secondary_color_id: null, size_id: null, condition_id: 1,

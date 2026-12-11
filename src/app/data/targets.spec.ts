@@ -130,6 +130,22 @@ describe('colores por objetivo', () => {
     expect(r.colors.map((c) => c.covered)).toEqual([blanco, negro, azul].map((c) => c === own));
   });
 
+  it('una prenda de un subcolor (azul claro) cubre el color agrupador (azul), pero no al revés', () => {
+    const d = fresh();
+    const [azul, claro, marino] = ['Azul', 'Azul claro', 'Azul marino'].map((n) => id(d, 'color', n));
+    expect(d.tables.color.find((c) => c['id'] === claro)!['parent_id']).toBe(azul);
+    const t = target(d, 'Camiseta', 2);
+    garment(d);
+    d.tables.garment[0]['primary_color_id'] = claro;
+    setTargetColors(d, t, [azul]);
+    expect(row(d, 'Camiseta').colors.map((c) => c.covered)).toEqual([true]);
+    setTargetColors(d, t, [azul, claro]); // el exacto se asigna primero: «Azul claro» no queda sin cubrir
+    expect(row(d, 'Camiseta').colors.map((c) => c.covered)).toEqual([false, true]);
+    d.tables.garment[0]['primary_color_id'] = azul;
+    setTargetColors(d, t, [marino]); // el grupo no cubre a un subcolor concreto
+    expect(row(d, 'Camiseta').colors.map((c) => c.covered)).toEqual([false]);
+  });
+
   it('rechaza más colores que prendas, colores inexistentes y objetivos ausentes', () => {
     const d = fresh();
     const t = target(d, 'Camiseta', 1);

@@ -41,11 +41,22 @@ export function listTargets(doc: Doc): TargetRow[] {
       const { have, unusable, usableColors } = counts(doc, x);
       const desiredQty = x['desired_qty'] as number;
       const free = [...usableColors];
-      const colors: TargetColor[] = parseColors(x['colors']).slice(0, desiredQty).map((colorId) => {
-        const c = findRow(doc, 'color', colorId);
+      const wanted = parseColors(x['colors']).slice(0, desiredQty);
+      // Un color agrupador (Azul) lo cubre también una prenda de un subcolor (Azul claro). Primero los exactos.
+      const parentOf = (id: unknown) => findRow(doc, 'color', id)?.['parent_id'] ?? null;
+      const covered = wanted.map(() => false);
+      wanted.forEach((colorId, k) => {
         const i = free.indexOf(colorId);
-        if (i >= 0) free.splice(i, 1);
-        return { colorId, name: c ? String(c['name']) : '?', hex: c ? String(c['hex']) : '#9aa1ae', covered: i >= 0 };
+        if (i >= 0) { free.splice(i, 1); covered[k] = true; }
+      });
+      wanted.forEach((colorId, k) => {
+        if (covered[k]) return;
+        const i = free.findIndex((f) => parentOf(f) === colorId);
+        if (i >= 0) { free.splice(i, 1); covered[k] = true; }
+      });
+      const colors: TargetColor[] = wanted.map((colorId, k) => {
+        const c = findRow(doc, 'color', colorId);
+        return { colorId, name: c ? String(c['name']) : '?', hex: c ? String(c['hex']) : '#9aa1ae', covered: covered[k] };
       });
       return {
         id: x['id'] as number, typeId: x['type_id'] as number, typeName: String(t['name']), subtypeId: s ? (s['id'] as number) : null,
